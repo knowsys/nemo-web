@@ -1,6 +1,7 @@
 {
 	"@metadata": {
 		"authors": [
+			"Felipe L. Ewald",
 			"PedroMVM"
 		]
 	},
@@ -15,6 +16,10 @@
 		"documentation": "Documentação",
 		"sourceCodeNemo": "Nemo no GitHub",
 		"newNemoTab": "Nova aba Nemo"
+	},
+	"darkModeSwitch": {
+		"switchToLight": "Mudar para o modo claro.",
+		"switchToDark": "Mudar para o modo escuro."
 	},
 	"examples": {
 		"introduction": "Os exemplos a seguir ilustram como Nemo pode ser usado:",
