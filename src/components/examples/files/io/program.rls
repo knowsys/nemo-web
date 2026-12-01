@@ -1,0 +1,38 @@
+%! Reading CSV and JSON files.
+%!
+%! An import reads the rows of a file as facts. With `columns`, a CSV file
+%! is read by the names in its header, whatever their order, and a JSON
+%! document by the keys of its records. A record without a key, or an
+%! empty cell, has a missing value. With `?` at the end of the format of a
+%! column, as in `string?`, a missing value is read as a null. Without it,
+%! the row is skipped with a warning, except that `string` reads an empty
+%! cell as the empty string. The files read here are the input files of
+%! this example (see "Input files" next to the run button).
+%!
+%! The example shows:
+%! - how `columns` finds the columns of a CSV file by its header,
+%! - how `?` reads a missing value as a null,
+%! - how `path` and `columns` read the records of a JSON document,
+%! - how a JSON array arrives as a tuple.
+
+% The header of staff.csv is `name,phone,team`, and Bea has no phone
+% number. `string?` reads her empty cell as a null.
+@import staff from csv { resource = "staff.csv",
+    columns = ("name", "team", "phone"), format = (string, string, string?) } .
+
+% The projects are the array under "projects" in the document. The members
+% of a project are an array, which arrives as a tuple. The project Archive
+% has no lead, which `string?` reads as a null.
+@import project from json { resource = "projects.json", path = "/projects",
+    columns = ("title", "lead", "members"), format = (string, string?, term) } .
+
+% Without `?`, the record of Archive is skipped, and Nemo warns about it.
+@import lead from json { resource = "projects.json", path = "/projects",
+    columns = ("title", "lead"), format = (string, string) } .
+
+noPhone(?name) :- staff(?name, _, ?number), ISNULL(?number) .
+projectTeam(?title, ?team) :- lead(?title, ?lead), staff(?lead, ?team, _) .
+withoutLead(?title) :- project(?title, ?lead, _), ISNULL(?lead) .
+size(?title, ?count) :- project(?title, _, ?members), ?count = LENGTH(?members) .
+
+@output noPhone, projectTeam, withoutLead, size .

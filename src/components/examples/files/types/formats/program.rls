@@ -9,7 +9,7 @@
 %! files" next to the run button).
 %!
 %! The example shows:
-%! - how a declaration alone decides how CSV cells are read,
+%! - how the formats of a CSV import guarantee the types of a declaration,
 %! - how different formats read the same file in different ways,
 %! - how the conditions of a `where` clause ensure the declared types of
 %!   an RDF import,
@@ -17,13 +17,13 @@
 
 @prefix ex: <http://example.org/> .
 
-% Declaration only: each column is read according to its type, so an
-% `int` column is parsed as an integer, a `string` column is read as it
-% is written, and an `iri` column is read as an IRI. Line 3 of people.csv
-% is malformed because its age is not an integer, and line 4 because it
-% has only two columns. The other rows are read.
+% Formats and a declaration: `string` reads a cell as it is written, `int`
+% parses it as an integer, and `iri` reads it as an IRI, so every row that
+% is read has the declared types. Line 3 of people.csv is malformed
+% because its age is not an integer, and line 4 because it has only two
+% columns. The other rows are read.
 @declare person(name: string, age: int, tag: iri) .
-@import person from csv { resource = "people.csv" } .
+@import person from csv { resource = "people.csv", format = (string, int, iri) } .
 
 % Format only: `string` reads a cell as it is written, and `term` reads
 % it as it would be read in a program, where bare words are IRIs. This
@@ -31,11 +31,12 @@
 @import plain from csv { resource = "mixed.csv", format = (string, string) } .
 @import terms from csv { resource = "mixed.csv", format = (int, term) } .
 
-% Format and declaration: a `term` column is read according to the
-% declared type, so the first column is read as a string, and 42 does not
-% become an integer.
+% A declaration does not choose the formats. A `term` column can hold any
+% value, so with `format = (term, term)` Nemo would refuse this import.
+% Formats that read only the declared types are needed: here the first
+% column is read as a string, so 42 does not become an integer.
 @declare labeled(code: string, who: iri) .
-@import labeled from csv { resource = "mixed.csv", format = (term, term) } .
+@import labeled from csv { resource = "mixed.csv", format = (string, iri) } .
 
 % In RDF, a subject can be an IRI or a blank node, and an object can be
 % any term. The `where` clause keeps only the triples whose subject is an

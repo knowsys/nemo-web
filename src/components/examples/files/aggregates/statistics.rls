@@ -1,12 +1,14 @@
 %! Several aggregates in one rule.
 %!
 %! A rule head can contain several aggregates, which are computed over
-%! the same group. Sums of decimals are exact, and sums of integers can
+%! the same group. An expression can combine aggregates with each other
+%! and with numbers. Sums of decimals are exact, and sums of integers can
 %! exceed 64 bits. The average of integers is a decimal, rounded after
 %! 18 decimal places if it does not terminate.
 %!
 %! The example shows:
 %! - how to compute several aggregates over the same group,
+%! - how to combine aggregates in an expression,
 %! - how sums and averages of integers and decimals are computed.
 
 sale(north, monday, 10) .
@@ -20,4 +22,9 @@ sale(east, tuesday, 9223372036854775807) .
 statistics(?region, #count(), #sum(?amount per ?day), #min(?amount), #max(?amount), #avg(?amount per ?day)) :-
     sale(?region, ?day, ?amount) .
 
+% The spread of the amounts, and the smallest amount as a percentage of the largest.
+spread(?region, #max(?amount) - #min(?amount), 100 * #min(?amount) / #max(?amount)) :-
+    sale(?region, ?day, ?amount) .
+
 @output statistics .
+@output spread .
