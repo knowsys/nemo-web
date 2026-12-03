@@ -1,0 +1,14 @@
+{
+	"@metadata": {
+		"authors": [
+			"Srf123"
+		]
+	},
+	"common": {
+		"giveFeedback": "ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿ",
+		"closeModal": "ಮುಚ್ಚಿ"
+	},
+	"editor": {
+		"examples": "ಉದಾಹರಣೆಗಳು"
+	}
+}

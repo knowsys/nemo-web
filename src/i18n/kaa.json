@@ -1,6 +1,7 @@
 {
 	"@metadata": {
 		"authors": [
+			"Inabat Allanova",
 			"Janabaevazizbek"
 		]
 	},
@@ -13,7 +14,12 @@
 	},
 	"navigationBar": {
 		"documentation": "Hújjet",
-		"sourceCodeNemo": "Githubtaǵı Nemo"
+		"sourceCodeNemo": "GitHubtaǵı Nemo",
+		"newNemoTab": "Jańa Nemo Beti"
+	},
+	"darkModeSwitch": {
+		"switchToLight": "Jaqtı rejimge ótińiz.",
+		"switchToDark": "Túnek rejimge ótińiz."
 	},
 	"examples": {
 		"introduction": "Tómendegi mısallar Nemodan qanday paydalanıw múmkinligin kórsetedi:",
