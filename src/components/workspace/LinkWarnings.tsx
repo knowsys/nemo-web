@@ -4,6 +4,7 @@ import { Button, Toast, ToastContainer } from "react-bootstrap";
 import type { InputFile } from "../../InputFilesContext/InputFilesContext";
 import type { LeftOutFiles } from "../../workspaceLink/useWorkspaceLink";
 import { PROGRAM_ID } from "./files";
+import "./LinkWarnings.css";
 
 export interface LinkWarningsProps {
   leftOut: LeftOutFiles;
@@ -54,7 +55,7 @@ export function LinkWarnings({
     <ToastContainer
       position="bottom-end"
       containerPosition="fixed"
-      className="p-3"
+      className="link-warnings p-3"
     >
       <Toast show={isDamagedShown} onClose={() => setIsDamagedShown(false)}>
         <Toast.Header>

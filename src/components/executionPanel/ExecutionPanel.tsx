@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card, Button, Tabs, Tab, Spinner, Badge } from "react-bootstrap";
 import { useAppSelector } from "../../store";
@@ -28,6 +28,12 @@ import {
 import { useNemoWorkerRef } from "../../NemoWorkerContext/NemoWorkerContext";
 import { useInputFiles } from "../../InputFilesContext/InputFilesContext";
 import { PanelLayout } from "../workspace/PanelLayout";
+
+/** Whether the keyboard has a Command key, for Apple devices */
+const IS_APPLE = /Mac|iPhone|iPad/.test(navigator.userAgent);
+
+/** The shortcut that runs the program, as the keyboard labels it */
+const RUN_SHORTCUT = IS_APPLE ? "⌘↩" : "Ctrl+Enter";
 
 export interface ExecutionPanelProps {
   layout: PanelLayout;
@@ -129,6 +135,30 @@ export function ExecutionPanel({
     setIsProgramRunning(false);
   };
 
+  // Ctrl+Enter (⌘↩) runs the program from anywhere, also from the editor, which would otherwise
+  // insert a line; it runs a running program anew
+  const runProgramRef = useRef(runProgram);
+  runProgramRef.current = runProgram;
+  useEffect(() => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (
+        event.key !== "Enter" ||
+        !(IS_APPLE ? event.metaKey : event.ctrlKey) ||
+        event.shiftKey ||
+        event.altKey ||
+        // Not behind a dialog, such as that of the examples
+        document.body.classList.contains("modal-open")
+      ) {
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      runProgramRef.current();
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, []);
+
   // add treeForTable listener
   const treeForTableHandler: NevBroadcastChannelHandler<
     TreeForTableQuery,
@@ -174,7 +204,8 @@ export function ExecutionPanel({
               size="sm"
               variant="outline-danger"
               onClick={stopProgram}
-              title="Stop program execution"
+              title={t("stop")}
+              aria-label={t("stop")}
             >
               <Icon name="stop-fill" />
             </Button>
@@ -182,7 +213,9 @@ export function ExecutionPanel({
             <Button
               size="sm"
               onClick={runProgram}
-              title="Start program execution"
+              title={t("run", { shortcut: RUN_SHORTCUT })}
+              aria-label={t("run", { shortcut: RUN_SHORTCUT })}
+              aria-keyshortcuts={IS_APPLE ? "Meta+Enter" : "Control+Enter"}
             >
               <Icon name="play-fill" />
             </Button>

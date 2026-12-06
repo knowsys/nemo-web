@@ -47,6 +47,8 @@
 		"linkDamaged": "This is the text of the notification titled \"Link not readable\", shown when the page opens with a link (URL) whose workspace cannot be read, such as a link that a chat app cut short."
 	},
 	"executionPanel": {
+		"run": "This is the tooltip and accessible label of the button that runs the program. Parameters:\n* {{shortcut}} - the keyboard shortcut that runs the program, such as \"Ctrl+Enter\"",
+		"stop": "This is the tooltip and accessible label of the button that stops the program while it runs.",
 		"hidePanel": "This is the tooltip of the button that collapses the output panel below the editor to its header.",
 		"showPanel": "This is the tooltip of the button that expands the collapsed output panel below the editor.",
 		"maximizePanel": "This is the tooltip of the button that enlarges the output panel below the editor to take the place of the editor.",

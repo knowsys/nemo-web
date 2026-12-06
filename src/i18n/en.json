@@ -44,6 +44,8 @@
     "linkDamaged": "The link of this page could not be read, perhaps because it was cut short, so the workspace starts afresh."
   },
   "executionPanel": {
+    "run": "Run the program ({{shortcut}})",
+    "stop": "Stop the program",
     "hidePanel": "Hide the output panel",
     "showPanel": "Show the output panel",
     "maximizePanel": "Maximize the output panel",

@@ -1,5 +1,5 @@
 import "./Workspace.css";
-import { KeyboardEvent, PointerEvent, useRef } from "react";
+import { KeyboardEvent, PointerEvent, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Editor } from "../editor/Editor";
 import { ExecutionPanel } from "../executionPanel/ExecutionPanel";
@@ -10,9 +10,14 @@ import { followDrag } from "./followDrag";
 import { isPanelLayout, PanelLayout } from "./PanelLayout";
 import { useOpenFiles } from "./useOpenFiles";
 import { LinkWarnings } from "./LinkWarnings";
-import { useAppSelector } from "../../store";
+import { useAppDispatch, useAppSelector } from "../../store";
+import { programInfoSlice } from "../../store/programInfo";
 import { selectProgramText } from "../../store/programInfo/selectors/selectProgramText";
 import { useWorkspaceLink } from "../../workspaceLink/useWorkspaceLink";
+import {
+  useWorkspaceHistory,
+  WorkspaceSnapshot,
+} from "../../workspaceLink/workspaceHistory";
 
 /** The least height of the output panel, in pixels: dragged lower, it collapses to its header */
 const MIN_PANEL_HEIGHT = 100;
@@ -65,10 +70,23 @@ export interface WorkspaceProps {
  */
 export function Workspace({ isLinkDamaged }: WorkspaceProps) {
   const { t } = useTranslation("executionPanel");
-  const { inputs } = useInputFiles();
+  const { inputs, setInputs } = useInputFiles();
   const openFiles = useOpenFiles(inputs);
+  const dispatch = useAppDispatch();
   const programText = useAppSelector(selectProgramText);
   const leftOut = useWorkspaceLink(programText, inputs);
+
+  // Back and Forward bring back the workspace of their entry, such as the one an example replaced.
+  // The input files come first, so that the editor knows the modules among them.
+  useWorkspaceHistory(
+    useCallback(
+      ({ program, inputs }: WorkspaceSnapshot) => {
+        setInputs(inputs);
+        dispatch(programInfoSlice.actions.setProgramText(program));
+      },
+      [setInputs, dispatch],
+    ),
+  );
 
   const workspaceRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
