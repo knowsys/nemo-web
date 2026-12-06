@@ -1,0 +1,5 @@
+.file-name-problem {
+  padding: 0.125rem 0.25rem 0;
+  font-size: 0.75rem;
+  color: var(--bs-form-invalid-color);
+}

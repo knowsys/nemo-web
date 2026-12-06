@@ -5,8 +5,8 @@
 %! If an imported predicate also has a declaration, the formats must
 %! guarantee the declared types, either alone or together with the
 %! conditions in the `where` clause of the import, which filter the rows.
-%! The files read here are the input files of this example (see "Input
-%! files" next to the run button).
+%! The files read here are the input files of this example, which the
+%! button left of the editor tabs shows.
 %!
 %! The example shows:
 %! - how a declaration alone decides how CSV cells are read,

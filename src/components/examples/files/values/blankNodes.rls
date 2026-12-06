@@ -11,7 +11,7 @@
 %! if no existing fact already provides a value.
 %!
 %! The modules used here are the input files household.rls and
-%! vehicles.rls (see "Input files" next to the run button).
+%! vehicles.rls, in the tabs next to the program.
 %!
 %! The example shows:
 %! - how a blank node is a single value, however often a rule uses it,

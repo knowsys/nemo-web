@@ -24,14 +24,75 @@
       content="Try Nemo online in your Web Browser: Nemo is a datalog-based rule engine for fast and scalable analytic data processing in memory."
     />
     <title>Nemo Rule Engine - Web Browser IDE</title>
+    <style>
+      .startup {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        min-height: 100vh;
+        padding: 2rem;
+        font-family: system-ui, sans-serif;
+        text-align: center;
+        color: #6c757d;
+      }
+
+      .startup-spinner::before {
+        content: "";
+        display: block;
+        width: 2rem;
+        height: 2rem;
+        margin: 0 auto 0.75rem;
+        border: 0.25em solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: startup-spin 0.75s linear infinite;
+      }
+
+      @keyframes startup-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .startup-note {
+        max-width: 28rem;
+        margin: 0;
+        opacity: 0;
+        animation: startup-reveal 0.3s ease 10s forwards;
+      }
+
+      @keyframes startup-reveal {
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* Until the app sets its own theme */
+      @media (prefers-color-scheme: dark) {
+        html:not([data-bs-theme]) {
+          background-color: #212529;
+        }
+
+        .startup {
+          color: #adb5bd;
+        }
+      }
+    </style>
   </head>
 
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root">
-      If you see this message, then the page is still loading or your device is
-      not supported. Note that we do not provide support for mobile devices in
-      general.
+      <!-- Shown until the app renders. The note appears only if that takes long. -->
+      <div class="startup">
+        <div class="startup-spinner" role="status">Loading Nemo…</div>
+        <p class="startup-note">
+          If the page does not load, your browser may not support Nemo Web,
+          which needs a recent desktop browser.
+        </p>
+      </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

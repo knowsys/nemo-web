@@ -71,16 +71,16 @@ export async function changeTheme(dark: boolean) {
 
 /**
  * Initializes the editor services, once for all editors
+ *
+ * The services render into the whole page: its body carries the theme, as CSS variables
+ * that every editor reads, also those in dialogs, which lie outside of the app's own elements.
  */
-export function initializeServices(container: HTMLElement, darkMode: boolean) {
-  servicesInitialized ??= initializeServicesOnce(container, darkMode);
+export function initializeServices(darkMode: boolean) {
+  servicesInitialized ??= initializeServicesOnce(darkMode);
   return servicesInitialized;
 }
 
-async function initializeServicesOnce(
-  container: HTMLElement,
-  darkMode: boolean,
-) {
+async function initializeServicesOnce(darkMode: boolean) {
   await initUserConfiguration(
     JSON.stringify({
       "workbench.colorTheme": darkMode ? "Dark Modern" : "Light Modern",
@@ -95,7 +95,7 @@ async function initializeServicesOnce(
       ...getThemeServiceOverride(),
       ...getTextMateServiceOverride(),
     },
-    container,
+    document.body,
   );
 }
 
@@ -126,13 +126,16 @@ export function openModel({ uri, text, language }: ModelText) {
   return existing;
 }
 
+/**
+ * Creates an editor that shows no model yet, and that follows the size of its container
+ */
 export function createEditor(
   container: HTMLElement,
-  model: monaco.editor.ITextModel,
   additionalMonacoOptions?: monaco.editor.IStandaloneEditorConstructionOptions,
 ) {
   return monaco.editor.create(container, {
-    model,
+    model: null,
+    automaticLayout: true,
     ...additionalMonacoOptions,
   });
 }

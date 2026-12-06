@@ -1,4 +1,15 @@
 .monaco-wrapper-container,
 .monaco-wrapper-container > div {
-  min-height: 50vh;
+  height: 100%;
+}
+
+/* The editor colors itself, also in forced colors mode */
+.monaco-wrapper-container {
+  forced-color-adjust: none;
+}
+
+/* The editor services render into the page body, whose theme rules would turn forced colors
+   off for the whole page */
+body.monaco-workbench {
+  forced-color-adjust: auto;
 }

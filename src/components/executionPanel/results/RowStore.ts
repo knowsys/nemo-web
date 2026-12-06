@@ -1,5 +1,5 @@
 import { NemoWorker } from "../../../nemoWorker/NemoWorker";
-import { NemoRow } from "../../../nemoWorker/NemoRunner";
+import type { NemoRow } from "../../../nemoWorker/NemoRunner";
 
 export class RowStore {
   private iterableID: number | undefined;

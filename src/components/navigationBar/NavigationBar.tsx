@@ -12,6 +12,24 @@ import { Icon } from "../Icon";
 import { DarkModeSwitch } from "./DarkModeSwitch";
 import { ShowExamplesButton } from "./ShowExamplesButton";
 
+let nemoVersionPromise: Promise<string | undefined> | undefined;
+
+/**
+ * Asks a worker of its own for the version of Nemo, once for the page, and stops it then:
+ * each worker holds an instance of the Nemo WebAssembly module
+ */
+function fetchNemoVersion() {
+  nemoVersionPromise ??= (async () => {
+    const worker = await createNemoWorker(() => {});
+    try {
+      return await worker.getNemoVersion();
+    } finally {
+      worker.stop();
+    }
+  })();
+  return nemoVersionPromise;
+}
+
 export function NavigationBar() {
   const { t } = useTranslation("navigationBar");
 
@@ -20,20 +38,26 @@ export function NavigationBar() {
   const darkMode = useAppSelector(selectDarkMode);
 
   useEffect(() => {
-    (async () => {
-      const worker = await createNemoWorker(() => {});
-      const version = await worker.getNemoVersion();
-      if (version !== undefined) {
-        setNemoVersion("v" + version);
-      }
-    })();
-  });
+    let isCleanedUp = false;
+    fetchNemoVersion().then(
+      (version) => {
+        if (!isCleanedUp && version !== undefined) {
+          setNemoVersion("v" + version);
+        }
+      },
+      (error) =>
+        console.warn("[NavigationBar] Cannot read the Nemo version", error),
+    );
+    return () => {
+      isCleanedUp = true;
+    };
+  }, []);
 
   return (
     <Navbar
       variant="light"
       expand="md"
-      style={{ borderBottom: "1px solid #dddddd" }}
+      className="navigation-bar border-bottom"
     >
       <Container fluid>
         <Navbar.Brand href="./" target="_blank">
@@ -69,12 +93,9 @@ export function NavigationBar() {
                 {t("common:giveFeedback")}
               </NavDropdown.Item>
             </NavDropdown>
-            <Nav.Link href="./" target="_blank">
-              <Icon name="file-earmark-plus" /> {t("newNemoTab")}
-            </Nav.Link>
           </Nav>
-          <Navbar.Text>
-            <span style={{ fontSize: ".8em" }}>Version: {nemoVersion}</span>{" "}
+          <Navbar.Text className="navigation-bar-version">
+            <span>{nemoVersion}</span>{" "}
             <a
               href={links.sourceCodeNemo}
               target="_blank"

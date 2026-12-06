@@ -1,33 +1,26 @@
 import { DefaultSuspense } from "../DefaultSuspense";
-import "./Editor.css";
 import { LazyMonacoWrapper } from "./LazyMonacoWrapper";
 import type { ModelText } from "./createMonacoEditor";
 
 export interface ReadOnlyEditorProps {
   darkMode: boolean;
-  uri: string;
-  language?: string;
-  programText: string;
-  companions?: ModelText[];
+  /** The texts of the editor, as for `MonacoWrapper` */
+  files: ModelText[];
+  /** The URI of the text the editor shows */
+  activeUri: string | undefined;
 }
 
 export function ReadOnlyEditor({
   darkMode,
-  uri,
-  language,
-  programText,
-  companions,
+  files,
+  activeUri,
 }: ReadOnlyEditorProps) {
   return (
     <DefaultSuspense>
       <LazyMonacoWrapper
-        // The URI and language of an editor are fixed, so another file is another editor
-        key={uri}
         darkMode={darkMode}
-        uri={uri}
-        language={language}
-        programText={programText}
-        companions={companions}
+        files={files}
+        activeUri={activeUri}
         additionalMonacoOptions={{
           readOnly: true,
           minimap: {

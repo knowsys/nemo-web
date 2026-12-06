@@ -1,15 +1,6 @@
 import { useCallback, useState } from "react";
-import {
-  Card,
-  Button,
-  Tabs,
-  Tab,
-  Spinner,
-  InputGroup,
-  Form,
-  Badge,
-  Offcanvas,
-} from "react-bootstrap";
+import { useTranslation } from "react-i18next";
+import { Card, Button, Tabs, Tab, Spinner, Badge } from "react-bootstrap";
 import { useAppSelector } from "../../store";
 import { selectProgramText } from "../../store/programInfo/selectors/selectProgramText";
 import { Icon } from "../Icon";
@@ -20,9 +11,9 @@ import {
   NemoWorker,
 } from "../../nemoWorker/NemoWorker";
 import { PredicateResults } from "./results/PredicateResults";
-import { FactCounts } from "../../nemoWorker/NemoRunner";
+import { Prefix, prefixesOf } from "./results/terms";
+import type { FactCounts } from "../../nemoWorker/NemoRunner";
 import "./ExecutionPanel.css";
-import { chooseFile } from "../../chooseFile";
 import { downloadPredicate } from "./downloadPredicate";
 import {
   NevBroadcastChannelHandler,
@@ -35,45 +26,20 @@ import {
   TreeForTableResponse,
 } from "../../nemoWorker/models";
 import { useNemoWorkerRef } from "../../NemoWorkerContext/NemoWorkerContext";
-import {
-  inputFileOf,
-  useInputFiles,
-} from "../../InputFilesContext/InputFilesContext";
-import { moduleNameOf } from "../../moduleNameOf";
+import { useInputFiles } from "../../InputFilesContext/InputFilesContext";
+import { PanelLayout } from "../workspace/PanelLayout";
 
-function convertFileSize(size: number) {
-  let index = size == 0 ? 0 : Math.floor(Math.log(size) / Math.log(1000));
-  if (index > 4) {
-    index = 4;
-  }
-  return (
-    (size / Math.pow(1000, index)).toFixed(1) +
-    " " +
-    ["B", "KB", "MB", "GB", "TB"][index]
-  );
+export interface ExecutionPanelProps {
+  layout: PanelLayout;
+  onLayoutChange: (layout: PanelLayout) => void;
 }
 
-/**
- * Returns the directive that reads an input file, as a hint on how to use it
- */
-function usageOf(resource: string) {
-  const moduleName = moduleNameOf(resource);
-  if (moduleName !== undefined) {
-    return `@use ${moduleName} .`;
-  }
-  const extension = resource.split(".").pop()?.toLowerCase();
-  const format =
-    extension === "tsv" || extension === "json" || extension === "parquet"
-      ? extension
-      : ["nt", "nq", "ttl", "trig", "rdf", "owl"].includes(extension ?? "")
-        ? "rdf"
-        : "csv";
-  return `@import myPredicate from ${format} { resource = "${resource}" } .`;
-}
-
-export function ExecutionPanel() {
-  const { inputs, setInputs } = useInputFiles();
-  const [showInputs, setShowInputs] = useState<boolean>(false);
+export function ExecutionPanel({
+  layout,
+  onLayoutChange,
+}: ExecutionPanelProps) {
+  const { t } = useTranslation("executionPanel");
+  const { inputs } = useInputFiles();
   const [activeKey, setActiveKey] = useState<string | undefined>(undefined);
   const [programInfo, setProgramInfo] = useState<NemoProgramInfo | undefined>(
     undefined,
@@ -86,6 +52,8 @@ export function ExecutionPanel() {
   );
   const [isProgramRunning, setIsProgramRunning] = useState(false);
   const [isWorkerActive, setIsWorkerActive] = useState(false);
+  // Those of the program as it ran, so that editing it does not change the results
+  const [prefixes, setPrefixes] = useState<Prefix[]>([]);
 
   const programText = useAppSelector(selectProgramText);
 
@@ -109,6 +77,11 @@ export function ExecutionPanel() {
     stopProgram();
 
     setIsProgramRunning(true);
+    setPrefixes(prefixesOf(programText));
+    // The results show in the panel
+    if (layout === "collapsed") {
+      onLayoutChange("normal");
+    }
 
     let worker: NemoWorker | undefined = undefined;
     try {
@@ -194,11 +167,11 @@ export function ExecutionPanel() {
 
   return (
     <>
-      <Card>
-        <Card.Header>
+      <Card className="execution-panel">
+        <Card.Header className="execution-panel-header">
           {isProgramRunning ? (
             <Button
-              className="me-1 my-1"
+              size="sm"
               variant="outline-danger"
               onClick={stopProgram}
               title="Stop program execution"
@@ -206,29 +179,26 @@ export function ExecutionPanel() {
               <Icon name="stop-fill" />
             </Button>
           ) : (
-            <Button onClick={runProgram} title="Start program execution">
+            <Button
+              size="sm"
+              onClick={runProgram}
+              title="Start program execution"
+            >
               <Icon name="play-fill" />
             </Button>
-          )}{" "}
-          <Button
-            variant="outline-secondary"
-            onClick={() => setShowInputs(true)}
-          >
-            <Icon name="file-earmark"></Icon> Input files{" "}
-            {inputs.length > 0 && <Badge bg="secondary">{inputs.length}</Badge>}
-          </Button>
+          )}
           {isWorkerActive ? (
             <TextTooltip
               text="Web worker is currently active"
               tooltipID="execution-panel-worker-active-tooltip"
             >
-              <span className="ms-2">
+              <span>
                 <Spinner size="sm" variant="secondary" animation="grow" />
               </span>
             </TextTooltip>
           ) : undefined}
-          {programInfo && (
-            <span className="float-end">
+          <div className="execution-panel-header-end">
+            {programInfo && (
               <Badge bg="secondary">
                 {!factCounts ? "-" : factCounts.loadedFacts} facts loaded and{" "}
                 {!factCounts ? "-" : factCounts.derivedFacts} facts inferred in{" "}
@@ -237,105 +207,58 @@ export function ExecutionPanel() {
                 ) / 10}{" "}
                 seconds
               </Badge>
-            </span>
-          )}
+            )}
+            <Button
+              variant="link"
+              size="sm"
+              className="execution-panel-layout-button"
+              title={
+                layout === "maximized" ? t("restorePanel") : t("maximizePanel")
+              }
+              aria-label={
+                layout === "maximized" ? t("restorePanel") : t("maximizePanel")
+              }
+              onClick={() =>
+                onLayoutChange(layout === "maximized" ? "normal" : "maximized")
+              }
+            >
+              <Icon
+                name={
+                  layout === "maximized"
+                    ? "arrows-angle-contract"
+                    : "arrows-angle-expand"
+                }
+              />
+            </Button>
+            <Button
+              variant="link"
+              size="sm"
+              className="execution-panel-layout-button"
+              title={layout === "collapsed" ? t("showPanel") : t("hidePanel")}
+              aria-label={
+                layout === "collapsed" ? t("showPanel") : t("hidePanel")
+              }
+              aria-expanded={layout !== "collapsed"}
+              onClick={() =>
+                onLayoutChange(layout === "collapsed" ? "normal" : "collapsed")
+              }
+            >
+              <Icon
+                name={layout === "collapsed" ? "chevron-up" : "chevron-down"}
+              />
+            </Button>
+          </div>
         </Card.Header>
-        <Card.Body className="execution-panel-card-body">
-          <Offcanvas show={showInputs} onHide={() => setShowInputs(false)}>
-            <Offcanvas.Header closeButton>
-              <Offcanvas.Title>Local Input Files</Offcanvas.Title>
-            </Offcanvas.Header>
-            <Offcanvas.Body>
-              <p className="text-muted">
-                Imports read these files by their resource names. A file ending
-                in <code>.rls</code> is a module: <code>@use name</code> reads{" "}
-                <code>name.rls</code>, and <code>@use dir::name</code> reads{" "}
-                <code>dir/name.rls</code>.
-              </p>
-              {inputs.length === 0 ? undefined : (
-                <>
-                  {inputs.map((input, inputIndex) => (
-                    <div key={inputIndex} className="mb-2">
-                      <InputGroup>
-                        <TextTooltip
-                          text={usageOf(input.resource)}
-                          tooltipID={
-                            "execution-panel-input-tooltip-" + inputIndex
-                          }
-                        >
-                          <Form.Control
-                            type="text"
-                            size="sm"
-                            value={input.resource}
-                            onChange={(event) => {
-                              const resource = event.target.value;
-                              setInputs((current) =>
-                                current.map((entry) =>
-                                  entry === input
-                                    ? { ...entry, resource }
-                                    : entry,
-                                ),
-                              );
-                              // A file renamed into a module is read for the editor
-                              if (
-                                moduleNameOf(resource) !== undefined &&
-                                input.moduleText === undefined
-                              ) {
-                                input.file
-                                  .text()
-                                  .then((moduleText) =>
-                                    setInputs((current) =>
-                                      current.map((entry) =>
-                                        entry.file === input.file
-                                          ? { ...entry, moduleText }
-                                          : entry,
-                                      ),
-                                    ),
-                                  );
-                              }
-                            }}
-                          />
-                        </TextTooltip>
-                        <Button size="sm" variant="outline-secondary" disabled>
-                          {convertFileSize(input.file.size)}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline-secondary"
-                          onClick={() => {
-                            setInputs((current) =>
-                              current.filter((entry) => entry !== input),
-                            );
-                          }}
-                        >
-                          <Icon name="x"></Icon>
-                        </Button>
-                      </InputGroup>
-                    </div>
-                  ))}
-                </>
-              )}
-
-              <Button
-                variant="outline-secondary"
-                onClick={() => {
-                  chooseFile(async (fileList) => {
-                    if (fileList.length === 0) {
-                      return;
-                    }
-                    const added = await Promise.all(
-                      Array.from(fileList).map((file) =>
-                        inputFileOf(file.name, file),
-                      ),
-                    );
-                    setInputs((current) => current.concat(added));
-                  }, true);
-                }}
-              >
-                <Icon name="plus-square-dotted"></Icon> Add input file
-              </Button>
-            </Offcanvas.Body>
-          </Offcanvas>
+        <Card.Body
+          className="execution-panel-card-body"
+          hidden={layout === "collapsed"}
+        >
+          {!isProgramRunning &&
+            programInfo === undefined &&
+            parseError === undefined &&
+            warnings.length === 0 && (
+              <p className="text-muted mb-0">{t("noResults")}</p>
+            )}
 
           {parseError === undefined ? (
             <></>
@@ -431,6 +354,7 @@ export function ExecutionPanel() {
                               numberOfRows={
                                 factCounts.outputPredicates[predicate]
                               }
+                              prefixes={prefixes}
                             />
                           ) : undefined}
                         </>

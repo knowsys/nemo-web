@@ -1,0 +1,117 @@
+/* The navigation bar and the workspace fill the window, the footer follows below */
+.app-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 30rem;
+}
+
+.workspace {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.workspace-sidebar {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.workspace-main {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* Not clipped, so that the hovers and suggestions of the editor can reach over the panel */
+.workspace-editor {
+  flex: 1 1 0;
+  min-height: 120px;
+}
+
+/* At its height, the panel gives way to the editor in a window too small for both */
+.workspace-panel {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace-panel > * {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.workspace-collapsed .workspace-panel {
+  flex: 0 0 auto;
+}
+
+.workspace-maximized .workspace-editor,
+.workspace-maximized .workspace-resizer-horizontal {
+  display: none;
+}
+
+.workspace-maximized .workspace-panel {
+  flex: 1 1 auto;
+}
+
+/* A line between two parts, which the user drags to resize them */
+.workspace-resizer {
+  position: relative;
+  z-index: 10;
+  flex: 0 0 auto;
+  background-color: var(--bs-border-color);
+  touch-action: none;
+  transition:
+    background-color 0.1s ease 0.15s,
+    box-shadow 0.1s ease 0.15s;
+}
+
+.workspace-resizer-horizontal {
+  height: var(--bs-border-width);
+  cursor: row-resize;
+}
+
+.workspace-resizer-vertical {
+  width: var(--bs-border-width);
+  cursor: col-resize;
+}
+
+/* A wider area to grab than the line shows */
+.workspace-resizer::before {
+  content: "";
+  position: absolute;
+}
+
+.workspace-resizer-horizontal::before {
+  inset: -4px 0;
+}
+
+.workspace-resizer-vertical::before {
+  inset: 0 -4px;
+}
+
+.workspace-resizer:hover,
+.workspace-resizer:focus-visible,
+.workspace-resizer.is-dragging {
+  outline: none;
+  background-color: var(--bs-primary);
+  box-shadow: 0 0 0 1px var(--bs-primary);
+}
+
+/* While a resizer is dragged */
+body[data-resizing] {
+  user-select: none;
+}
+
+body[data-resizing="row-resize"] * {
+  cursor: row-resize !important;
+}
+
+body[data-resizing="col-resize"] * {
+  cursor: col-resize !important;
+}

@@ -1,4 +1,6 @@
-import { NemoRunner } from "./NemoRunner";
+// Only the type: the runner, with the Nemo WebAssembly module, loads in the web worker. Loaded here,
+// the page would wait for the module to download and compile before it renders.
+import type { NemoRunner } from "./NemoRunner";
 
 let doNotTryWebWorkersAgain = false;
 
@@ -28,6 +30,7 @@ export async function createNemoWorker(onStatusChange: StatusChangeHandler) {
     }
   }
 
+  const { NemoRunner } = await import("./NemoRunner");
   return new NemoRunner();
 }
 

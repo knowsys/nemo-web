@@ -3,6 +3,28 @@
   color: var(--bs-dark);
 }
 
+/* A slim bar, which leaves the window to the editor */
+.navigation-bar {
+  --bs-navbar-padding-y: 0.125rem;
+  --bs-navbar-brand-padding-y: 0;
+  --bs-navbar-nav-link-padding-x: 0.625rem;
+  font-size: 0.9375rem;
+}
+
+.navigation-bar .nav-link {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.navigation-bar .navbar-text {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.navigation-bar-version {
+  font-size: 0.8125rem;
+}
+
 .logo-nemo {
-  max-height: 3em;
+  height: 1.75rem;
 }

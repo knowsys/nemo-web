@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Spinner } from "react-bootstrap";
 import { useAppDispatch, useAppSelector } from "../../store";
 import "./Editor.css";
 import { programInfoSlice } from "../../store/programInfo";
@@ -13,36 +15,202 @@ import {
 import { useNemoWorkerRef } from "../../NemoWorkerContext/NemoWorkerContext";
 import { MonacoWrapperImperativeHandle } from "./MonacoWrapper";
 import type { ModelText } from "./createMonacoEditor";
-import { useInputFiles } from "../../InputFilesContext/InputFilesContext";
+import {
+  textInputFile,
+  useInputFiles,
+  withText,
+} from "../../InputFilesContext/InputFilesContext";
+import { moduleNameOf } from "../../moduleNameOf";
+import { usageOf } from "../../usageOf";
+import { EditorTab, EditorTabs } from "./EditorTabs";
+import { fileIconOf } from "./fileIconOf";
+import { PROGRAM_ID, PROGRAM_URI, uriOf } from "../workspace/files";
+import type { OpenFiles } from "../workspace/useOpenFiles";
+import { FileNameInput } from "../files/FileNameInput";
 
 /**
- * The directory of the program in the editor, in which its module input files lie
+ * The size up to which the editor shows a file, in bytes
  */
-const PROGRAM_DIRECTORY = "file:///";
+const MAX_SHOWN_SIZE = 5_000_000;
 
-export function Editor() {
+/**
+ * Why the editor does not show an input file
+ */
+type Unshown = "reading" | "binary" | "large" | "duplicate";
+
+function languageOf(resource: string) {
+  return moduleNameOf(resource) !== undefined ? "nemo" : "plaintext";
+}
+
+/**
+ * Returns the text of a file, or `undefined` for a binary file, which has zero bytes
+ */
+async function readText(file: File): Promise<string | undefined> {
+  const start = new Uint8Array(await file.slice(0, 8192).arrayBuffer());
+  if (start.includes(0)) {
+    return undefined;
+  }
+  return await file.text();
+}
+
+export interface EditorProps {
+  openFiles: OpenFiles;
+  isSidebarShown: boolean;
+  onToggleSidebar: () => void;
+}
+
+export function Editor({
+  openFiles,
+  isSidebarShown,
+  onToggleSidebar,
+}: EditorProps) {
+  const { t } = useTranslation("editor");
   const dispatch = useAppDispatch();
 
   const darkMode = useAppSelector(selectDarkMode);
   const programText = useAppSelector(selectProgramText);
 
   const workerRef = useNemoWorkerRef();
-
-  // The modules among the input files, so that the language server resolves `@use` to them
-  const { inputs } = useInputFiles();
-  const modules: ModelText[] = useMemo(
-    () =>
-      inputs
-        .filter((input) => input.moduleText !== undefined)
-        .map((input) => ({
-          uri: PROGRAM_DIRECTORY + input.resource,
-          text: input.moduleText!,
-          language: "nemo",
-        })),
-    [inputs],
-  );
+  const { inputs, setInputs } = useInputFiles();
 
   const editorRef = useRef<MonacoWrapperImperativeHandle>(null);
+  const newFileButtonRef = useRef<HTMLButtonElement>(null);
+  const [isNamingNewFile, setIsNamingNewFile] = useState(false);
+
+  const [binaryFiles, setBinaryFiles] = useState<ReadonlySet<File>>(
+    () => new Set(),
+  );
+
+  // The texts of the editor: the input files it has read, of which the language server
+  // resolves `@use` to the modules, and then the program. An input file under the name of
+  // an earlier one is left out.
+  const { files, duplicates } = useMemo(() => {
+    const uris = new Set([PROGRAM_URI]);
+    const files: ModelText[] = [];
+    const duplicates = new Set<string>();
+    for (const input of inputs) {
+      const uri = uriOf(input.resource);
+      if (uris.has(uri)) {
+        duplicates.add(input.id);
+        continue;
+      }
+      uris.add(uri);
+      if (input.text !== undefined) {
+        files.push({
+          uri,
+          text: input.text,
+          language: languageOf(input.resource),
+        });
+      }
+    }
+    files.push({ uri: PROGRAM_URI, text: programText, language: "nemo" });
+    return { files, duplicates };
+  }, [inputs, programText]);
+
+  const { open, close, reorder } = openFiles;
+  const activeInput = inputs.find((input) => input.id === openFiles.activeId);
+  const unshown: Unshown | undefined =
+    activeInput === undefined
+      ? undefined
+      : duplicates.has(activeInput.id)
+        ? "duplicate"
+        : activeInput.text !== undefined
+          ? undefined
+          : binaryFiles.has(activeInput.file)
+            ? "binary"
+            : activeInput.file.size > MAX_SHOWN_SIZE
+              ? "large"
+              : "reading";
+  const activeUri =
+    activeInput === undefined
+      ? PROGRAM_URI
+      : unshown === undefined
+        ? uriOf(activeInput.resource)
+        : undefined;
+
+  // Read an input file as its tab opens
+  const fileToRead = unshown === "reading" ? activeInput?.file : undefined;
+  useEffect(() => {
+    if (fileToRead === undefined) {
+      return;
+    }
+    readText(fileToRead).then(
+      (text) => {
+        if (text === undefined) {
+          setBinaryFiles((current) => new Set(current).add(fileToRead));
+          return;
+        }
+        setInputs((current) =>
+          current.map((input) =>
+            input.file === fileToRead && input.text === undefined
+              ? { ...input, text }
+              : input,
+          ),
+        );
+      },
+      (error) => {
+        console.warn("[Editor] Error while reading input file", error);
+        setBinaryFiles((current) => new Set(current).add(fileToRead));
+      },
+    );
+  }, [fileToRead, setInputs]);
+
+  const onTextChange = useCallback(
+    (uri: string, text: string) => {
+      if (uri === PROGRAM_URI) {
+        dispatch(programInfoSlice.actions.setProgramText(text));
+        return;
+      }
+      setInputs((current) => {
+        const index = current.findIndex(
+          (input) => uriOf(input.resource) === uri,
+        );
+        if (index === -1 || current[index].text === text) {
+          return current;
+        }
+        return current.map((input, inputIndex) =>
+          inputIndex === index ? withText(input, text) : input,
+        );
+      });
+    },
+    [dispatch, setInputs],
+  );
+
+  // A new file gets the last tab, where its name was entered
+  const onNewFileNamed = (name: string | undefined) => {
+    setIsNamingNewFile(false);
+    if (name !== undefined) {
+      const input = textInputFile(name, "");
+      setInputs((current) => [...current, input]);
+      open(input.id, "end");
+    }
+    // Unless the user moved the focus elsewhere, it goes to the new file, or back to the button
+    setTimeout(() => {
+      if (
+        document.activeElement === null ||
+        document.activeElement === document.body
+      ) {
+        if (name !== undefined) {
+          editorRef.current?.focus();
+        } else {
+          newFileButtonRef.current?.focus();
+        }
+      }
+    });
+  };
+
+  const tabs: EditorTab[] = openFiles.openIds.map((id) => {
+    const input = inputs.find((input) => input.id === id);
+    return input === undefined
+      ? { id: PROGRAM_ID, label: t("program"), icon: "file-earmark-code" }
+      : {
+          id,
+          label: input.resource,
+          icon: fileIconOf(input.resource),
+          title: usageOf(input.resource),
+          closable: true,
+        };
+  });
 
   // request notification permission
   useEffect(() => {
@@ -82,12 +250,14 @@ export function Editor() {
           notification.addEventListener("click", () => window.focus());
         }
 
-        editorRef.current?.jumpToLine(lineToJumpTo);
+        // The line is revealed once the editor shows the program
+        open(PROGRAM_ID);
+        editorRef.current?.revealLine(PROGRAM_URI, lineToJumpTo);
 
         // Nev expects some kind of response...
         return "Successfully jumped to line";
       },
-      [workerRef],
+      [workerRef, open],
     );
   useNevBroadcastChannelListener<{ id: number }, string>(
     "jumpToRule",
@@ -95,17 +265,94 @@ export function Editor() {
   );
 
   return (
-    <DefaultSuspense>
-      <LazyMonacoWrapper
-        ref={editorRef}
-        darkMode={darkMode}
-        uri={PROGRAM_DIRECTORY + "program.rls"}
-        programText={programText}
-        companions={modules}
-        onProgramTextChange={(programText: string) => {
-          dispatch(programInfoSlice.actions.setProgramText(programText));
-        }}
+    <div className="editor-area">
+      <EditorTabs
+        tabs={tabs}
+        activeId={openFiles.activeId}
+        onSelect={open}
+        onClose={close}
+        onReorder={reorder}
+        start={
+          <button
+            type="button"
+            className="editor-tabs-start"
+            title={isSidebarShown ? t("hideFiles") : t("showFiles")}
+            aria-label={
+              isSidebarShown
+                ? t("hideFiles")
+                : inputs.length > 0
+                  ? t("showFilesCount", { count: inputs.length })
+                  : t("showFiles")
+            }
+            aria-expanded={isSidebarShown}
+            aria-controls="workspace-sidebar"
+            onClick={onToggleSidebar}
+          >
+            <i
+              className={
+                isSidebarShown ? "bi-layout-sidebar-inset" : "bi-layout-sidebar"
+              }
+              aria-hidden="true"
+            />
+            {/* While the files are hidden, how many input files there are, so that they are not missed */}
+            {!isSidebarShown && inputs.length > 0 && (
+              <span className="editor-tabs-start-count" aria-hidden="true">
+                {inputs.length}
+              </span>
+            )}
+          </button>
+        }
+        end={
+          isNamingNewFile ? (
+            <FileNameInput
+              initialName=""
+              onDone={onNewFileNamed}
+              className="editor-tabs-name-entry"
+            />
+          ) : (
+            <button
+              ref={newFileButtonRef}
+              type="button"
+              className="editor-tabs-end"
+              title={t("files:newFile")}
+              aria-label={t("files:newFile")}
+              onClick={() => setIsNamingNewFile(true)}
+            >
+              <i className="bi-plus-lg" aria-hidden="true" />
+            </button>
+          )
+        }
       />
-    </DefaultSuspense>
+      <div className="editor-content">
+        <DefaultSuspense>
+          <LazyMonacoWrapper
+            ref={editorRef}
+            darkMode={darkMode}
+            files={files}
+            activeUri={activeUri}
+            onTextChange={onTextChange}
+          />
+        </DefaultSuspense>
+        {unshown !== undefined && (
+          <div className="editor-unshown">
+            {unshown === "reading" ? (
+              <Spinner animation="border" role="status">
+                <span className="visually-hidden">{t("readingFile")}</span>
+              </Spinner>
+            ) : (
+              <p>
+                {unshown === "binary"
+                  ? t("binaryFile")
+                  : unshown === "large"
+                    ? t("largeFile", {
+                        size: `${MAX_SHOWN_SIZE / 1_000_000} MB`,
+                      })
+                    : t("duplicateFile")}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

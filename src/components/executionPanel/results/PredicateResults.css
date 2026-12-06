@@ -1,6 +1,150 @@
+/* The colours of values, those of the editor's Light Modern and Dark Modern themes */
+.results-table {
+  --term-iri: #0070c1;
+  --term-prefix: #267f99;
+  --term-label: #795e26;
+  --term-string: #a31515;
+  --term-language: #800000;
+  --term-number: #098658;
+  --term-keyword: #0000ff;
+
+  font-family: var(--bs-font-monospace);
+  font-size: 0.875rem;
+}
+
+[data-bs-theme="dark"] .results-table {
+  --term-iri: #4fc1ff;
+  --term-prefix: #4ec9b0;
+  --term-label: #dcdcaa;
+  --term-string: #ce9178;
+  --term-language: #569cd6;
+  --term-number: #b5cea8;
+  --term-keyword: #569cd6;
+}
+
+.results-table > tbody > tr > td {
+  padding: 0.3125rem 0.75rem;
+  vertical-align: top;
+  /* Long values break where they must, and keep their columns wide enough to be read */
+  overflow-wrap: break-word;
+}
+
+.results-table > tbody > tr > td.results-explain-column {
+  width: 2.5rem;
+  padding: 0.3125rem;
+}
+
+.results-explain {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.3125rem;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-border-radius-sm);
+  background: none;
+  color: var(--bs-secondary-color);
+  opacity: 0;
+}
+
+/* Only the row under the pointer or in focus offers its explanation */
+.results-table tr:hover .results-explain,
+.results-explain:focus-visible {
+  opacity: 1;
+}
+
+.results-explain:hover {
+  color: var(--bs-body-color);
+  background-color: var(--bs-secondary-bg);
+}
+
+.results-explain:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+
+.term-iri,
+a.term-iri {
+  color: var(--term-iri);
+}
+
+.term-label,
+a.term-label {
+  color: var(--term-label);
+}
+
+.term-prefix {
+  color: var(--term-prefix);
+}
+
+a.term-iri,
+a.term-label {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+a.term-iri:hover,
+a.term-label:hover {
+  text-decoration-color: currentColor;
+}
+
+.term-string {
+  color: var(--term-string);
+  white-space: pre-wrap;
+}
+
+.term-language {
+  color: var(--term-language);
+}
+
+.term-number,
+.term-literal {
+  color: var(--term-number);
+}
+
+.term-boolean,
+.term-null {
+  color: var(--term-keyword);
+}
+
+.term-null {
+  font-style: italic;
+}
+
+/* The datatype of a literal whose column does not say it, such as `date` */
+.term-datatype {
+  margin-left: 0.375rem;
+  padding: 0 0.25rem;
+  border-radius: var(--bs-border-radius-sm);
+  font-size: 0.6875rem;
+  color: var(--bs-secondary-color);
+  background-color: var(--bs-secondary-bg);
+  user-select: none;
+}
+
 .table-controls {
   display: flex;
   flex-flow: row wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.table-controls .pagination {
+  margin: 0;
+}
+
+.table-controls-rows {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.table-controls-rows .form-label {
+  margin: 0;
+  white-space: nowrap;
 }

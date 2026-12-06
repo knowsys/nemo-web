@@ -10,9 +10,15 @@ import {
   exampleGroups,
   urlOfExampleFile,
 } from "./files/listOfExamples";
-import { DefaultSuspense } from "../DefaultSuspense";
-import { InputFile } from "../../InputFilesContext/InputFilesContext";
+import {
+  InputFile,
+  textInputFile,
+} from "../../InputFilesContext/InputFilesContext";
 import { moduleNameOf } from "../../moduleNameOf";
+import { usageOf } from "../../usageOf";
+import { EditorTabs } from "../editor/EditorTabs";
+import { fileIconOf } from "../editor/fileIconOf";
+import type { ModelText } from "../editor/createMonacoEditor";
 
 /**
  * An example as the editor takes it: the text of its program and its input files
@@ -32,14 +38,21 @@ export interface ExamplesProps {
 interface ExampleFile {
   resource: string;
   text: string;
-  blob: Blob;
 }
 
 /**
- * The directory in which the language server sees the files of the example shown,
+ * The files of an example, its program first
+ */
+interface LoadedFiles {
+  example: Example;
+  files: ExampleFile[];
+}
+
+/**
+ * The directory in which the language server sees the files of the examples,
  * apart from the program in the editor and its input files
  */
-const EXAMPLE_DIRECTORY = "file:///.examples/";
+const EXAMPLES_DIRECTORY = "file:///.examples/";
 
 /**
  * The name under which the language server sees the program of the example shown
@@ -64,11 +77,9 @@ async function loadExample(example: Example): Promise<ExampleFile[]> {
         throw new Error(`The input file ${path} is outside of ${directory}`);
       }
       const response = await fetch(urlOfExampleFile(path));
-      const blob = await response.blob();
       return {
         resource: index === 0 ? PROGRAM_RESOURCE : path.slice(directory.length),
-        text: await blob.text(),
-        blob,
+        text: await response.text(),
       };
     }),
   );
@@ -80,8 +91,8 @@ export function Examples({ onExampleChange }: ExamplesProps) {
   const [currentExample, setCurrentExample] = useState(
     exampleGroups[0].examples[0],
   );
-  const [files, setFiles] = useState<ExampleFile[]>([]);
-  const [currentFileIndex, setCurrentFileIndex] = useState(0);
+  const [loaded, setLoaded] = useState<LoadedFiles | undefined>();
+  const [currentResource, setCurrentResource] = useState(PROGRAM_RESOURCE);
 
   const darkPreferred = useAppSelector(selectDarkMode);
 
@@ -93,42 +104,41 @@ export function Examples({ onExampleChange }: ExamplesProps) {
         return;
       }
 
-      setFiles(files);
+      setLoaded({ example: currentExample, files });
       const [program, ...inputs] = files;
       onExampleChange({
         programText: program.text,
-        inputs: inputs.map(({ resource, text, blob }) => ({
-          resource,
-          file: new File([blob], resource.split("/").pop()!),
-          moduleText: moduleNameOf(resource) !== undefined ? text : undefined,
-        })),
+        inputs: inputs.map(({ resource, text }) =>
+          textInputFile(resource, text),
+        ),
       });
     });
 
     // The files of the previous example stay in view until the next one is loaded
     return () => {
       isCleanedUp = true;
-      setCurrentFileIndex(0);
+      setCurrentResource(PROGRAM_RESOURCE);
       onExampleChange(undefined);
     };
   }, [currentExample, onExampleChange]);
 
-  const currentFile = files[currentFileIndex];
+  const files = useMemo(() => loaded?.files ?? [], [loaded]);
 
-  // The other modules of the example, so that the language server resolves `@use` to them
-  const companions = useMemo(
+  // Each example has a directory of its own, so that its files open fresh. Its input files
+  // come first, so that the language server resolves `@use` in the program to its modules.
+  const directory =
+    loaded === undefined
+      ? EXAMPLES_DIRECTORY
+      : EXAMPLES_DIRECTORY + loaded.example.program.replace(/\.rls$/, "") + "/";
+  const editorFiles: ModelText[] = useMemo(
     () =>
-      files
-        .filter(
-          (file) =>
-            file !== currentFile && moduleNameOf(file.resource) !== undefined,
-        )
-        .map((file) => ({
-          uri: EXAMPLE_DIRECTORY + file.resource,
-          text: file.text,
-          language: "nemo",
-        })),
-    [files, currentFile],
+      [...files.slice(1), ...files.slice(0, 1)].map((file) => ({
+        uri: directory + file.resource,
+        text: file.text,
+        language:
+          moduleNameOf(file.resource) !== undefined ? "nemo" : "plaintext",
+      })),
+    [files, directory],
   );
 
   return (
@@ -164,47 +174,30 @@ export function Examples({ onExampleChange }: ExamplesProps) {
       </Col>
       <Col md={8}>
         {files.length > 1 && (
-          <>
-            <p className="text-muted">{t("inputFilesNote")}</p>
-            {/* Plain markup: the dialog opens from the navigation bar, whose context would make
-                a `Nav` a vertical navbar list */}
-            <ul className="nav nav-tabs">
-              {files.map((file, index) => (
-                <li key={file.resource} className="nav-item">
-                  <button
-                    type="button"
-                    className={
-                      index === currentFileIndex
-                        ? "nav-link active"
-                        : "nav-link"
-                    }
-                    onClick={() => setCurrentFileIndex(index)}
-                  >
-                    {index === 0 ? t("program") : file.resource}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
+          <p className="text-muted">{t("inputFilesNote")}</p>
         )}
         <div className="examples-editor-container">
-          <DefaultSuspense>
-            {currentFile === undefined ? (
-              <></>
-            ) : (
-              <ReadOnlyEditor
-                darkMode={darkPreferred}
-                uri={EXAMPLE_DIRECTORY + currentFile.resource}
-                language={
-                  moduleNameOf(currentFile.resource) !== undefined
-                    ? "nemo"
-                    : "plaintext"
-                }
-                programText={currentFile.text}
-                companions={companions}
-              />
-            )}
-          </DefaultSuspense>
+          {files.length > 1 && (
+            <EditorTabs
+              tabs={files.map((file, index) => ({
+                id: file.resource,
+                label: index === 0 ? t("program") : file.resource,
+                icon: fileIconOf(file.resource),
+                title: index === 0 ? undefined : usageOf(file.resource),
+              }))}
+              activeId={currentResource}
+              onSelect={setCurrentResource}
+            />
+          )}
+          <div className="examples-editor">
+            <ReadOnlyEditor
+              darkMode={darkPreferred}
+              files={editorFiles}
+              activeUri={
+                files.length === 0 ? undefined : directory + currentResource
+              }
+            />
+          </div>
         </div>
       </Col>
     </Row>

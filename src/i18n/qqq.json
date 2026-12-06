@@ -7,12 +7,51 @@
 		"closeModal": "This is the label for the close button of modals (e.g., the example selection modal)"
 	},
 	"editor": {
-		"examples": "This is the label for the button that opens the example selection modal."
+		"examples": "This is the label for the button that opens the example selection modal.",
+		"program": "This is the label of the editor tab that shows the program. The other tabs are labeled with the names of the input files.",
+		"readingFile": "This is the accessible text of the spinner shown while an input file is read to show it in the editor.",
+		"binaryFile": "This is shown in place of the editor for an input file that is not text, such as a compressed file. “Programs read it all the same” means that the file still works as an input of the program.",
+		"largeFile": "This is shown in place of the editor for an input file too large to show. Parameters:\n* {{size}} - the size up to which the editor shows files, such as “5 MB”",
+		"duplicateFile": "This is shown in place of the editor for an input file that has the same name as an earlier one.",
+		"closeTab": "This is the tooltip of the button on an editor tab that closes the tab. The file stays among the files of the workspace.",
+		"closeTabNamed": "This is the accessible label of the button on an editor tab that closes the tab. Parameters:\n* {{name}} - the name of the file of the tab",
+		"showFiles": "This is the tooltip of the button before the editor tabs that shows the sidebar with the files of the workspace.",
+		"showFilesCount": "This is the accessible label of the button before the editor tabs that shows the hidden sidebar with the files of the workspace. It is used when there are input files. Parameters:\n* {{count}} - the number of input files, the program not included",
+		"hideFiles": "This is the tooltip of the button before the editor tabs that hides the sidebar with the files of the workspace."
+	},
+	"files": {
+		"title": "This is the heading of the sidebar that lists the files of the workspace: the program and its input files.",
+		"modules": "This is the heading of the group of rule modules (files ending in “.rls”) in the files sidebar.",
+		"data": "This is the heading of the group of data files (such as CSV files) in the files sidebar.",
+		"newFile": "This is the tooltip of the buttons that create a new, empty input file: in the files sidebar, and after the last editor tab.",
+		"addLocalFiles": "This is the tooltip of the button in the files sidebar that adds files from the user's computer as input files.",
+		"rename": "This is the tooltip of the button on a file in the files sidebar that renames the file.",
+		"renameNamed": "This is the accessible label of the button on a file in the files sidebar that renames the file. Parameters:\n* {{name}} - the name of the file",
+		"download": "This is the tooltip of the button on a file in the files sidebar that downloads the file.",
+		"downloadNamed": "This is the accessible label of the button on a file in the files sidebar that downloads the file. Parameters:\n* {{name}} - the name of the file",
+		"remove": "This is the tooltip of the button on an input file in the files sidebar that removes the file from the workspace.",
+		"removeNamed": "This is the accessible label of the button on an input file in the files sidebar that removes the file from the workspace. Parameters:\n* {{name}} - the name of the file",
+		"fileName": "This is the accessible label of the text field in which the user enters the name of a new or renamed input file.",
+		"fileNamePlaceholder": "This is the placeholder of the text field in which the user enters the name of a new input file: an example of a file name. A name ending in “.rls” is a module of rules.",
+		"nameEmpty": "This is the message shown when the user leaves the name of a new or renamed input file empty.",
+		"nameTaken": "This is the message shown when the user gives an input file the name of another one. Parameters:\n* {{name}} - the name the user entered",
+		"nameReserved": "This is the message shown when the user gives an input file the name under which the editor holds the program itself (“program.rls”).",
+		"hint": "This is a note at the end of the files sidebar, on how programs read the files: imports read data files by name, and the @use directive reads rule modules, which are files ending in “.rls”. “@use” and “.rls” are code and stay as they are.",
+		"resizeSidebar": "This is the tooltip and accessible label of the line between the files sidebar and the editor, which the user drags to change the width of the sidebar."
+	},
+	"executionPanel": {
+		"hidePanel": "This is the tooltip of the button that collapses the output panel below the editor to its header.",
+		"showPanel": "This is the tooltip of the button that expands the collapsed output panel below the editor.",
+		"maximizePanel": "This is the tooltip of the button that enlarges the output panel below the editor to take the place of the editor.",
+		"restorePanel": "This is the tooltip of the button that returns the maximized output panel to its size below the editor.",
+		"resizePanel": "This is the tooltip and accessible label of the line between the editor and the output panel, which the user drags to change their sizes.",
+		"noResults": "This is shown in the output panel below the editor before the program has run.",
+		"explain": "This is the tooltip of the button in a row of a results table that opens an explanation of how the row was inferred.",
+		"nullValue": "This is the tooltip of a null in a results table, a value written like \"_:0\". Nulls are made up by rules with existential variables (written like \"!x\")."
 	},
 	"navigationBar": {
 		"documentation": "This is the title of a menu item in the “Help” menu, linking to the documentation for Nemo and the rule language.",
-		"sourceCodeNemo": "This is the title of a menu item in the “Help” menu, linking to the GitHub repository for the Nemo rule engine.",
-		"newNemoTab": "This is the title for the navbar item that opens a new Nemo tab."
+		"sourceCodeNemo": "This is the title of a menu item in the “Help” menu, linking to the GitHub repository for the Nemo rule engine."
 	},
 	"darkModeSwitch": {
 		"switchToLight": "This is the title of the icon that allows switching to light mode.",
@@ -23,7 +62,7 @@
 		"title": "This is the title of the example selection modal.",
 		"newBadge": "This is a badge next to the name of a group of examples in the example selection modal, marking features that are new in this version of Nemo.",
 		"program": "This is the label of the tab that shows the program of an example in the example selection modal. The other tabs are labeled with the names of the example's input files.",
-		"inputFilesNote": "This is a note above the files of an example in the example selection modal, shown for examples that come with input files. “Input files” refers to the input files panel next to the editor."
+		"inputFilesNote": "This is a note above the files of an example in the example selection modal, shown for examples that come with input files."
 	},
 	"footer": {
 		"thirdPartyLicenses": "This is a link in the footer, linking to a file with the collected licenses of all components used in Nemo-web."

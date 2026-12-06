@@ -177,6 +177,14 @@ export class NemoRunner {
     return this.engine!.outputPredicates() as string[];
   }
 
+  /**
+   * Returns the types of the columns of a predicate as the engine infers them,
+   * such as `int` or `iri | string`, or `undefined` for a predicate it does not know
+   */
+  public async getColumnTypes(predicate: string) {
+    return this.engine!.columnTypes(predicate);
+  }
+
   public async getLineNumberFromRuleId(
     ruleId: number,
   ): Promise<number | undefined> {

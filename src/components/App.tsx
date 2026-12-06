@@ -2,8 +2,7 @@ import { Suspense } from "react";
 import { Spinner } from "react-bootstrap";
 import { NavigationBar } from "./navigationBar/NavigationBar";
 import { Footer } from "./footer/Footer";
-import { Editor } from "./editor/Editor";
-import { ExecutionPanel } from "./executionPanel/ExecutionPanel";
+import { Workspace } from "./workspace/Workspace";
 
 export function DefaultSpinner() {
   return (
@@ -23,11 +22,10 @@ export function App() {
   return (
     <>
       <Suspense fallback={<DefaultSpinner />}>
-        <NavigationBar />
-        <main>
-          <Editor />
-          <ExecutionPanel />
-        </main>
+        <div className="app-frame">
+          <NavigationBar />
+          <Workspace />
+        </div>
         <Footer />
       </Suspense>
     </>

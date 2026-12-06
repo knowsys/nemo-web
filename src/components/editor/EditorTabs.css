@@ -1,0 +1,194 @@
+.editor-tabs {
+  display: flex;
+  align-items: stretch;
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+  background-color: var(--bs-tertiary-bg);
+  /* A line under the tabs that the active tab covers, so that it joins the text below */
+  box-shadow: inset 0 calc(-1 * var(--bs-border-width)) 0 var(--bs-border-color);
+}
+
+.editor-tabs-list {
+  position: relative;
+  display: flex;
+  /* Only as wide as the tabs, so that what comes after them follows the last one */
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.editor-tab {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  border-top: 2px solid transparent;
+  border-right: var(--bs-border-width) solid var(--bs-border-color);
+  color: var(--bs-secondary-color);
+}
+
+.editor-tab:hover {
+  color: var(--bs-body-color);
+}
+
+.editor-tab.active {
+  border-top-color: var(--bs-primary);
+  background-color: var(--vscode-editor-background, var(--bs-body-bg));
+  color: var(--bs-body-color);
+}
+
+.editor-tab-label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  align-self: stretch;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.editor-tab-label:only-child {
+  padding-right: 0.75rem;
+}
+
+.editor-tab-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bs-border-radius-sm);
+  background: none;
+  color: inherit;
+}
+
+.editor-tab-close {
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-right: 0.375rem;
+  opacity: 0;
+}
+
+.editor-tab.active .editor-tab-close,
+.editor-tab:hover .editor-tab-close,
+.editor-tab-close:focus-visible {
+  opacity: 0.75;
+}
+
+.editor-tab-close:hover {
+  opacity: 1;
+  background-color: var(--bs-secondary-bg);
+}
+
+.editor-tab-label:focus-visible,
+.editor-tab-close:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+
+/* A button before the tabs, such as the one that shows and hides the files */
+.editor-tabs-start {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  padding: 0;
+  border: 0;
+  border-right: var(--bs-border-width) solid var(--bs-border-color);
+  background: none;
+  color: var(--bs-secondary-color);
+}
+
+.editor-tabs-start-count {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.125rem;
+  min-width: 0.875rem;
+  padding: 0 0.1875rem;
+  border-radius: 0.4375rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 0.875rem;
+  color: #fff;
+  background-color: var(--bs-primary);
+}
+
+/* A button after the tabs, such as the one that adds a file */
+.editor-tabs-end {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bs-secondary-color);
+}
+
+.editor-tabs-start:hover,
+.editor-tabs-end:hover {
+  background-color: var(--bs-secondary-bg);
+  color: var(--bs-body-color);
+}
+
+.editor-tabs-start:focus-visible,
+.editor-tabs-end:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+
+/* The name of a new file, entered where its tab will be */
+.editor-tabs-name-entry {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  width: 14rem;
+  padding: 0 0.375rem;
+  border-top: 2px solid var(--bs-primary);
+  border-right: var(--bs-border-width) solid var(--bs-border-color);
+  background-color: var(--vscode-editor-background, var(--bs-body-bg));
+}
+
+.editor-tabs-name-entry .form-control {
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+}
+
+/* Over the editor, as the tabs have no room for it */
+.editor-tabs-name-entry .file-name-problem {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 10;
+  width: max-content;
+  max-width: 20rem;
+  padding: 0.25rem 0.5rem;
+  border: var(--bs-border-width) solid var(--bs-form-invalid-border-color);
+  border-radius: 0 0 var(--bs-border-radius-sm) var(--bs-border-radius-sm);
+  background-color: var(--bs-body-bg);
+}
+
+.editor-tab[draggable="true"] {
+  cursor: default;
+}
+
+.editor-tab.dragged {
+  opacity: 0.5;
+}
+
+/* Where a dragged tab would go */
+.editor-tab.drop-before {
+  box-shadow: inset 2px 0 0 var(--bs-primary);
+}
+
+.editor-tab.drop-after {
+  box-shadow: inset -2px 0 0 var(--bs-primary);
+}
