@@ -26,6 +26,8 @@ import { EditorTab, EditorTabs } from "./EditorTabs";
 import { fileIconOf } from "./fileIconOf";
 import { PROGRAM_ID, PROGRAM_URI, uriOf } from "../workspace/files";
 import type { OpenFiles } from "../workspace/useOpenFiles";
+import { readText } from "../../readText";
+import type { LeftOutFiles } from "../../workspaceLink/useWorkspaceLink";
 import { FileNameInput } from "../files/FileNameInput";
 
 /**
@@ -42,25 +44,17 @@ function languageOf(resource: string) {
   return moduleNameOf(resource) !== undefined ? "nemo" : "plaintext";
 }
 
-/**
- * Returns the text of a file, or `undefined` for a binary file, which has zero bytes
- */
-async function readText(file: File): Promise<string | undefined> {
-  const start = new Uint8Array(await file.slice(0, 8192).arrayBuffer());
-  if (start.includes(0)) {
-    return undefined;
-  }
-  return await file.text();
-}
-
 export interface EditorProps {
   openFiles: OpenFiles;
+  /** The files the link of the page leaves out */
+  leftOut: LeftOutFiles;
   isSidebarShown: boolean;
   onToggleSidebar: () => void;
 }
 
 export function Editor({
   openFiles,
+  leftOut,
   isSidebarShown,
   onToggleSidebar,
 }: EditorProps) {
@@ -280,9 +274,14 @@ export function Editor({
             aria-label={
               isSidebarShown
                 ? t("hideFiles")
-                : inputs.length > 0
-                  ? t("showFilesCount", { count: inputs.length })
-                  : t("showFiles")
+                : leftOut.size > 0
+                  ? t("showFilesLeftOut", {
+                      count: inputs.length,
+                      leftOut: leftOut.size,
+                    })
+                  : inputs.length > 0
+                    ? t("showFilesCount", { count: inputs.length })
+                    : t("showFiles")
             }
             aria-expanded={isSidebarShown}
             aria-controls="workspace-sidebar"
@@ -296,7 +295,13 @@ export function Editor({
             />
             {/* While the files are hidden, how many input files there are, so that they are not missed */}
             {!isSidebarShown && inputs.length > 0 && (
-              <span className="editor-tabs-start-count" aria-hidden="true">
+              <span
+                className={
+                  "editor-tabs-start-count" +
+                  (leftOut.size > 0 ? " is-warning" : "")
+                }
+                aria-hidden="true"
+              >
                 {inputs.length}
               </span>
             )}

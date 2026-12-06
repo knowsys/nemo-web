@@ -132,6 +132,12 @@
   color: var(--bs-secondary-color);
 }
 
+/* Some files are not in the link */
+.editor-tabs-start-count.is-warning {
+  color: #000;
+  background-color: var(--bs-warning);
+}
+
 .editor-tabs-start:hover,
 .editor-tabs-end:hover {
   background-color: var(--bs-secondary-bg);

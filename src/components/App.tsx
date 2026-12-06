@@ -18,13 +18,18 @@ export function DefaultSpinner() {
   );
 }
 
-export function App() {
+export interface AppProps {
+  /** Whether the page opened with a link it could not read */
+  isLinkDamaged: boolean;
+}
+
+export function App({ isLinkDamaged }: AppProps) {
   return (
     <>
       <Suspense fallback={<DefaultSpinner />}>
         <div className="app-frame">
           <NavigationBar />
-          <Workspace />
+          <Workspace isLinkDamaged={isLinkDamaged} />
         </div>
         <Footer />
       </Suspense>

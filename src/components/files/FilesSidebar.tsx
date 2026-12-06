@@ -21,10 +21,13 @@ import {
   PROGRAM_RESOURCE,
 } from "../workspace/files";
 import type { OpenFiles } from "../workspace/useOpenFiles";
+import type { LeftOutFiles } from "../../workspaceLink/useWorkspaceLink";
 import { FileNameInput } from "./FileNameInput";
 
 export interface FilesSidebarProps {
   openFiles: OpenFiles;
+  /** The files the link of the page leaves out */
+  leftOut: LeftOutFiles;
 }
 
 /**
@@ -42,7 +45,7 @@ function byName(a: InputFile, b: InputFile) {
 /**
  * The files of the workspace: the program, and the input files it reads
  */
-export function FilesSidebar({ openFiles }: FilesSidebarProps) {
+export function FilesSidebar({ openFiles, leftOut }: FilesSidebarProps) {
   const { t } = useTranslation("files");
   const { inputs, setInputs } = useInputFiles();
   const programText = useAppSelector(selectProgramText);
@@ -144,6 +147,22 @@ export function FilesSidebar({ openFiles }: FilesSidebarProps) {
             aria-hidden="true"
           />
           <span className="files-item-name">{name}</span>
+          {leftOut.has(id) && (
+            <i
+              className="bi-exclamation-triangle-fill files-item-left-out"
+              role="img"
+              title={
+                leftOut.get(id) === "binary"
+                  ? t("notInLinkBinary")
+                  : t("notInLinkLarge")
+              }
+              aria-label={
+                leftOut.get(id) === "binary"
+                  ? t("notInLinkBinary")
+                  : t("notInLinkLarge")
+              }
+            />
+          )}
           {input !== undefined && (
             <span className="files-item-size">
               {formatFileSize(input.file.size)}

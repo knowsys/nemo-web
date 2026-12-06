@@ -9,6 +9,10 @@ import { useStoredState } from "../../useStoredState";
 import { followDrag } from "./followDrag";
 import { isPanelLayout, PanelLayout } from "./PanelLayout";
 import { useOpenFiles } from "./useOpenFiles";
+import { LinkWarnings } from "./LinkWarnings";
+import { useAppSelector } from "../../store";
+import { selectProgramText } from "../../store/programInfo/selectors/selectProgramText";
+import { useWorkspaceLink } from "../../workspaceLink/useWorkspaceLink";
 
 /** The least height of the output panel, in pixels: dragged lower, it collapses to its header */
 const MIN_PANEL_HEIGHT = 100;
@@ -49,13 +53,22 @@ function isBoolean(value: unknown): value is boolean {
   return typeof value === "boolean";
 }
 
+export interface WorkspaceProps {
+  /** Whether the page opened with a link it could not read */
+  isLinkDamaged: boolean;
+}
+
 /**
  * The files beside the editor above the output panel, all of which the user can resize and hide
+ *
+ * The workspace is kept in the link of the page, as far as it fits.
  */
-export function Workspace() {
+export function Workspace({ isLinkDamaged }: WorkspaceProps) {
   const { t } = useTranslation("executionPanel");
   const { inputs } = useInputFiles();
   const openFiles = useOpenFiles(inputs);
+  const programText = useAppSelector(selectProgramText);
+  const leftOut = useWorkspaceLink(programText, inputs);
 
   const workspaceRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
@@ -217,7 +230,7 @@ export function Workspace() {
         style={{ width: sidebarWidth }}
         hidden={!isSidebarShown}
       >
-        <FilesSidebar openFiles={openFiles} />
+        <FilesSidebar openFiles={openFiles} leftOut={leftOut} />
       </aside>
       {isSidebarShown && (
         <div
@@ -239,6 +252,7 @@ export function Workspace() {
         <section className="workspace-editor">
           <Editor
             openFiles={openFiles}
+            leftOut={leftOut}
             isSidebarShown={isSidebarShown}
             onToggleSidebar={() => setIsSidebarShown(!isSidebarShown)}
           />
@@ -266,6 +280,13 @@ export function Workspace() {
           <ExecutionPanel layout={layout} onLayoutChange={setLayout} />
         </section>
       </div>
+      <LinkWarnings
+        leftOut={leftOut}
+        inputs={inputs}
+        isLinkDamaged={isLinkDamaged}
+        isSidebarShown={isSidebarShown}
+        onShowFiles={() => setIsSidebarShown(true)}
+      />
     </main>
   );
 }

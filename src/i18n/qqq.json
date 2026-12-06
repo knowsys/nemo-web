@@ -17,6 +17,7 @@
 		"closeTabNamed": "This is the accessible label of the button on an editor tab that closes the tab. Parameters:\n* {{name}} - the name of the file of the tab",
 		"showFiles": "This is the tooltip of the button before the editor tabs that shows the sidebar with the files of the workspace.",
 		"showFilesCount": "This is the accessible label of the button before the editor tabs that shows the hidden sidebar with the files of the workspace. It is used when there are input files. Parameters:\n* {{count}} - the number of input files, the program not included",
+		"showFilesLeftOut": "This is the accessible label of the button before the editor tabs that shows the hidden sidebar with the files of the workspace, used when some files are not kept in the link (URL) of the page. Parameters:\n* {{count}} - the number of input files, the program not included\n* {{leftOut}} - the number of files not in the link",
 		"hideFiles": "This is the tooltip of the button before the editor tabs that hides the sidebar with the files of the workspace."
 	},
 	"files": {
@@ -37,7 +38,13 @@
 		"nameTaken": "This is the message shown when the user gives an input file the name of another one. Parameters:\n* {{name}} - the name the user entered",
 		"nameReserved": "This is the message shown when the user gives an input file the name under which the editor holds the program itself (“program.rls”).",
 		"hint": "This is a note at the end of the files sidebar, on how programs read the files: imports read data files by name, and the @use directive reads rule modules, which are files ending in “.rls”. “@use” and “.rls” are code and stay as they are.",
-		"resizeSidebar": "This is the tooltip and accessible label of the line between the files sidebar and the editor, which the user drags to change the width of the sidebar."
+		"resizeSidebar": "This is the tooltip and accessible label of the line between the files sidebar and the editor, which the user drags to change the width of the sidebar.",
+		"notInLinkTitle": "This is the title of a notification that some files are not kept in the link (URL) of the page, which holds the program and the input files so that a reload or a shared link restores them.",
+		"notInLink": "This is the text of the notification titled \"Not in the link\", shown when a file stops fitting in the link (URL) of the page. Parameters:\n* {{names}} - the names of the files, separated by commas",
+		"notInLinkLarge": "This is the tooltip of a warning icon next to a file in the files sidebar, for a file too large to be kept in the link (URL) of the page.",
+		"notInLinkBinary": "This is the tooltip of a warning icon next to a file in the files sidebar, for a binary file, which the link (URL) of the page cannot hold.",
+		"linkDamagedTitle": "This is the title of a notification shown when the page opens with a link (URL) whose workspace cannot be read.",
+		"linkDamaged": "This is the text of the notification titled \"Link not readable\", shown when the page opens with a link (URL) whose workspace cannot be read, such as a link that a chat app cut short."
 	},
 	"executionPanel": {
 		"hidePanel": "This is the tooltip of the button that collapses the output panel below the editor to its header.",
