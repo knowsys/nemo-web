@@ -173,9 +173,6 @@ export function Examples({ onExampleChange }: ExamplesProps) {
         ))}
       </Col>
       <Col md={8}>
-        {files.length > 1 && (
-          <p className="text-muted">{t("inputFilesNote")}</p>
-        )}
         <div className="examples-editor-container">
           {files.length > 1 && (
             <EditorTabs

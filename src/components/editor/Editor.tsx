@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "react-bootstrap";
 import { useAppDispatch, useAppSelector } from "../../store";
@@ -52,12 +60,20 @@ export interface EditorProps {
   onToggleSidebar: () => void;
 }
 
-export function Editor({
-  openFiles,
-  leftOut,
-  isSidebarShown,
-  onToggleSidebar,
-}: EditorProps) {
+export interface EditorHandle {
+  /**
+   * Opens the program, or the input file of a resource, and moves the cursor to a line and column
+   * of it (from 1, the column in UTF-16 code units)
+   */
+  reveal: (resource: string | undefined, line: number, column: number) => void;
+  /** Moves the focus to the editor, so that the user can type */
+  focus: () => void;
+}
+
+export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
+  { openFiles, leftOut, isSidebarShown, onToggleSidebar },
+  ref,
+) {
   const { t } = useTranslation("editor");
   const dispatch = useAppDispatch();
 
@@ -102,6 +118,32 @@ export function Editor({
   }, [inputs, programText]);
 
   const { open, close, reorder } = openFiles;
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      reveal(resource, line, column) {
+        const input =
+          resource === undefined
+            ? undefined
+            : inputs.find((input) => input.resource === resource);
+        if (resource !== undefined && input === undefined) {
+          return;
+        }
+        // The position is revealed once the editor shows the file
+        open(input?.id ?? PROGRAM_ID);
+        editorRef.current?.reveal(
+          input === undefined ? PROGRAM_URI : uriOf(input.resource),
+          line,
+          column,
+        );
+      },
+      focus() {
+        editorRef.current?.focus();
+      },
+    }),
+    [inputs, open],
+  );
   const activeInput = inputs.find((input) => input.id === openFiles.activeId);
   const unshown: Unshown | undefined =
     activeInput === undefined
@@ -246,7 +288,7 @@ export function Editor({
 
         // The line is revealed once the editor shows the program
         open(PROGRAM_ID);
-        editorRef.current?.revealLine(PROGRAM_URI, lineToJumpTo);
+        editorRef.current?.reveal(PROGRAM_URI, lineToJumpTo);
 
         // Nev expects some kind of response...
         return "Successfully jumped to line";
@@ -360,4 +402,4 @@ export function Editor({
       </div>
     </div>
   );
-}
+});

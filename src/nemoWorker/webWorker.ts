@@ -1,4 +1,5 @@
 import { NemoRunner } from "./NemoRunner";
+import { toPostedError } from "./diagnostics";
 
 console.info("[webWorker.ts] Starting WebWorker");
 
@@ -26,7 +27,8 @@ onmessage = async (event) => {
     isError = true;
     console.error("[webWorker.ts] Error in web worker:", error);
 
-    value = error.toString();
+    // The engine's errors carry their diagnostics, which posting an error would lose
+    value = toPostedError(error);
   }
 
   console.info("[webWorker.ts] Returning from worker", {

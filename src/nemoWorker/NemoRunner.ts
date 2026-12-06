@@ -17,6 +17,7 @@ import {
   TreeForTableResponseFromJSON,
 } from "./models";
 import { moduleNameOf } from "../moduleNameOf";
+import { asDiagnostics, Diagnostic } from "./diagnostics";
 
 setPanicHook();
 
@@ -108,15 +109,13 @@ export class NemoRunner {
   }
 
   /**
-   * Returns the warnings the engine reported so far, rendered as text
+   * Returns the warnings (and other reports) the engine collected so far
    */
-  public async getWarnings(): Promise<string[]> {
+  public async getWarnings(): Promise<Diagnostic[]> {
     if (this.engine === undefined) {
       return [];
     }
-    return (this.engine.reports() as { rendered: string }[]).map(
-      (report) => report.rendered,
-    );
+    return asDiagnostics(this.engine.reports());
   }
 
   public async initializeResultsIterable(predicate: string): Promise<number> {

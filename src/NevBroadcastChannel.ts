@@ -71,7 +71,8 @@ function addNevListener<RequestPayload, ResponsePayload>(
       bc.postMessage({
         nemoId: nemoSessionId,
         id,
-        error,
+        // As text, as the errors of the web worker always came
+        error: error instanceof Error ? error.toString() : error,
       });
     }
   };

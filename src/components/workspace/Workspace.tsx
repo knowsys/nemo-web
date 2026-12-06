@@ -1,10 +1,14 @@
 import "./Workspace.css";
 import { KeyboardEvent, PointerEvent, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Editor } from "../editor/Editor";
+import { Editor, EditorHandle } from "../editor/Editor";
 import { ExecutionPanel } from "../executionPanel/ExecutionPanel";
 import { FilesSidebar } from "../files/FilesSidebar";
-import { useInputFiles } from "../../InputFilesContext/InputFilesContext";
+import {
+  inputFileOf,
+  textInputFile,
+  useInputFiles,
+} from "../../InputFilesContext/InputFilesContext";
 import { useStoredState } from "../../useStoredState";
 import { followDrag } from "./followDrag";
 import { isPanelLayout, PanelLayout } from "./PanelLayout";
@@ -87,6 +91,21 @@ export function Workspace({ isLinkDamaged }: WorkspaceProps) {
       [setInputs, dispatch],
     ),
   );
+
+  const editorRef = useRef<EditorHandle>(null);
+
+  // A file that the program reads but that is missing, added from its error
+  const addFile = async (resource: string, file?: File) => {
+    const input =
+      file === undefined
+        ? textInputFile(resource, "")
+        : await inputFileOf(resource, file);
+    setInputs((current) => [...current, input]);
+    openFiles.open(input.id, "end");
+    if (file === undefined) {
+      editorRef.current?.focus();
+    }
+  };
 
   const workspaceRef = useRef<HTMLElement>(null);
   const mainRef = useRef<HTMLDivElement>(null);
@@ -269,6 +288,7 @@ export function Workspace({ isLinkDamaged }: WorkspaceProps) {
       <div ref={mainRef} className={"workspace-main workspace-" + layout}>
         <section className="workspace-editor">
           <Editor
+            ref={editorRef}
             openFiles={openFiles}
             leftOut={leftOut}
             isSidebarShown={isSidebarShown}
@@ -295,7 +315,14 @@ export function Workspace({ isLinkDamaged }: WorkspaceProps) {
           className="workspace-panel"
           style={layout === "normal" ? { height: panelHeight } : undefined}
         >
-          <ExecutionPanel layout={layout} onLayoutChange={setLayout} />
+          <ExecutionPanel
+            layout={layout}
+            onLayoutChange={setLayout}
+            onReveal={(resource, line, column) =>
+              editorRef.current?.reveal(resource, line, column)
+            }
+            onAddFile={addFile}
+          />
         </section>
       </div>
       <LinkWarnings

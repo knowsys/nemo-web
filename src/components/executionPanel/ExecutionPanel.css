@@ -34,8 +34,6 @@
   overflow: auto;
 }
 
-.execution-panel-code-display {
-  white-space: pre;
-  display: block;
-  overflow: auto;
+.execution-panel-problems {
+  margin-bottom: 0.75rem;
 }

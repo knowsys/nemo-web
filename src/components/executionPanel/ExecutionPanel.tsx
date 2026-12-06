@@ -28,6 +28,13 @@ import {
 import { useNemoWorkerRef } from "../../NemoWorkerContext/NemoWorkerContext";
 import { useInputFiles } from "../../InputFilesContext/InputFilesContext";
 import { PanelLayout } from "../workspace/PanelLayout";
+import { diagnosticsOf, Diagnostic } from "../../nemoWorker/diagnostics";
+import { Problem, problemsOf, sourceTextsOf } from "./problems/problems";
+import {
+  ProblemList,
+  ProblemListProps,
+  WarningsStrip,
+} from "./problems/ProblemList";
 
 /** Whether the keyboard has a Command key, for Apple devices */
 const IS_APPLE = /Mac|iPhone|iPad/.test(navigator.userAgent);
@@ -38,11 +45,17 @@ const RUN_SHORTCUT = IS_APPLE ? "⌘↩" : "Ctrl+Enter";
 export interface ExecutionPanelProps {
   layout: PanelLayout;
   onLayoutChange: (layout: PanelLayout) => void;
+  /** Shows a position of the program (`resource` undefined) or of an input file in the editor */
+  onReveal: ProblemListProps["onReveal"];
+  /** Adds an input file: a new, empty one, or a local file under the name of the resource */
+  onAddFile: ProblemListProps["onAddFile"];
 }
 
 export function ExecutionPanel({
   layout,
   onLayoutChange,
+  onReveal,
+  onAddFile,
 }: ExecutionPanelProps) {
   const { t } = useTranslation("executionPanel");
   const { inputs } = useInputFiles();
@@ -50,8 +63,13 @@ export function ExecutionPanel({
   const [programInfo, setProgramInfo] = useState<NemoProgramInfo | undefined>(
     undefined,
   );
-  const [parseError, setParseError] = useState<string | undefined>(undefined);
-  const [warnings, setWarnings] = useState<string[]>([]);
+  // The errors and warnings of the last run, and whether it failed
+  const [problems, setProblems] = useState<Problem[]>([]);
+  const [hasFailed, setHasFailed] = useState(false);
+  // The texts that the problems point into, as the run read them
+  const [sourceTexts, setSourceTexts] = useState<ReadonlyMap<string, string>>(
+    () => new Map(),
+  );
   const [reasoningDuration, setReasoningDuration] = useState<number>(0);
   const [factCounts, setFactCounts] = useState<FactCounts | undefined>(
     undefined,
@@ -64,16 +82,19 @@ export function ExecutionPanel({
   const programText = useAppSelector(selectProgramText);
 
   const workerRef = useNemoWorkerRef();
+  // Counts the runs, so that a run that was stopped or followed by another one stays quiet
+  const runCountRef = useRef(0);
 
   const stopProgram = () => {
+    runCountRef.current++;
     if (workerRef?.current) {
       // Terminate web worker
       workerRef.current.stop();
       workerRef.current = undefined;
     }
     setProgramInfo(undefined);
-    setParseError(undefined);
-    setWarnings([]);
+    setProblems([]);
+    setHasFailed(false);
     setReasoningDuration(0);
     setFactCounts(undefined);
     setIsProgramRunning(false);
@@ -81,6 +102,9 @@ export function ExecutionPanel({
 
   const runProgram = async () => {
     stopProgram();
+    const run = runCountRef.current;
+    const isCurrentRun = () => runCountRef.current === run;
+    const runInputs = inputs;
 
     setIsProgramRunning(true);
     setPrefixes(prefixesOf(programText));
@@ -90,6 +114,7 @@ export function ExecutionPanel({
     }
 
     let worker: NemoWorker | undefined = undefined;
+    let failure: { error: unknown } | undefined = undefined;
     try {
       worker = await createNemoWorker(setIsWorkerActive);
       workerRef!.current = worker;
@@ -116,22 +141,37 @@ export function ExecutionPanel({
 
       setFactCounts(await worker.getCounts());
     } catch (error) {
+      if (!isCurrentRun()) {
+        return;
+      }
       console.warn(
         "[ExecutionPanel] Error while parsing/running program",
         error,
       );
-      setParseError((error as any).toString());
+      failure = { error };
     }
 
+    // Warnings arise while loading and reasoning, also on runs that fail
+    let warnings: Diagnostic[] = [];
     try {
-      // Warnings arise while loading and reasoning, also on runs that fail
-      if (worker !== undefined && workerRef?.current === worker) {
-        setWarnings(await worker.getWarnings());
+      if (worker !== undefined && isCurrentRun()) {
+        warnings = await worker.getWarnings();
       }
     } catch (error) {
       console.warn("[ExecutionPanel] Error while fetching warnings", error);
     }
 
+    const problems = problemsOf([
+      ...(failure === undefined ? [] : diagnosticsOf(failure.error)),
+      ...warnings,
+    ]);
+    const texts = await sourceTextsOf(problems, programText, runInputs);
+    if (!isCurrentRun()) {
+      return;
+    }
+    setSourceTexts(texts);
+    setProblems(problems);
+    setHasFailed(failure !== undefined);
     setIsProgramRunning(false);
   };
 
@@ -194,6 +234,15 @@ export function ExecutionPanel({
     TableEntriesForTreeNodesQuery,
     TableEntriesForTreeNodesResponseInner[]
   >("tableEntriesForTreeNodes", tableEntriesForTreeNodesHandler);
+
+  const problemListProps: ProblemListProps = {
+    problems,
+    texts: sourceTexts,
+    resources: new Set(inputs.map(({ resource }) => resource)),
+    onReveal,
+    onAddFile,
+    onRunAgain: () => runProgramRef.current(),
+  };
 
   return (
     <>
@@ -288,34 +337,20 @@ export function ExecutionPanel({
         >
           {!isProgramRunning &&
             programInfo === undefined &&
-            parseError === undefined &&
-            warnings.length === 0 && (
+            problems.length === 0 && (
               <p className="text-muted mb-0">{t("noResults")}</p>
             )}
 
-          {parseError === undefined ? (
-            <></>
-          ) : (
-            <>
-              <hr />
-              <h4>Errors</h4>
-              <br />
-              <code className="execution-panel-code-display">{parseError}</code>
-            </>
-          )}
-
-          {warnings.length === 0 ? (
-            <></>
-          ) : (
-            <>
-              <hr />
-              <h4>Warnings</h4>
-              <br />
-              <code className="execution-panel-code-display">
-                {warnings.join("\n")}
-              </code>
-            </>
-          )}
+          {/* The problems of a run that failed show as they are, the warnings of one that went
+              through fold into a strip above the results */}
+          {problems.length > 0 &&
+            (hasFailed ? (
+              <div className="execution-panel-problems">
+                <ProblemList {...problemListProps} />
+              </div>
+            ) : (
+              <WarningsStrip {...problemListProps} />
+            ))}
 
           {programInfo === undefined ? (
             <></>

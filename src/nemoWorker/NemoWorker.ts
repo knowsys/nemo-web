@@ -1,6 +1,7 @@
 // Only the type: the runner, with the Nemo WebAssembly module, loads in the web worker. Loaded here,
 // the page would wait for the module to download and compile before it renders.
 import type { NemoRunner } from "./NemoRunner";
+import { fromPostedError } from "./diagnostics";
 
 let doNotTryWebWorkersAgain = false;
 
@@ -124,7 +125,7 @@ class WebWorkerWrapper {
       delete this.pendingPromises[taskID];
       this.checkIfStatusChanged();
       if (isError) {
-        pendingPromise.reject(value);
+        pendingPromise.reject(fromPostedError(value));
       } else {
         pendingPromise.resolve(value);
       }

@@ -56,7 +56,23 @@
 		"resizePanel": "This is the tooltip and accessible label of the line between the editor and the output panel, which the user drags to change their sizes.",
 		"noResults": "This is shown in the output panel below the editor before the program has run.",
 		"explain": "This is the tooltip of the button in a row of a results table that opens an explanation of how the row was inferred.",
-		"nullValue": "This is the tooltip of a null in a results table, a value written like \"_:0\". Nulls are made up by rules with existential variables (written like \"!x\")."
+		"nullValue": "This is the tooltip of a null in a results table, a value written like \"_:0\". Nulls are made up by rules with existential variables (written like \"!x\").",
+		"problems": {
+			"error": "This is the accessible label of the icon of an error in the output panel, which lists the errors and warnings of a run of the program.",
+			"warning": "This is the accessible label of the icon of a warning in the output panel, which lists the errors and warnings of a run of the program.",
+			"note": "This is read by screen readers before a note of an error or warning in the output panel, which adds facts to it.",
+			"hint": "This is read by screen readers before a hint of an error or warning in the output panel, which suggests how to fix it.",
+			"code": "This is the tooltip of the code of an error or warning in the output panel, such as N0204, which identifies the kind of problem.",
+			"reveal": "This is the tooltip of the line of the program or of an input file that an error or warning points to, in the output panel. Clicking it shows the line in the editor, with the cursor at the problem.",
+			"warnings_one": "This is the label of the folded strip above the results of a run that went through with one warning. Clicking it unfolds the warning. {{count}} is the number of warnings.",
+			"warnings_other": "This is the label of the folded strip above the results of a run that went through with warnings. Clicking it unfolds the warnings. {{count}} is the number of warnings.",
+			"missingFile": "This is the message of the error of a run whose program reads a local file that is not among its input files. {{name}} is the name of the file; the backticks around it show it as code and must stay.",
+			"addFile": "This is the hint below the error of a run whose program reads a local file that is not among its input files, followed by the buttons newFile and localFile. {{name}} is the name of the file; the backticks around it show it as code and must stay.",
+			"newFile": "This is the label of a button after the hint addFile, which adds a new, empty input file under the name the program reads and opens it in the editor.",
+			"localFile": "This is the label of a button after the hint addFile, which lets the user choose a file of their computer and adds it as an input file under the name the program reads. The ellipsis says that a file dialog opens.",
+			"fileAdded": "This replaces the hint addFile once the missing input file is added, followed by the button runAgain. {{name}} is the name of the file; the backticks around it show it as code and must stay.",
+			"runAgain": "This is the label of a button after the hint fileAdded, which runs the program again now that the missing input file is there."
+		}
 	},
 	"navigationBar": {
 		"documentation": "This is the title of a menu item in the “Help” menu, linking to the documentation for Nemo and the rule language.",
@@ -70,8 +86,7 @@
 		"introduction": "This is the introductory paragraph shown before the list of example programs in the example selection modal.",
 		"title": "This is the title of the example selection modal.",
 		"newBadge": "This is a badge next to the name of a group of examples in the example selection modal, marking features that are new in this version of Nemo.",
-		"program": "This is the label of the tab that shows the program of an example in the example selection modal. The other tabs are labeled with the names of the example's input files.",
-		"inputFilesNote": "This is a note above the files of an example in the example selection modal, shown for examples that come with input files."
+		"program": "This is the label of the tab that shows the program of an example in the example selection modal. The other tabs are labeled with the names of the example's input files."
 	},
 	"footer": {
 		"thirdPartyLicenses": "This is a link in the footer, linking to a file with the collected licenses of all components used in Nemo-web."

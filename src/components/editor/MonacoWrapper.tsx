@@ -17,8 +17,11 @@ import {
 } from "./createMonacoEditor";
 
 export interface MonacoWrapperImperativeHandle {
-  /** Selects a line of the text under a URI and scrolls to it, once the editor shows that text */
-  revealLine: (uri: string, line: number) => void;
+  /**
+   * Once the editor shows the text under a URI, scrolls to a line of it and selects the line, or
+   * with a column (from 1, in UTF-16 code units), moves the cursor there and focuses the editor
+   */
+  reveal: (uri: string, line: number, column?: number) => void;
   /** Moves the focus to the editor, so that the user can type */
   focus: () => void;
 }
@@ -60,6 +63,7 @@ interface ModelEntry {
 interface PendingReveal {
   uri: string;
   line: number;
+  column?: number;
 }
 
 /**
@@ -79,9 +83,9 @@ function replaceText(model: monaco.editor.ITextModel, text: string) {
 }
 
 /**
- * Reveals the line that waits to be revealed, if the editor shows its text
+ * Reveals the position that waits to be revealed, if the editor shows its text
  */
-function revealPendingLine(
+function revealPending(
   editor: monaco.editor.IStandaloneCodeEditor,
   models: Map<string, ModelEntry>,
   pendingRevealRef: MutableRefObject<PendingReveal | undefined>,
@@ -95,6 +99,16 @@ function revealPendingLine(
     return;
   }
   pendingRevealRef.current = undefined;
+  if (pending.column !== undefined) {
+    const position = model.validatePosition({
+      lineNumber: pending.line,
+      column: pending.column,
+    });
+    editor.setPosition(position);
+    editor.revealPositionInCenterIfOutsideViewport(position);
+    editor.focus();
+    return;
+  }
   editor.revealLineInCenter(pending.line);
   editor.setSelection({
     startLineNumber: pending.line,
@@ -137,10 +151,10 @@ export const MonacoWrapper = forwardRef<
     useImperativeHandle(
       ref,
       () => ({
-        revealLine(uri: string, line: number) {
-          pendingRevealRef.current = { uri, line };
+        reveal(uri: string, line: number, column?: number) {
+          pendingRevealRef.current = { uri, line, column };
           if (editorRef.current !== null) {
-            revealPendingLine(
+            revealPending(
               editorRef.current,
               modelsRef.current,
               pendingRevealRef,
@@ -269,7 +283,7 @@ export const MonacoWrapper = forwardRef<
         isSyncingRef.current = false;
       }
 
-      revealPendingLine(editor, models, pendingRevealRef);
+      revealPending(editor, models, pendingRevealRef);
     }, [isEditorCreated, files, activeUri]);
 
     // Update editor theme when Redux state changes

@@ -53,7 +53,23 @@
     "resizePanel": "Drag to resize the output panel, double-click to hide or show it",
     "noResults": "Run the program to see its results here.",
     "explain": "Explain this inference",
-    "nullValue": "A null: an unknown value, which a rule with an existential variable made up"
+    "nullValue": "A null: an unknown value, which a rule with an existential variable made up",
+    "problems": {
+      "error": "Error",
+      "warning": "Warning",
+      "note": "Note",
+      "hint": "Hint",
+      "code": "The code of this problem",
+      "reveal": "Show this in the editor",
+      "warnings_one": "{{count}} warning",
+      "warnings_other": "{{count}} warnings",
+      "missingFile": "The program reads `{{name}}`, which is not among the input files",
+      "addFile": "Add `{{name}}` to the input files:",
+      "newFile": "New file",
+      "localFile": "Local file…",
+      "fileAdded": "`{{name}}` is among the input files now.",
+      "runAgain": "Run again"
+    }
   },
   "navigationBar": {
     "documentation": "Documentation",
@@ -67,8 +83,7 @@
     "introduction": "The following examples illustrate how Nemo can be used:",
     "title": "Example programs",
     "newBadge": "new",
-    "program": "Program",
-    "inputFilesNote": "Copying this example to the editor also copies these files, which the program reads."
+    "program": "Program"
   },
   "footer": {
     "thirdPartyLicenses": "Open source licenses"
