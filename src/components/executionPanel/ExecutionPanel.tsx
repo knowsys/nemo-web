@@ -282,7 +282,7 @@ export function ExecutionPanel({
           <div className="execution-panel-header-end">
             {programInfo && (
               <Badge bg="secondary">
-                {!factCounts ? "-" : factCounts.loadedFacts} facts loaded and{" "}
+                {!factCounts ? "-" : factCounts.inputFacts} input facts and{" "}
                 {!factCounts ? "-" : factCounts.derivedFacts} facts inferred in{" "}
                 {Math.ceil(
                   (programInfo.parsingDuration + reasoningDuration) / 100,

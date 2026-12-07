@@ -62,23 +62,23 @@ export class NemoRunner {
 
     const program = NemoProgram.parse(programText);
     const engine = new NemoEngine();
-    // nemo-web offers a trace for every predicate, and tracing needs imports kept whole
-    engine.retainImports();
+    // A trace shows the imported facts it uses with all their arguments
+    engine.keepImportColumns();
     for (const [resource, blob] of Object.entries(resourceBlobs)) {
       // An `.rls` file is a module, read by `@use`; any other file is read by imports
       const moduleName = moduleNameOf(resource);
       if (moduleName !== undefined) {
-        engine.addModule(moduleName, await blob.text());
+        engine.setModule(moduleName, await blob.text());
       } else {
-        engine.addResource(resource, new Uint8Array(await blob.arrayBuffer()));
+        engine.setResource(resource, new Uint8Array(await blob.arrayBuffer()));
       }
     }
-    // Remote imports are fetched with the worker's `fetch`
-    await engine.loadAsync(program);
+    // Reads no data: `start` reads the imports
+    engine.setProgram(program);
     this.engine = engine;
 
     return {
-      outputPredicates: engine.outputPredicates() as string[],
+      outputPredicates: engine.outputs() as string[],
       parsingDuration: timer.getDuration(),
     };
   }
@@ -87,6 +87,7 @@ export class NemoRunner {
     console.info("[NemoRunner] Reasoning");
 
     const reasoningTimer = new Timer("reason");
+    // Reads the imports, and fetches remote ones with the worker's `fetch`
     await this.engine!.reasonAsync();
 
     return {
@@ -97,12 +98,12 @@ export class NemoRunner {
   public async getCounts() {
     const engine = this.engine!;
     return {
-      loadedFacts: engine.loadedFacts,
-      derivedFacts: engine.derivedFacts,
+      inputFacts: engine.inputFactCount,
+      derivedFacts: engine.derivedFactCount,
       outputPredicates: Object.fromEntries(
-        (engine.outputPredicates() as string[]).map((predicate) => [
+        (engine.outputs() as string[]).map((predicate) => [
           predicate,
-          engine.count(predicate),
+          engine.rowCount(predicate),
         ]),
       ) as { [predicate: string]: number },
     };
@@ -173,7 +174,7 @@ export class NemoRunner {
   }
 
   public async getOutputPredicates() {
-    return this.engine!.outputPredicates() as string[];
+    return this.engine!.outputs() as string[];
   }
 
   /**
@@ -187,7 +188,7 @@ export class NemoRunner {
   public async getLineNumberFromRuleId(
     ruleId: number,
   ): Promise<number | undefined> {
-    return this.engine!.rule(ruleId)?.source?.line;
+    return this.engine!.writtenRule(ruleId)?.source?.line;
   }
 
   public async traceTreeForTable(
