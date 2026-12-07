@@ -116,7 +116,19 @@ export class NemoRunner {
     if (this.engine === undefined) {
       return [];
     }
-    return asDiagnostics(this.engine.reports());
+    // The same warnings as the command line `nmo` gives for the facts that
+    // reasoning dropped, such as for a division by zero
+    const dropped: Diagnostic[] = (
+      this.engine.evaluationErrorCounts() as { kind: string; count: number }[]
+    ).map(({ kind, count }) => ({
+      code: "N9201",
+      severity: "warning",
+      message: `dropped ${count} derivation${count === 1 ? "" : "s"}: ${kind}`,
+      labels: [],
+      notes: [],
+      hints: [],
+    }));
+    return [...asDiagnostics(this.engine.reports()), ...dropped];
   }
 
   public async initializeResultsIterable(predicate: string): Promise<number> {
