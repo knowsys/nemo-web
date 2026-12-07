@@ -1,0 +1,22 @@
+%! Ascending lists of integers.
+%!
+%! This file is a module. A program uses it with `@use lists`, gives one
+%! of its own predicates as the input `item`, and reads the output
+%! `ascending`: every list of items in which each item is smaller than
+%! the next.
+%!
+%! The module defines the type name `list`. A type name belongs to the
+%! module that defines it. A program that uses the module `as odds`
+%! writes it as odds::list.
+
+@type list = nil() | cons(int, list) .
+
+@input item(int) .
+@declare ascending(list) .
+
+ascending(nil()) .
+ascending(cons(?x, nil())) :- item(?x) .
+ascending(cons(?x, cons(?y, ?rest))) :-
+    item(?x), ascending(cons(?y, ?rest)), ?x < ?y .
+
+@output ascending .

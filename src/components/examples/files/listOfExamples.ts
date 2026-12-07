@@ -145,10 +145,6 @@ export const exampleGroups: ExampleGroup[] = [
         program: "types/namedArguments.rls",
       },
       {
-        name: "User-defined types",
-        program: "types/userTypes.rls",
-      },
-      {
         name: "Rules that can never fire",
         program: "types/neverFire.rls",
       },
@@ -160,6 +156,37 @@ export const exampleGroups: ExampleGroup[] = [
           "types/formats/mixed.csv",
           "types/formats/ages.nt",
         ],
+      },
+    ],
+  },
+  {
+    name: "Type names and recursive types",
+    isNew: true,
+    examples: [
+      {
+        name: "Type names",
+        program: "types/typeNames.rls",
+      },
+      {
+        name: "Type names for tuples and maps",
+        program: "types/structureTypes.rls",
+      },
+      {
+        name: "Type names that contain other type names",
+        program: "types/typeNameUnions.rls",
+      },
+      {
+        name: "Lists and other types that contain themselves",
+        program: "types/recursiveTypes.rls",
+      },
+      {
+        name: "Testing values against a type (isType, asType)",
+        program: "types/typeTests.rls",
+      },
+      {
+        name: "Type names of a module",
+        program: "types/moduleTypes/program.rls",
+        inputs: ["types/moduleTypes/lists.rls"],
       },
     ],
   },

@@ -1,0 +1,50 @@
+%! Type names for tuples and maps.
+%!
+%! A type name can stand for a type of structured values: tuples with a
+%! label, or maps with given keys. A definition can use other type names
+%! for its parts. A type with one part, such as angle(decimal), wraps a
+%! value: angle(0.5) is a different value from the decimal 0.5.
+%!
+%! Nemo checks that every value that goes into a column declared with a
+%! type name fits the definition, including the values that rules build.
+%! A value in a column without a declaration is not checked.
+%!
+%! The example shows:
+%! - how to define type names for tuples, for maps and for a wrapped value,
+%! - how to use them in declarations,
+%! - how to build and match values of these types in rules,
+%! - which facts and rules Nemo refuses (remove a "%" to see the error).
+
+@type point = point(int, int) .
+@type segment = segment(point, point) .
+@type angle = angle(decimal) .
+@type config = config{host: string, port: int} .
+
+@declare road(span: segment, name: string) .
+@declare rotation(by: angle) .
+@declare server(config) .
+
+road(segment(point(1, 2), point(3, 4)), "A4") .
+road(segment(point(0, 0), point(0, 5)), "B2") .
+rotation(angle(0.5)) .
+rotation(angle(2)) .
+server(config{host: "localhost", port: 8080}) .
+plain(0.5) .
+
+shifted(segment(point(?x1 + 1, ?y1), point(?x2 + 1, ?y2)), ?name) :-
+    road(segment(point(?x1, ?y1), point(?x2, ?y2)), ?name) .
+vertical(?name) :- road(segment(point(?x, _), point(?x, _)), ?name) .
+turns(?value) :- rotation(angle(?value)) .
+port(?host, ?port) :- server(config{host: ?host, port: ?port}) .
+
+% The first point contains a string, so this fact does not fit road:
+% road(segment(point("a", 2), point(3, 4)), "A9") .
+
+% A decimal without angle(...) around it is not an angle:
+% rotation(?value) :- plain(?value) .
+
+% An angle is not a decimal, so this rule can never produce a fact, and
+% Nemo warns about it (N2501):
+sameAsPlain(?a) :- rotation(?a), plain(?a) .
+
+@output shifted, vertical, turns, port, sameAsPlain .
