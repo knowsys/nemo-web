@@ -67,11 +67,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1792499226,
-        "narHash": "sha256-OWnPqlC6arvP70dTfuhcQKfElFhw6StutwlhyasGFng=",
+        "lastModified": 1792510245,
+        "narHash": "sha256-rRpBNhB93/aHNTM7MESRaU5m6AonH2X+82keDK8kchw=",
         "owner": "knowsys",
         "repo": "nemo",
-        "rev": "fdb76ee97aa469a21ed12de7863a53c8b7373b27",
+        "rev": "a80c437c3624704f355216952dd28e51b53af4e4",
         "type": "github"
       },
       "original": {
