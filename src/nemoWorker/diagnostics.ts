@@ -1,15 +1,19 @@
 /**
- * Where a diagnostic of the engine points: the start of a span of the program or of a module
+ * Where a diagnostic of the engine points: a span of the program or of a module
  */
 export interface DiagnosticLabel {
   /** What is at the span, such as `here` */
   message: string;
   /** {@link PROGRAM_SOURCE} for the program, or else the resource of a module, such as `lib.rls` */
   source: string;
-  /** From 1 */
+  /** Where the span starts, from 1 */
   line: number;
-  /** From 1, in characters (Unicode code points) */
+  /** Where the span starts, from 1, in characters (Unicode code points) */
   column: number;
+  /** Where the span ends, as `line`, if the engine says so */
+  endLine?: number;
+  /** Just after the span, as `column`, if the engine says so */
+  endColumn?: number;
 }
 
 /**
@@ -46,7 +50,9 @@ function isLabel(value: unknown): value is DiagnosticLabel {
     typeof label.message === "string" &&
     typeof label.source === "string" &&
     Number.isInteger(label.line) &&
-    Number.isInteger(label.column)
+    Number.isInteger(label.column) &&
+    (label.endLine === undefined || Number.isInteger(label.endLine)) &&
+    (label.endColumn === undefined || Number.isInteger(label.endColumn))
   );
 }
 

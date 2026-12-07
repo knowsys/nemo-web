@@ -194,8 +194,7 @@ function LabelExcerpt({
   onReveal: ProblemListProps["onReveal"];
 }) {
   const { t } = useTranslation("executionPanel");
-  const excerpt =
-    text === undefined ? undefined : excerptOf(text, label.line, label.column);
+  const excerpt = text === undefined ? undefined : excerptOf(text, label);
   const isProgram = label.source === PROGRAM_SOURCE;
   const location = `${isProgram ? t("editor:program") : label.source}:${label.line}:${label.column}`;
 
@@ -218,7 +217,7 @@ function LabelExcerpt({
           </span>
           {excerpt.isCutAtStart && "…"}
           {excerpt.before}
-          <span className="problem-mark">{excerpt.token}</span>
+          <span className="problem-mark">{excerpt.mark}</span>
           {excerpt.after}
           {excerpt.isCutAtEnd && "…"}
         </code>
