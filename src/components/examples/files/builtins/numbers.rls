@@ -1,12 +1,13 @@
 %! Number functions.
 %!
-%! ROUND, CEIL and FLOOR round decimals to integers. ROUND rounds halves
-%! up, toward positive infinity, as SPARQL does, so ROUND(-2.5) is -2.
-%! INT drops the fractional part of a number, and reads a string as an
-%! integer. Since `/` keeps the fractional part, INT and REM give integer
-%! division with a remainder. POW and the bit operations work on integers
-%! of any size. MAX and MIN convert their arguments to a common type, as
-%! arithmetic does.
+%! ROUND, CEIL and FLOOR round a number to a whole number: ROUND to the
+%! nearest one, CEIL up and FLOOR down. ROUND rounds a half up, toward
+%! the larger number, as SPARQL does, so ROUND(-2.5) is -2. INT drops the
+%! fractional part of a number, and reads a string as an integer. Since
+%! `/` keeps the fractional part, INT and REM give a whole quotient and a
+%! remainder. POW and the bit operations work on integers of any size.
+%! MAX and MIN convert their arguments to a common type, as arithmetic
+%! does.
 %!
 %! The example shows:
 %! - how to round numbers and convert them to integers,
@@ -30,8 +31,10 @@ pair(-7, 2) .
 
 quotient(?x, ?y, ?x / ?y, INT(?x / ?y), REM(?x, ?y)) :- pair(?x, ?y) .
 
-% INT reads integers, also with the prefixes 0b, 0o and 0x. "4.5" and
-% "forty-two" are not integers, so the rule derives nothing for them:
+% INT reads integers, also binary, octal and hexadecimal ones with the
+% prefixes 0b, 0o and 0x. "4.5" and "forty-two" are not integers, so the
+% rule gives no result for them, and Nemo warns that an argument is not
+% valid:
 text("42") .
 text("+7") .
 text("0x1F") .
@@ -40,8 +43,8 @@ text("forty-two") .
 
 parsed(?t, INT(?t)) :- text(?t) .
 
-% Powers of integers and decimals with a non-negative integer exponent
-% are exact; other powers are doubles:
+% Powers of integers and decimals are exact if the exponent is an
+% integer of at least 0. Other powers are doubles:
 power(POW(2, 10), POW(2, 100), POW(1.5, 2), POW(2, -1), POW(2, 0.5)) .
 
 % Bit operations work beyond 64 bits:

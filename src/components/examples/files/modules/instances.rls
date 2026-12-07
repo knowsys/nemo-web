@@ -1,17 +1,18 @@
 %! Using a module twice.
 %!
-%! Any Nemo program can be used as a module. Its @input and @parameter
-%! directives declare what the using program provides, and @output what
-%! the module returns. Here, the module is the input file hops.rls, in
-%! the tab next to the program, which `@use hops` reads.
+%! Any Nemo program can be used by another program as a module. Its
+%! @input and @parameter lines say what the program that uses it gives
+%! it, and @output what the module gives back. Here, the module is the
+%! input file hops.rls, which `@use hops` reads. You can open it in the
+%! Files list beside the editor.
 %!
 %! The example shows:
-%! - how to use a module with @use, binding its input and parameter,
+%! - how to use a module with @use and give it its input and parameter,
 %! - how one module is used twice, under two names,
 %! - how to read the output of a module as name::predicate.
 
-@use hops { edge = flight, $limit = 1 } as direct .
-@use hops { edge = flight, $limit = 3 } as short .
+@use hops { edge: flight, $limit: 1 } as direct .
+@use hops { edge: flight, $limit: 3 } as short .
 
 flight(berlin, dresden) .
 flight(dresden, prague) .

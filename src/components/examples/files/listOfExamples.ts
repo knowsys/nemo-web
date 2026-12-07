@@ -60,7 +60,7 @@ export const exampleGroups: ExampleGroup[] = [
     name: "Wikidata and other online sources",
     examples: [
       {
-        name: "Ancestors of Ada and Moby (Wikidata, SPARQL)",
+        name: "Common ancestors of Charles and Emma Darwin (Wikidata, SPARQL)",
         program: "findCommonAncestorsWikidata.rls",
       },
       {
@@ -145,7 +145,7 @@ export const exampleGroups: ExampleGroup[] = [
         program: "types/namedArguments.rls",
       },
       {
-        name: "Rules that can never fire",
+        name: "Rules that can never produce a fact",
         program: "types/neverFire.rls",
       },
       {

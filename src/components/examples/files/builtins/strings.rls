@@ -1,11 +1,13 @@
 %! String functions.
 %!
-%! Nemo supports the string functions of SPARQL and a few more. STRTRIM
-%! removes whitespace from both ends of a string, STRTRIMSTART and
-%! STRTRIMEND from one end. MD5, SHA1, SHA256, SHA384 and SHA512 compute
-%! hash values. langMatches checks a language tag against a language
-%! range, as in SPARQL, and STRJOIN joins a tuple of strings. Positions
-%! in SUBSTR are integers, counted from 1.
+%! Nemo has the string functions of SPARQL and a few more. STRTRIM
+%! removes spaces, tabs and line breaks from both ends of a string,
+%! STRTRIMSTART and STRTRIMEND from one end. MD5, SHA1, SHA256, SHA384
+%! and SHA512 compute hash values, short fingerprints of a string.
+%! langMatches checks whether a language tag, such as en-GB, belongs to a
+%! language, such as en. STRJOIN combines the strings of a tuple, a list
+%! of values in parentheses, into one, with a separator between them.
+%! Positions in SUBSTR are integers, counted from 1.
 %!
 %! The example shows:
 %! - how to trim strings, keeping their language tags,
@@ -13,7 +15,7 @@
 %! - how to select strings by language,
 %! - how to compute a position for SUBSTR,
 %! - how STRBEFORE and STRAFTER treat language tags,
-%! - how to join strings.
+%! - how to combine the strings of a tuple.
 
 padded("  padded \t") .
 padded(" hola "@es) .
@@ -40,11 +42,13 @@ title("Nemo") .
 title("Datalog") .
 
 firstHalf(?t, SUBSTR(?t, 1, INT(STRLEN(?t) / 2))) :- title(?t) .
-% Without INT, this rule derives nothing for "Datalog":
+% Without INT, the position for "Datalog" is 3.5, which is not an
+% integer. So this rule gives no result for "Datalog", and Nemo warns
+% that an argument has the wrong type:
 firstHalfWithoutInt(?t, SUBSTR(?t, 1, STRLEN(?t) / 2)) :- title(?t) .
 
-% A part of a tagged string keeps the tag. If the separator does not
-% occur, the result is the empty string without a tag:
+% A part of a string with a language tag keeps the tag. If the separator
+% does not occur, the result is the empty string without a tag:
 part(STRBEFORE("colour"@en-GB, "ou"), STRAFTER("colour"@en-GB, "x")) .
 
 joined(STRJOIN(("a", "b", "c"), "-")) .

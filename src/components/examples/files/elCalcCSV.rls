@@ -1,17 +1,16 @@
-%! Ontology reasoning for OWL EL (preprocessed ontology)
+%! Ontology reasoning for OWL EL (preprocessed ontology).
 %!
-%! This example implements a complete reasoning algorithm for inferring all
-%! subclass-of relations that follow from an ontology in the language OWL EL.
-%! In this example, the ontology has been preprocessed and encoded in CSV files.
-%! (There is another example that implements the preprocessing in Nemo.)
-%! The ontology used here is an OWL EL version of the medical ontology "Galen".
+%! This example finds all subclass relations that follow from an ontology
+%! in the language OWL EL. The ontology has been prepared beforehand and
+%! stored in CSV files. (Another example does this preparation in Nemo.)
+%! The ontology is an OWL EL version of the medical ontology "Galen".
 %!
-%! This example shows:
-%! - how to load compressed data from online CSV files
-%! - how to encode OWL reasoning rules from a research paper in simple (Datalog) rules
+%! The example shows:
+%! - how to read compressed CSV files from the internet,
+%! - how to write the reasoning rules of a research paper as Nemo rules.
 %!
-%! The actual 11 rules used here correspond to the inference rules developed in
-%! the following paper (see Figure 3):
+%! The 11 reasoning rules below are the inference rules of Figure 3 in
+%! this paper:
 %!
 %! Y. Kazakov, M. Krötzsch, F. Simancik. The Incredible ELK: From Polynomial
 %! Procedures to Efficient Reasoning with EL Ontologies. J Autom. Reasoning, 2014.
@@ -19,84 +18,91 @@
 
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 
-%%% Reuse same string for all imported files:
+%%% A parameter is a name for a fixed value. This one holds the address of
+%%% the folder with all input files:
 @parameter $dataDir = "https://raw.githubusercontent.com/knowsys/nemo-examples/main/examples/owl-el/from-preprocessed-csv/data/" .
 
-%%% Import namedClass. The data contains some auxiliary class names that were created
-%%% during the pre-processing. A fact namedClass(C) means that C is not auxiliary.
-@import namedClass from csv{resource = f"{$dataDir}isMainClass.csv.gz"} .
+%%% The data contains some helper classes that were made up during the
+%%% preparation. A fact namedClass(C) means that C is not such a helper.
+@import namedClass from csv{resource: f"{$dataDir}isMainClass.csv.gz"} .
 
-%%% Import subClassOf. A fact subClassOf(C,D) means that C is a subclass of D.
-@import subClassOf from csv{resource = f"{$dataDir}subClassOf.csv.gz"} .
-%%% Import subProp. A fact subProp(R,S) means that R is a subproperty of S.
-@import subProp from csv{resource = f"{$dataDir}subProp.csv.gz"} .
-%%% Import subPropChain. A fact subPropChain(R,S,T) means that R, S, and T are properties,
-%%% such that R(x,y) and S(y,z), then also T(x,z), as in subPropChain(parent,brother,uncle). 
-@import subPropChain from csv{resource = f"{$dataDir}subPropChain.csv.gz"} .
+%%% A fact subClassOf(C,D) means that C is a subclass of D.
+@import subClassOf from csv{resource: f"{$dataDir}subClassOf.csv.gz"} .
+%%% A fact subProp(R,S) means that R is a subproperty of S.
+@import subProp from csv{resource: f"{$dataDir}subProp.csv.gz"} .
+%%% A fact subPropChain(R,S,T) means that R, S and T are properties such
+%%% that if R(x,y) and S(y,z), then also T(x,z), as in
+%%% subPropChain(parent,brother,uncle).
+@import subPropChain from csv{resource: f"{$dataDir}subPropChain.csv.gz"} .
 
-%%% Import isIntersection. A fact isIntersection(C,A,B) means that class C is the
-%%% intersection of A and B.
-@import isIntersection from csv{resource = f"{$dataDir}conj.csv.gz"} .
-%%% Import isSomeValues. A fact isSomeValues(C,R,D) means that class C is the class of
-%%% all things that have some value for property R that is an instance of class D.
-@import isSomeValues from csv{resource = f"{$dataDir}exists.csv.gz"} .
+%%% A fact isIntersection(C,A,B) means that class C is the intersection of
+%%% A and B.
+@import isIntersection from csv{resource: f"{$dataDir}conj.csv.gz"} .
+%%% A fact isSomeValues(C,R,D) means that class C is the class of all
+%%% things that have some value for property R that is an instance of
+%%% class D.
+@import isSomeValues from csv{resource: f"{$dataDir}exists.csv.gz"} .
 
-%%% Import isSubClass. A fact isSubClass(C) means that C occurs in a subclass position
-%%% somewhere in the ontology.
-@import isSubClass from csv{resource = f"{$dataDir}isSubClass.csv.gz"} .
+%%% A fact isSubClass(C) means that C appears on the subclass side of some
+%%% axiom of the ontology.
+@import isSubClass from csv{resource: f"{$dataDir}isSubClass.csv.gz"} .
 
-%%% Start classification for all named classes. Superclasses are only computed for
-%%% classes that are "initialized".
+%%% The rules find superclasses only for the classes in infInit. They
+%%% start with the named classes; rule R_init below adds more.
 infInit(?C) :- namedClass(?C) .
 
-% Inference rules (from "The Incredible ELK", Fig. 3) %
+% The inference rules of "The Incredible ELK", Figure 3:
 
-%%% Rule "R_0". Every initialized class is a subclass of itself. 
+%%% Rule "R_0". Every class in infInit is a subclass of itself.
 infSubClassOf(?C,?C) :- infInit(?C) .
 
-%%% Rule "R_\top". The top class owl:Thing is a superclass of all classes (especially of all named classes).
+%%% Rule "R_\top". owl:Thing, the class of all things, is a superclass of
+%%% every named class. The rule applies if owl:Thing appears on the
+%%% subclass side of some axiom.
 infSubClassOf(?C, owl:Thing) :- namedClass(?C), isSubClass(owl:Thing) .
 
-%%% Rule "R_\sqcap^-". A subclass of an intersection is a subclass of both of the intersected classes.
+%%% Rule "R_\sqcap^-". A subclass of an intersection is a subclass of both
+%%% classes of the intersection.
 infSubClassOf(?C,?D1), infSubClassOf(?C,?D2) :-
 	infSubClassOf(?C,?Y), isIntersection(?Y,?D1,?D2) .
 
-%%% Rule "R_\sqcap^+". If a class C is a subclass of two classes D1 and D2, and there is an intersection
-%%% Y of those two classes, then C is also a subclass of Y.
+%%% Rule "R_\sqcap^+". If a class C is a subclass of two classes D1 and D2,
+%%% and Y is the intersection of D1 and D2, then C is also a subclass of Y.
 infSubClassOf(?C,?Y) :-
 	infSubClassOf(?C,?D1), infSubClassOf(?C,?D2),
 	isIntersection(?Y,?D1,?D2), isSubClass(?Y) .
 
-%%% Rule "R_\exists^-". If E is a subclass of a someValues-class for R and C, then
-%%% every instance of E has some R-value in C (this is the intended meaning of infEx).
+%%% Rule "R_\exists^-". If E is a subclass of a someValues-class for R and
+%%% C, then every instance of E has some R-value in C. This is what
+%%% infEx(E,R,C) means.
 infEx(?E,?R,?C) :- infSubClassOf(?E,?Y), isSomeValues(?Y,?R,?C) .
 
-%%% Rule "R_\exists^+". If E is inferred to have an S-value in D (first line), and
-%%% if there is a someValues-class Y for S and D that is relevant as subclass (second line),
-%%% then infer that E is a subclass of Y. 
+%%% Rule "R_\exists^+". If every E has some S-value in D (first line), and
+%%% Y is the someValues-class for S and D and appears on the subclass side
+%%% of some axiom (second line), then E is a subclass of Y.
 infSubClassOf(?E,?Y) :-
 	infEx(?E,?R,?C), infSubClassOf(?C,?D), subProp(?R,?S),
 	isSomeValues(?Y,?S,?D), isSubClass(?Y) .
 
-%%% R_\sqsubseteq. A subclass of a subclass is also a subclass.
+%%% Rule "R_\sqsubseteq". A subclass of a subclass is also a subclass.
 infSubClassOf(?C,?E) :-	infSubClassOf(?C,?D), subClassOf(?D,?E) .
 
-%%% Rule "R_\circ". If every E has some R1-value in C, and every C has some
-%%% R2-value in D, and we have supproperty (chain) information by which R1-R2-chains
-%%% lead to S, then every E has an S-value in D.
+%%% Rule "R_\circ". If every E has some R1-value in C, every C has some
+%%% R2-value in D, and by subproperties and property chains R1 followed by
+%%% R2 leads to S, then every E has some S-value in D.
 infEx(?E,?S,?D) :-
 	infEx(?E,?R1,?C), infEx(?C,?R2,?D),
 	subProp(?R1,?S1), subProp(?R2,?S2), subPropChain(?S1,?S2,?S) .
 
-%%% Rule "R_\bot". If every E has some R-value in C, and C is empty (subclass of owl:Nothing),
-%%% then E is also empty.
+%%% Rule "R_\bot". If every E has some R-value in C, and C is empty (a
+%%% subclass of owl:Nothing), then E is empty, too.
 infSubClassOf(?E, owl:Nothing) :- infEx(?E,?R,?C), infSubClassOf(?C, owl:Nothing) .
 
-%%% Rule "R_init". If every E has an R-value in C, then initialize C.
+%%% Rule "R_init". If every E has some R-value in C, then the superclasses
+%%% of C are needed, too.
 infInit(?C) :- infEx(?E,?R,?C) .
 
-%%% Extract final results for main classes.
+%%% The result keeps only the subclass relations between named classes.
 mainSubClassOf(?A,?B) :- infSubClassOf(?A,?B), namedClass(?A), namedClass(?B) .
 
-%%% Output only the subclass of relation between main classes.
 @output mainSubClassOf .

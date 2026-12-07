@@ -2,15 +2,15 @@
 %!
 %! If @use does not set a parameter of the module, the parameter keeps its
 %! default value. Predicates that are not outputs of the module are
-%! private to it: a predicate with the same name in the using program is
-%! a different predicate.
+%! private to it: a predicate with the same name in the program that uses
+%! the module is a different predicate.
 %!
 %! The example shows:
 %! - how a module parameter keeps its default value,
 %! - how the predicates of a module stay private to it.
 
 % $limit is not set, so it is 3, the default in hops.rls:
-@use hops { edge = road } as routes .
+@use hops { edge: road } as routes .
 
 road(a, b) .
 road(b, c) .

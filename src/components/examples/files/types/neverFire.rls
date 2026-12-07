@@ -1,13 +1,13 @@
-%! Rules that can never fire.
+%! Rules that can never produce a fact.
 %!
 %! Nemo infers the type of every column from the declarations, the facts
-%! and the rules. If a rule body requires a value that a column can never
-%! contain, the rule can never fire. Nemo warns about such rules before
-%! reasoning starts.
+%! and the rules. If a rule asks for a value that a column can never
+%! contain, the rule can never produce a fact. Nemo warns about such
+%! rules (warning N2501) before it applies any rule.
 %!
 %! The example shows:
 %! - how declarations give types to the columns of predicates,
-%! - how Nemo finds rules that can never fire.
+%! - how Nemo finds rules that can never produce a fact.
 
 @declare person(name: string, age: int) .
 @declare city(name: string, location: (int, int)) .
@@ -22,7 +22,7 @@ adult(?name) :- person(?name, ?age), ?age >= 18 .
 % A name is a string and an age is an integer, so ?x cannot be both:
 nameAndAge(?x) :- person(?x, _), person(_, ?x) .
 
-% A location is a pair, so it never matches a pattern for triples:
+% A location is a pair, so it never matches (?a, _, _), with three parts:
 wide(?a) :- city(_, (?a, _, _)) .
 
 @output adult, nameAndAge, wide .

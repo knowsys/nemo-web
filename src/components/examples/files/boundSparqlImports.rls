@@ -1,16 +1,16 @@
-%! Influences between famous people (Wikidata, bound SPARQL imports).
+%! Influences between famous people (Wikidata, SPARQL imports with where).
 %!
-%! A SPARQL import with a `where` clause only asks the endpoint for the
-%! data the program needs. Here, `where reached(?person)` restricts the
-%! query to the people in the predicate `reached`, which Nemo sends along
-%! with the query. The predicate in the `where` clause can be derived by
-%! rules, even recursively: this program follows a chain of influences
-%! through Wikidata and fetches new data in each round.
+%! A SPARQL import with a `where` clause asks the SPARQL service only for
+%! the data that the program needs. Here, `where reached(?person)` limits
+%! the query to the people in the predicate `reached`: Nemo sends them
+%! along with the query. Rules can add facts to `reached`, even with the
+%! help of the import itself: this program follows a chain of influences
+%! through Wikidata and asks for more data whenever it reaches new people.
 %!
 %! The example shows:
-%! - how to restrict a SPARQL import to the values of a predicate,
-%! - how such imports follow chains of values derived by rules,
-%! - how to fetch labels only for the items the program found.
+%! - how to limit a SPARQL import to the values of a predicate,
+%! - how such an import follows a chain of values that rules find,
+%! - how to fetch names only for the items that the program found.
 
 @prefix wd: <http://www.wikidata.org/entity/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -19,27 +19,32 @@ item(wd:Q42) .    % Douglas Adams
 item(wd:Q937) .   % Albert Einstein
 item(wd:Q7186) .  % Marie Curie
 
-% Who influenced whom, for every person reached so far:
+% influence(person, other): the person was influenced by (P737) the
+% other. Nemo asks only about the people reached so far:
 @import influence(?person, ?other) from sparql {
-    endpoint = <https://query.wikidata.org/sparql>,
-    query = "SELECT ?person ?other WHERE { ?person <http://www.wikidata.org/prop/direct/P737> ?other }"
+    endpoint: <https://query.wikidata.org/sparql>,
+    query: "SELECT ?person ?other WHERE { ?person <http://www.wikidata.org/prop/direct/P737> ?other }"
 } where reached(?person) .
 
+% Start from the people above, and add everyone who influenced a person
+% already reached:
 reached(?person) :- item(?person) .
 reached(?other) :- influence(?person, ?other), ?person != ?other .
 
-% English labels, only for the people reached:
+% English names, only for the people reached. Each request sends at most
+% 500 people (page: 500):
 @import caption(?item, ?text) from sparql {
-    endpoint = <https://query.wikidata.org/sparql>,
-    query = """
+    endpoint: <https://query.wikidata.org/sparql>,
+    query: """
         SELECT ?item ?text WHERE {
             ?item rdfs:label ?text .
             FILTER(LANG(?text) = "en")
         }
     """,
-    page = 500
+    page: 500
 } where reached(?item) .
 
+% The influences by name: the first person was influenced by the second:
 influencedBy(?text, ?otherText) :-
     influence(?person, ?other), caption(?person, ?text), caption(?other, ?otherText) .
 

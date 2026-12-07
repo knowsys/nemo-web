@@ -1,62 +1,70 @@
-%! Find Wikipedia articles not entitled by their native language label
+%! Find Wikipedia articles whose title differs from the Wikidata label.
 %!
-%! This example looks at a single Wikidata item, and all its Wikipedia
-%! articles and labels across different languages. The main result is a
-%! table with all languages for which the Wikipedia page has a title that
-%! is different from Wikidata's native label for that language.
-%! 
+%! This example looks at one Wikidata item, its labels in many languages,
+%! and the Wikipedia articles about it. The main result lists the
+%! languages in which the title of the article differs from the label of
+%! the item in the same language.
+%!
 %! The example shows:
-%! - how to load data from an online RDF file (here in Turtle format),
+%! - how to load data from an RDF file on the web (here in Turtle format),
 %! - how to use parameters to define values that matter to a program,
-%! - how to use formatted strings (f"string") to build strings with variable parts,
+%! - how to use formatted strings (f"string") to build strings with
+%!   variable parts,
 %! - how to use simple rules to match and select data.
 
-%%% Parameter to define the Wikidata item we want to look into:
+%%% The Wikidata item to look at. To try another one, put a % before the
+%%% first line and remove the % before another:
 @parameter $qid = "Q161531". % War and Peace
 % @parameter $qid = "Q629". % Oxygen
 % @parameter $qid = "Q1731" . % Dresden
 % @parameter $qid = "Q158158" . % TU Dresden
 
-% Prefixes help us abbreviate long identifiers in RDF data:
+% Prefixes shorten the long IRIs of the RDF data:
 @prefix wd: <http://www.wikidata.org/entity/> .
 @prefix schema: <http://schema.org/> .
 @prefix wikibase: <http://wikiba.se/ontology#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-%%% Load triple data for a Wikidata item
-@import wdTriples from rdf{resource=f"https://www.wikidata.org/wiki/Special:EntityData/{$qid}.ttl"} .
+%%% What Wikidata says about the item, as an RDF file. Each triple
+%%% (subject, property, value) in it becomes a fact of wdTriples:
+@import wdTriples from rdf{resource: f"https://www.wikidata.org/wiki/Special:EntityData/{$qid}.ttl"} .
 
-%%% Parameter for the (computed) full IRI of item $qid:
+%%% The full IRI of the item, built from $qid:
 @parameter $qidIri = IRI(f"http://www.wikidata.org/entity/{$qid}") .
 
-%%% Get all Wikipedia page URLs with the title (string only) and language code:
+%%% The Wikipedia articles about the item (not those of Wikiquote and
+%%% other sites): the URL, the title without its language tag (STR),
+%%% and the language (LANG):
 wikipediaPage(?url, STR(?pageTitle), LANG(?pageTitle)) :-
   wdTriples(?url, schema:about, $qidIri),
   wdTriples(?url, schema:name, ?pageTitle),
   wdTriples(?url, schema:isPartOf, ?site),
   wdTriples(?site, wikibase:wikiGroup, "wikipedia") .
 
-%%% Get all Wikidata labels (strong only) with their language code:
+%%% The labels of the item, each with its language:
 wikidataLabel(STR(?label), LANG(?label)) :- wdTriples($qidIri, rdfs:label, ?label).
 
-%%% Collect cases where labels and titles disagree in one language:
+%%% The languages in which the label and the title differ:
 labelTitleDifferent(?language, ?label, ?pageTitle, ?url) :-
   wikipediaPage(?url, ?pageTitle, ?language),
   wikidataLabel(?label, ?language),
   ?pageTitle != ?label .
 
-% Note: There are some expectable differences of article titles and labels:
-% - article titles often start upper case, even if the word would not normally be written like this
-% - article titles may have disambiguation information in parentheses
-% The following rule manipulates strings to ignore these causes.
+% Some differences are to be expected:
+% - a title often starts with a capital letter, even where the word
+%   would not,
+% - a title may end with a note in parentheses that tells articles of
+%   the same name apart, as in "Mercury (planet)".
+% The following rule changes the texts so that it ignores these.
 
-%%% Collect cases where labels and titles disagree after removing and part in ( ) from the title, 
-%%% and making the first letters upper case:
+%%% The languages in which label and title still differ after removing
+%%% the part in parentheses from the title, and making the first letter
+%%% of both upper case:
 labelTitleDifferentAfterNormalization(?language, ?ucFirstLabel, ?ucFirstInitialPageTitle, ?pageTitle, ?url) :-
   wikipediaPage(?url, ?pageTitle, ?language),
   wikidataLabel(?label, ?language),
   ?ucFirstLabel = f"{UCASE(SUBSTR(?label,1,1))}{SUBSTR(?label,2)}",  % make first letter upper case
-  ?initialPageTitle = STRBEFORE(f"{?pageTitle} ("," ("), % restrict to title before first " (" where we add one " (" to make sure this always matches
+  ?initialPageTitle = STRBEFORE(f"{?pageTitle} ("," ("), % the title up to its first " ("; adding " (" at the end makes sure there is one
   ?ucFirstInitialPageTitle = f"{UCASE(SUBSTR(?initialPageTitle,1,1))}{SUBSTR(?initialPageTitle,2)}", % make first letter upper case
   ?ucFirstInitialPageTitle != ?ucFirstLabel .
 

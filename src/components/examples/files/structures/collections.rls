@@ -1,13 +1,15 @@
 %! Collecting groups into tuples and maps.
 %!
-%! The aggregates #tuple and #map collect the values of a group into a
-%! single tuple or map. Other rules and builtins can use this value like
-%! any other.
+%! An aggregate combines many values into one. A rule with an aggregate
+%! adds one fact for each group, here for each kind of food. The
+%! aggregates #tuple and #map collect the values of a group into a single
+%! tuple or map. Other rules and functions can use this value like any
+%! other.
 %!
 %! The example shows:
 %! - how #tuple collects the values of a group into a tuple,
 %! - how #map collects the key-value pairs of a group into a map,
-%! - how STRJOIN joins a tuple of strings into one string.
+%! - how STRJOIN makes one string from a tuple of strings.
 
 price(apple, fruit, 2) .
 price(date, fruit, 2) .
@@ -20,11 +22,13 @@ stocked(apple, tuesday) .
 stocked(date, monday) .
 stocked(cherry, monday) .
 
+% Each item is collected once, even if it is stocked on two days. No
+% vegetable is stocked, so inStock has no fact for vegetables.
 inStock(?kind, #tuple(?item)) :- price(?item, ?kind, _), stocked(?item, _) .
-priceList(?kind, #map(?item = ?price)) :- price(?item, ?kind, ?price) .
+priceList(?kind, #map(?item: ?price)) :- price(?item, ?kind, ?price) .
 shelf(?kind, STRJOIN(#tuple(STR(?item)), ", ")) :- price(?item, ?kind, _) .
 
-% Reading from the maps collected above:
+% GET reads the price of an item from the map collected above:
 dearest(?kind, ?item) :- priceList(?kind, ?prices), price(?item, ?kind, _), GET(?prices, ?item) >= 3 .
 
 @output inStock, priceList, shelf, dearest .

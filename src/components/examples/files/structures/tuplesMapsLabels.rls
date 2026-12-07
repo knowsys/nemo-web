@@ -1,15 +1,18 @@
 %! Tuples, maps and labeled values.
 %!
-%! Besides numbers, strings and IRIs, Nemo supports structured values:
-%! tuples such as (51, 13), maps such as {host = "localhost", port = 8080},
-%! and tuples or maps with a label, such as stop("Hbf", (51, 13)) or
-%! backend{host = "10.0.0.1", port = 9000}. Rules can take them apart
-%! with patterns, or read their parts with accessors.
+%! Besides numbers, strings and IRIs, a value can be made of parts. A
+%! tuple is a list of values, such as (51, 13). A map gives a value to each
+%! key, such as {host: "localhost", port: 8080}. A tuple or map can have a
+%! label in front, such as stop("Hbf", (51, 13)) or
+%! backend{host: "10.0.0.1", port: 9000}. A rule can take such a value
+%! apart with a pattern, which is a value with variables in some places,
+%! or read its parts with functions.
 %!
 %! The example shows:
-%! - how to declare columns that hold tuples and maps,
-%! - how tuple, map and labeled patterns match in rule bodies,
-%! - how the accessors ?t[k], LENGTH, LABEL, KEYS and HASKEY read structures.
+%! - how a declaration (@declare) says that a column holds tuples or maps,
+%! - how tuple, map and labeled patterns match values in the conditions of
+%!   a rule,
+%! - how ?t[k], LENGTH, LABEL, KEYS and HASKEY read the parts of a value.
 
 @declare city(location: (int, int), name: string) .
 @declare config({host: string, port: int}) .
@@ -19,23 +22,26 @@ city((52, 13), "Berlin") .
 station(stop("Hbf", (51, 13))) .
 station(stop("Süd", (51, 14))) .
 station(depot((51, 13))) .
-config({host = "localhost", port = 8080}) .
-server(backend{host = "10.0.0.1", port = 9000}) .
-server(frontend{host = "10.0.0.2", port = 80}) .
+config({host: "localhost", port: 8080}) .
+server(backend{host: "10.0.0.1", port: 9000}) .
+server(frontend{host: "10.0.0.2", port: 80}) .
 
-% Tuple patterns bind by position:
+% A tuple pattern matches the parts of a tuple by position. The _ matches
+% any value:
 latitude(?name, ?lat) :- city((?lat, _), ?name) .
 
-% A labeled pattern also checks the label, so depot(...) values do not match:
+% A labeled pattern also checks the label, so depot(...) does not match.
+% Süd is left out, too: no city lies at its point (51, 14).
 stopAt(?name, ?city) :- station(stop(?name, ?point)), city(?point, ?city) .
 
-% A map pattern lists all keys of the maps it matches:
-endpoint(?host, ?port) :- config({host = ?host, port = ?port}) .
+% A map pattern matches only maps with exactly the keys it lists:
+endpoint(?host, ?port) :- config({host: ?host, port: ?port}) .
 
-% Maps can have labels, too. This pattern only matches backend{...}:
-backendPort(?port) :- server(backend{host = _, port = ?port}) .
+% A map can have a label, too. This pattern matches only backend{...}:
+backendPort(?port) :- server(backend{host: _, port: ?port}) .
 
-% Accessors read parts of a value; ?t[k] is short for GET(?t, k):
+% Functions read the parts of a value. ?t[k] is short for GET(?t, k): the
+% value at key k of a map, or at position k of a tuple, counted from 0:
 firstCoordinate(?lat) :- city(?point, _), ?lat = ?point[0] .
 pair(?point) :- city(?point, _), LENGTH(?point) = 2 .
 kind(?station, LABEL(?station)) :- station(?station) .

@@ -4,12 +4,13 @@
 %! be changed in one place. A parameter can have a type, and it can be
 %! computed from other parameters. The value in the program is a default:
 %! a program that uses this one as a module can set another value, and
-%! so can the command line.
+%! so can the command-line tool nmo, as in `nmo -p limit=5`.
 %!
 %! The example shows:
 %! - how to define parameters with @parameter,
 %! - how to give a parameter a type,
-%! - how to use parameters in rule heads, conditions and other parameters.
+%! - how to use parameters in the conclusions and conditions of rules,
+%!   and in other parameters.
 
 @parameter $limit: int = 3 .
 @parameter $label: string = "item" .

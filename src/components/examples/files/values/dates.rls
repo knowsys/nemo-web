@@ -2,13 +2,15 @@
 %!
 %! Nemo can compute with dates, times and durations. Subtracting two dates
 %! gives a duration, and adding a duration to a date gives a date. Adding
-%! months follows the calendar.
+%! months follows the calendar. Such a value is written as a string,
+%! then ^^ and its type, as in "2024-03-01"^^xsd:date. A duration such
+%! as "P14D" is 14 days, and "PT7H30M" is 7 hours and 30 minutes.
 %!
 %! The example shows:
-%! - how to write dates, dateTimes and durations as typed literals,
+%! - how to write dates, dateTimes and durations,
 %! - how to add, subtract and compare them,
-%! - how to read their components and convert between them,
-%! - how aggregates add up and compare durations and dates.
+%! - how to get their parts, such as the year, and convert between them,
+%! - how #sum, #avg and #min work on durations and dates.
 
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
@@ -30,7 +32,7 @@ result(twoWeeksAndAHalf, ?span * 1.25) :- span(twoWeeks, ?span) .
 % A month after the last day of January is the last day of February:
 result(januaryEndPlusMonth, "2024-01-31"^^xsd:date + "P1M"^^xsd:yearMonthDuration) .
 
-% Components and conversions:
+% Parts and conversions:
 result(launchYear, YEAR(?time)) :- event(launch, ?time) .
 result(launchHours, HOURS(?time)) :- event(launch, ?time) .
 result(launchTimezone, TIMEZONE(?time)) :- event(launch, ?time) .
@@ -39,8 +41,8 @@ result(launchDate, DATE(?time)) :- event(launch, ?time) .
 
 % Comparison:
 before(?a, ?b) :- milestone(?a, ?x), milestone(?b, ?y), ?x < ?y .
-% A duration in months cannot be compared with one in days, so this rule
-% derives nothing, and Nemo warns about it:
+% A duration in months cannot be compared with one in days, since months
+% differ in length. So this rule gives no result, and Nemo warns about it:
 longer(quarter, twoWeeks) :- span(quarter, ?q), span(twoWeeks, ?d), ?q > ?d .
 
 % Aggregates:

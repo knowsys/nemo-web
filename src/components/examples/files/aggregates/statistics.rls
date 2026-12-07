@@ -1,12 +1,13 @@
 %! Several aggregates in one rule.
 %!
-%! A rule head can contain several aggregates, which are computed over
-%! the same group. Sums of decimals are exact, and sums of integers can
-%! exceed 64 bits. The average of integers is a decimal, rounded after
-%! 18 decimal places if it does not terminate.
+%! What a rule concludes can contain several aggregates. All of them are
+%! computed for the same groups, here for each region. Sums of decimals
+%! are exact, and sums of integers can be as large as needed. The average
+%! of integers is a decimal, rounded to 18 decimal places if it does not
+%! end sooner.
 %!
 %! The example shows:
-%! - how to compute several aggregates over the same group,
+%! - how to compute several aggregates for the same groups,
 %! - how sums and averages of integers and decimals are computed.
 
 sale(north, monday, 10) .
@@ -17,6 +18,8 @@ sale(south, tuesday, 0.2) .
 sale(east, monday, 9223372036854775807) .
 sale(east, tuesday, 9223372036854775807) .
 
+% East sold the same large amount on both days. With `per ?day`, #sum
+% adds it once for each day:
 statistics(?region, #count(), #sum(?amount per ?day), #min(?amount), #max(?amount), #avg(?amount per ?day)) :-
     sale(?region, ?day, ?amount) .
 

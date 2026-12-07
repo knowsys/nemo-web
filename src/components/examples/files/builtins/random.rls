@@ -1,9 +1,10 @@
 %! Random values and the current time.
 %!
-%! RAND gives a random double between 0 and 1, UUID a new IRI of the
-%! form urn:uuid:..., and STRUUID a new UUID as a string. They give a new
-%! value for every match of the rule body. NOW gives the time at which
-%! reasoning started, so all its calls in one run give the same value.
+%! RAND gives a random double between 0 and 1. UUID gives a new random
+%! identifier, an IRI of the form urn:uuid:..., and STRUUID gives one as
+%! a string. They give a new value each time the conditions of the rule
+%! match. NOW gives the time at which the run started, so it gives the
+%! same value everywhere in one run.
 %!
 %! The example shows:
 %! - how to assign random numbers and UUIDs,

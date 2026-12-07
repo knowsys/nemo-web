@@ -1,11 +1,11 @@
-%! The number of nodes each node of a relation reaches.
+%! The number of nodes that each node reaches along the edges.
 %!
 %! This module uses closure.rls from the same folder, so it can write
 %! `@use closure` without the folder name.
 
 @input edge(from: any, to: any) .
 
-@use closure { edge = edge } as closed .
+@use closure { edge: edge } as closed .
 
 reaches(?x, #count(?y)) :- closed::path(?x, ?y) .
 

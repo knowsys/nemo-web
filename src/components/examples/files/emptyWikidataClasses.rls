@@ -1,19 +1,21 @@
-%! Empty classes in Wikidata
+%! Empty classes in Wikidata.
 %!
-%! This example looks for Wikidata classes that cannot have instances if
-%! we want to respect the stated disjointness of some classes. Disjointness
-%! means that two classes must not have common instances and is stated in
-%! disjoint-union statements (P2738). A class that is subclass to two disjoint
-%! classes must be empty.
-%! 
+%! Wikidata sorts things into classes, and a class can be a subclass of
+%! another. Some statements ("disjoint union of", P2738) say that certain
+%! classes have no member in common. A class that is a subclass of two
+%! such classes cannot have any members: it is empty, which points to a
+%! mistake in Wikidata. This example looks for empty classes among the
+%! classes that these statements name.
+%!
 %! The example shows:
-%! - how to import Wikidata content from SPARQL,
-%! - how to find all subproperties of a property, with their direct (wdt:) IRIs,
-%! - how to find maximal classes in a class hierarchy (while being prepared for cycles in that hierarchy).
+%! - how to import Wikidata content with SPARQL,
+%! - how to find all properties that are special cases of a property
+%!   (its subproperties), with the wdt: IRIs that statements use,
+%! - how to find the topmost empty classes, even if a class is a subclass
+%!   of itself through other classes (a cycle).
 %!
-%! Note: There might not (currently) be any cycles in the class hierarchy, but
-%! it is still good practice to consider this case in code that is meant to detect
-%! modelling errors.
+%! Wikidata may have no such cycles now, but a program that looks for
+%! modelling mistakes should be ready for them.
 
 @prefix wd: <http://www.wikidata.org/entity/> .
 @prefix pq: <http://www.wikidata.org/prop/qualifier/> .
@@ -22,41 +24,50 @@
 @prefix p: <http://www.wikidata.org/prop/> .
 @prefix wikibase: <http://wikiba.se/ontology#> .
 
-%%% Main SPARQL endpoint to use
+%%% The SPARQL service for Wikidata. To use QLever's copy of Wikidata,
+%%% put a % before the first line and remove the % before the second:
 @parameter $sparqlService = <https://query.wikidata.org/sparql> .
 % @parameter $sparqlService = <https://qlever.dev/api/wikidata> .
 
-%%% Import "wdTriple" as a predicate for accessing any RDF triple from Wikidata:
-@import wdTriple from sparql{ endpoint = $sparqlService } .
+%%% wdTriple(subject, property, value) gives access to every triple of
+%%% Wikidata. Nemo asks only for the triples that the rules look for:
+@import wdTriple from sparql{ endpoint: $sparqlService } .
 
-% Get disjoint classes:
+% The classes that a "disjoint union of" statement lists (P11260), unless
+% the statement is marked as deprecated. Any two of them have no member
+% in common. The second rule concludes three facts at once:
 disjointPart(?qid, ?statement, ?listItem) :- wdTriple(?qid, p:P2738, ?statement), wdTriple(?statement, pq:P11260, ?listItem), wdTriple(?statement, wikibase:rank, ?rank), ?rank != wikibase:DeprecatedRank .
 disjointClasses(?class1, ?class2), disjointClass(?class1), disjointClass(?class2) :-
   disjointPart(?qid, ?statement, ?class1),
   disjointPart(?qid, ?statement, ?class2),
-  COMPARE(STR(?class1), STR(?class2)) = 1 . % compare strings to break symmetries in disjointClasses()
+  COMPARE(STR(?class1), STR(?class2)) = 1 . % keep each pair in one order only
 
-% Find subclass-of subproperties:
+% The properties that mean "subclass of" (P279) or a special case of it
+% (P1647, "subproperty of"), and their wdt: IRIs, which statements use:
 subclassProperty(wd:P279) .
 subclassProperty(?subProp) :- subclassProperty(?prop), wdTriple(?subProp, wdt:P1647, ?prop) .
 subclassDirectProperty( IRI(f"http://www.wikidata.org/prop/direct/{?pid}") ) :-
   subclassProperty(?prop), ?pid = SUBSTR(STR(?prop),STRLEN(STR(wd:P))) .
 
-% Find subclass paths to all classes involved in disjointness:
+% The superclasses of these classes, found by following subclass
+% statements upwards step by step:
 subclassOfPlus(?class1, ?class2) :- disjointClass(?class1), subclassDirectProperty(?prop), wdTriple(?class1, ?prop, ?class2) .
 subclassOfPlus(?class1, ?class2) :- subclassOfPlus(?class1, ?c), subclassDirectProperty(?prop), wdTriple(?c, ?prop, ?class2) .
 
-% Add reflexive relations, but only for the disjoint classes:
+% Count each of these classes also as a subclass of itself:
 subclassOfOrEqual(?class1, ?class1) :- disjointClass(?class1) .
 subclassOfOrEqual(?class1, ?class2) :- subclassOfPlus(?class1, ?class2) .
 
-% Find empty classes, maximal empty classes, and empty classes in cycles (which are never maximal):
+% A class is empty if it is a subclass of two classes that have no
+% member in common. Then the topmost empty classes, which have no empty
+% superclass, and the empty classes on a cycle, which are never topmost
+% because they are their own superclass:
    empty(?emptyClass, ?class1, ?class2) :- subclassOfOrEqual(?emptyClass, ?class1), subclassOfOrEqual(?emptyClass, ?class2), disjointClasses(?class1, ?class2).
         hasEmptySuperClass(?emptyClass) :- subclassOfPlus(?emptyClass, ?superClass), empty(?superClass, _, _) .
 emptyMax(?emptyClass, ?class1, ?class2) :- empty(?emptyClass, ?class1, ?class2), ~hasEmptySuperClass(?emptyClass) .
  emptyOnCycle(?class, ?class1, ?class2) :- empty(?class, ?class1, ?class2), subclassOfPlus(?class, ?class) .
 
-% Fetch and join some labels:
+% The English names of the classes, and the results with these names:
 classLabel(?class, ?classLabel) :- disjointClass(?class), wdTriple(?class, rdfs:label, ?classLabel), LANG(?classLabel) = "en" .
 classLabel(?class, ?classLabel) :- empty(?class, _, _), wdTriple(?class, rdfs:label, ?classLabel), LANG(?classLabel) = "en" .
 emptyMaxLabels(?class, ?classLabel, ?class1, ?class1Label, ?class2, ?class2Label) :-
@@ -64,7 +75,7 @@ emptyMaxLabels(?class, ?classLabel, ?class1, ?class1Label, ?class2, ?class2Label
 emptyOnCycleLabels(?class, ?classLabel, ?class1, ?class1Label, ?class2, ?class2Label) :-
   emptyOnCycle(?class, ?class1, ?class2), classLabel(?class,?classLabel), classLabel(?class1,?class1Label), classLabel(?class2,?class2Label).
 
-% Select output predicates:
+% The predicates to show (remove a % to show more):
 @output emptyMaxLabels .
 @output emptyOnCycleLabels .
 @output subclassDirectProperty .

@@ -3,15 +3,15 @@
 %! Module names follow the folders of the files: `@use graph::closure`
 %! reads the input file graph/closure.rls. The module graph/reach.rls,
 %! which is in the same folder, uses it with just `@use closure`. To use
-%! your own modules, add .rls files as input files, with their folder in
-%! the name, such as graph/closure.rls.
+%! your own modules, add .rls files in the Files list beside the editor,
+%! with their folder in the name, such as graph/closure.rls.
 %!
 %! The example shows:
 %! - how module names follow the folders of the input files,
 %! - how a module uses another module in the same folder.
 
-@use graph::closure { edge = follows } as social .
-@use graph::reach { edge = follows } as counted .
+@use graph::closure { edge: follows } as social .
+@use graph::reach { edge: follows } as counted .
 
 follows(ada, bob) .
 follows(bob, cho) .

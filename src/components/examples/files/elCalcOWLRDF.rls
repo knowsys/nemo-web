@@ -1,39 +1,41 @@
-%! Ontology reasoning for OWL EL (in standard RDF encoding)
+%! Ontology reasoning for OWL EL (in the standard RDF form).
 %!
-%! This example implements a complete reasoning algorithm for inferring all
-%! subclass-of relations that follow from an ontology in the language OWL EL.
-%! This involves parsing the ontology from its RDF encoding, replacing repeated
-%! expressions by unique representatives (for optimization), and applying a
-%! complete logical reasoning method to infer subclass-of relations.
+%! This example finds all subclass relations that follow from an ontology
+%! in the language OWL EL. First, rules read the ontology from its RDF
+%! form. Then each class expression gets one name, even where it appears
+%! many times, so that it is handled only once. Last, the reasoning rules
+%! find the subclass relations.
 %!
-%! The ontology used here is an OWL EL version of the medical ontology "Galen",
-%! but most OWL EL ontologies will work (some features are not supported, and the
-%! parser does not check if unsupported features occur). Unsupported OWL EL features
-%! include: oneOf, allDisjoint. The encoding used for property chains is outdated.
+%! The ontology is an OWL EL version of the medical ontology "Galen", but
+%! most OWL EL ontologies work. Some features are not supported, among
+%! them oneOf and allDisjoint, and the rules do not check whether they
+%! occur. Property chains are read in an outdated form.
 %!
-%! This example shows:
-%! - how to load compressed data from online RDF files
-%! - how to use rules to parse "nested" syntactic structures and linked lists in RDF
-%! - how to create string identifiers as unique representatives for syntactic sub-expressions
-%! - how to encode OWL reasoning rules from a research paper in simple (Datalog) rules
+%! The example shows:
+%! - how to read a compressed RDF file from the internet,
+%! - how rules read nested class expressions and lists in RDF,
+%! - how to make up a string as the name of each class expression,
+%! - how to write the reasoning rules of a research paper as Nemo rules.
 %!
-%! The actual 11 rules used for the reasoning correspond to the inference rules developed in
-%! the following paper (see Figure 3):
+%! The 11 reasoning rules are the inference rules of Figure 3 in this
+%! paper:
 %!
 %! Y. Kazakov, M. Krötzsch, F. Simancik. The Incredible ELK: From Polynomial
 %! Procedures to Efficient Reasoning with EL Ontologies. J Autom. Reasoning, 2014.
 %! doi: 10.1007/S10817-013-9296-3
 %!
-%! The intended meaning of the extracted predicates is documented at the end of the program.
+%! The end of the program explains the predicates that hold the prepared
+%! ontology. A predicate is like a table of facts.
 
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-%%% Import ontology triples from RDF file (NTriples encoding):
-@import triple from rdf{resource = "https://raw.githubusercontent.com/knowsys/nemo-examples/main/examples/owl-el/from-owl-rdf/galen-el.nt.gz"} .
+%%% Each RDF triple of the ontology becomes a fact triple(S, P, O):
+@import triple from rdf{resource: "https://raw.githubusercontent.com/knowsys/nemo-examples/main/examples/owl-el/from-owl-rdf/galen-el.nt.gz"} .
 
-% Find all classes that occur in the triples
+% Find all classes in the triples: the objects of the properties in
+% ClassObject, and the subjects of the properties in ClassSubject.
 ClassObject(owl:someValuesFrom) .
 ClassObject(rdf:first) .
 ClassObject(rdfs:subClassOf) .
@@ -43,13 +45,15 @@ ClassSubject(owl:equivalentClass) .
 class(?O) :- triple(?X, ?P, ?O), ClassObject(?P) .
 class(?X) :- triple(?X, ?P, ?O), ClassSubject(?P) .
 
-% The RDF encoding of OWL uses many auxiliary elements to represent (parts of) class expressions.
-% We now mark these "classes" with the predicate auxClass.
+% The RDF form of OWL uses many helper nodes to write class expressions
+% and their parts. The rules below mark these "classes" with auxClass.
 
-% Find and mark auxiliary syntactic existential role restrictions (someValuesFrom):
+% Find the someValuesFrom expressions, and mark them as helpers:
 synSomeValues(?X,?P,?Y), auxClass(?X) :- triple(?X, owl:someValuesFrom, ?Y), triple(?X, owl:onProperty, ?P) .
 
-% Analyze linked list encodings as used for conjunctions (intersectionOf):
+% Read the RDF lists of intersections (intersectionOf). next links a list
+% node to the following one; first, nonfirst, last and nonlast tell where
+% a node is in its list; in gives the class held by a node.
 next(?L1,?L2) :- triple(?L1,rdf:rest,?L2) .
    first(?L1) :- triple(?X, owl:intersectionOf, ?L1) .
 nonfirst(?L2) :- first(?L1), next(?L1,?L2) .
@@ -59,8 +63,10 @@ nonfirst(?L2) :- nonfirst(?L1), next(?L1,?L2) .
  nonlast(?L1) :- next(?L1,?L2), nonlast(?L2) .
     in(?L,?C) :- triple(?L,rdf:first,?C) .
 
-% Find and mark auxiliary syntactic auxiliary conjunctions (intersectionOf).
-% We translate the list of conjuncts into several binary conjunctions here.
+% Find the intersections (intersectionOf), and mark them as helpers. An
+% intersection of a list of classes becomes a chain of intersections of
+% two classes: each list node stands for the intersection of the classes
+% from there to the end of the list.
 synIntersection(?X,?C1,?C2), auxClass(?X) :-
 	triple(?X, owl:intersectionOf, ?L1), next(?L1,?L2), last(?L2), in(?L1,?C1), in(?L2,?C2) .
 synIntersection(?X,?C1,?L2), auxClass(?X) :-
@@ -70,117 +76,130 @@ synIntersection(?L1,?C1,?L2), auxClass(?L1) :-
 synIntersection(?L1,?C1,?C2), auxClass(?L1) :-
 	nonfirst(?L1), next(?L1,?L2), last(?L2), in(?L1,?C1), in(?L2,?C2) .
 
-% The remaining (non-auxiliary) classes are named classes that are not normalized:
+% All other classes are named classes (~ means "not"):
 namedClass(?X) :- class(?X), ~auxClass(?X) .
 
-% The same auxiliary nested class expressions can occur in many places. For efficiency, we
-% replace their individual occurrences by unique representatives, so that every class is defined
-% only once. The code works by inventing new representative names using existential variables !New.
+% The same class expression can appear in many places, each time as a
+% different helper node. So that the reasoning handles it only once, each
+% expression gets one name, made from the names of its parts. A fact
+% repOf(X,N) says that N is the name of the class at node X.
 
-%%% Named classes represent themselves:
+%%% A named class is its own name:
 repOf(?X,?X) :- namedClass(?X) . 
-%%% Represent SomeValues expression by new identifiers constructed from their parameters, after replacing the inner class with its reprentative:
+%%% A someValuesFrom expression is named after its property and the name of
+%%% its inner class:
 isSomeValues(?newRep,?P,?R), repOf(?X,?newRep) :- synSomeValues(?X,?P,?Y), repOf(?Y,?R), ?newRep = f"SOMEVALUES({STR(?P)} {STR(?R)})" .
-%%% Represent Intersection expression by new identifiers constructed from their parameters, after replacing the inner classes with their reprentatives:
+%%% An intersection is named after the names of its two classes:
 isIntersection(?newRep,?R1,?R2), repOf(?X,?newRep) :- synIntersection(?X,?C1,?C2), repOf(?C1,?R1), repOf(?C2,?R2), ?newRep = f"INTERSECTION({STR(?R1)} {STR(?R2)})" .
 
-%%% Extract old-style property chains (FIXME: this is not the current OWL standard encoding):
+%%% Read property chains in an old form, not the one of the current OWL
+%%% standard (FIXME):
 subPropChain(?S,?T,?R), subProp(?R,?R) :-
 	triple(?L,rdfs:subPropertyOf,?R), triple(?L,owl:propertyChain,?L1),
 	in(?L1,?S), next(?L1,?L2), in(?L2,?T) .
 
-% Extract class subsumption axioms:
+% Read the subClassOf and equivalentClass axioms. Two equivalent classes
+% are subclasses of each other:
 prepareSco(?X,?Y) :- triple(?X, rdfs:subClassOf, ?Y) .
 prepareSco(?X,?Y),
 prepareSco(?Y,?X) :- triple(?X, owl:equivalentClass, ?Y) .
-%%% Replace classbes by their representatives for subclass-of statements as well:
+%%% In these axioms, too, each class is replaced by its name:
 subClassOf(?RX,?RY), isSubClass(?RX) :- prepareSco(?X,?Y), repOf(?X,?RX), repOf(?Y,?RY) .
 
-%%% Extract disjointness axioms, by translating them into intersections below the empty class:
+%%% Read the disjointWith axioms: if X and Y are disjoint, the intersection
+%%% of their names is a subclass of owl:Nothing, the empty class. A
+%%% variable that starts with ! makes up a new value, here a name for the
+%%% intersection:
 subClassOf(!C,owl:Nothing),
-isIntersection(!C,?X,?Y),
-isSubClass(!C), isSubClass(?X), isSubClass(?Y)
-	:- triple(?X,owl:disjointWith,?Y) .
+isIntersection(!C,?RX,?RY),
+isSubClass(!C), isSubClass(?RX), isSubClass(?RY)
+	:- triple(?X,owl:disjointWith,?Y), repOf(?X,?RX), repOf(?Y,?RY) .
 
-% Mark further classes in subclass position recursively:
+% The parts of a class on the subclass side are on the subclass side, too:
 isSubClass(?D) :- isSomeValues(?C, ?P, ?D), isSubClass(?C) .
 isSubClass(?C1),
 isSubClass(?C2) :- isIntersection(?X, ?C1, ?C2), isSubClass(?X) .
 
-%%% Extract subproperty axioms:
 directSubProp(?R,?S) :- triple(?R,rdfs:subPropertyOf,?S) .
-%%% Initialise property hierarchy for properties that connect to instances of classes in subclass positions:
+%%% The property of each someValuesFrom expression on the subclass side is
+%%% a subproperty of itself:
 subProp(?P,?P) :- isSomeValues(?C,?P,?D), isSubClass(?C) . 
-%%% Compute property hierarchy by recursively finding subproperties:
+%%% A subproperty of a subproperty is also a subproperty:
 subProp(?R,?T) :- subProp(?R,?S), directSubProp(?S,?T) .
 
 
-%%% Start classification for all named classes. Superclasses are only computed for
-%%% classes that are "initialized".
+%%% The rules find superclasses only for the classes in infInit. They
+%%% start with the named classes; rule R_init below adds more.
 infInit(?C) :- namedClass(?C) .
 
-% Inference rules (from "The Incredible ELK", Fig. 3) %
+% The inference rules of "The Incredible ELK", Figure 3:
 
-%%% Rule "R_0". Every initialized class is a subclass of itself. 
+%%% Rule "R_0". Every class in infInit is a subclass of itself.
 infSubClassOf(?C,?C) :- infInit(?C) .
 
-%%% Rule "R_\top". The top class owl:Thing is a superclass of all classes (especially of all named classes).
+%%% Rule "R_\top". owl:Thing, the class of all things, is a superclass of
+%%% every named class. The rule applies if owl:Thing appears on the
+%%% subclass side of some axiom.
 infSubClassOf(?C, owl:Thing) :- namedClass(?C), isSubClass(owl:Thing) .
 
-%%% Rule "R_\sqcap^-". A subclass of an intersection is a subclass of both of the intersected classes.
+%%% Rule "R_\sqcap^-". A subclass of an intersection is a subclass of both
+%%% classes of the intersection.
 infSubClassOf(?C,?D1), infSubClassOf(?C,?D2) :-
 	infSubClassOf(?C,?Y), isIntersection(?Y,?D1,?D2) .
 
-%%% Rule "R_\sqcap^+". If a class C is a subclass of two classes D1 and D2, and there is an intersection
-%%% Y of those two classes, then C is also a subclass of Y.
+%%% Rule "R_\sqcap^+". If a class C is a subclass of two classes D1 and D2,
+%%% and Y is the intersection of D1 and D2, then C is also a subclass of Y.
 infSubClassOf(?C,?Y) :-
 	infSubClassOf(?C,?D1), infSubClassOf(?C,?D2),
 	isIntersection(?Y,?D1,?D2), isSubClass(?Y) .
 
-%%% Rule "R_\exists^-". If E is a subclass of a someValues-class for R and C, then
-%%% every instance of E has some R-value in C (this is the intended meaning of infEx).
+%%% Rule "R_\exists^-". If E is a subclass of a someValues-class for R and
+%%% C, then every instance of E has some R-value in C. This is what
+%%% infEx(E,R,C) means.
 infEx(?E,?R,?C) :- infSubClassOf(?E,?Y), isSomeValues(?Y,?R,?C) .
 
-%%% Rule "R_\exists^+". If E is inferred to have an S-value in D (first line), and
-%%% if there is a someValues-class Y for S and D that is relevant as subclass (second line),
-%%% then infer that E is a subclass of Y. 
+%%% Rule "R_\exists^+". If every E has some S-value in D (first line), and
+%%% Y is the someValues-class for S and D and appears on the subclass side
+%%% of some axiom (second line), then E is a subclass of Y.
 infSubClassOf(?E,?Y) :-
 	infEx(?E,?R,?C), infSubClassOf(?C,?D), subProp(?R,?S),
 	isSomeValues(?Y,?S,?D), isSubClass(?Y) .
 
-%%% R_\sqsubseteq. A subclass of a subclass is also a subclass.
+%%% Rule "R_\sqsubseteq". A subclass of a subclass is also a subclass.
 infSubClassOf(?C,?E) :-	infSubClassOf(?C,?D), subClassOf(?D,?E) .
 
-%%% Rule "R_\circ". If every E has some R1-value in C, and every C has some
-%%% R2-value in D, and we have supproperty (chain) information by which R1-R2-chains
-%%% lead to S, then every E has an S-value in D.
+%%% Rule "R_\circ". If every E has some R1-value in C, every C has some
+%%% R2-value in D, and by subproperties and property chains R1 followed by
+%%% R2 leads to S, then every E has some S-value in D.
 infEx(?E,?S,?D) :-
 	infEx(?E,?R1,?C), infEx(?C,?R2,?D),
 	subProp(?R1,?S1), subProp(?R2,?S2), subPropChain(?S1,?S2,?S) .
 
-%%% Rule "R_\bot". If every E has some R-value in C, and C is empty (subclass of owl:Nothing),
-%%% then E is also empty.
+%%% Rule "R_\bot". If every E has some R-value in C, and C is empty (a
+%%% subclass of owl:Nothing), then E is empty, too.
 infSubClassOf(?E, owl:Nothing) :- infEx(?E,?R,?C), infSubClassOf(?C, owl:Nothing) .
 
-%%% Rule "R_init". If every E has an R-value in C, then initialize C.
+%%% Rule "R_init". If every E has some R-value in C, then the superclasses
+%%% of C are needed, too.
 infInit(?C) :- infEx(?E,?R,?C) .
 
-%%% Extract final results for main classes.
+%%% The result keeps only the subclass relations between named classes.
 mainSubClassOf(?A,?B) :- infSubClassOf(?A,?B), namedClass(?A), namedClass(?B) .
 
-%%% Output only the subclass of relation between main classes.
 @output mainSubClassOf .
 
-% Optionally also show preprocessed ontology axioms:
-% %%% subClassOf(C,D): C is syntactically specified to be a subclass of D 
+% To see the prepared ontology, remove the "% " in front of these lines:
+% %%% subClassOf(C,D): the ontology says that C is a subclass of D
 % @output subClassOf .
-% %%% subProp(R,S): R is a subproperty of S (directly or indirectly) 
+% %%% subProp(R,S): R is a subproperty of S (directly or indirectly)
 % @output subProp . 
-% %%% subPropChain(S1,S2,R): there was an OWL propery chain axiom S1 o S2 -> R
+% %%% subPropChain(S1,S2,R): the ontology has a property chain axiom:
+% %%% if S1(x,y) and S2(y,z), then R(x,z)
 % @output subPropChain .
 % %%% isIntersection(C,D1,D2): C is the intersection of D1 and D2
 % @output isIntersection .
-% %%% isSomeValues(C,P,D): C is the existential restriction (SomeValuesFrom) of property P with values from D
+% %%% isSomeValues(C,P,D): C is the class of all things that have some
+% %%% value for property P in class D (someValuesFrom)
 % @output isSomeValues .
-% %%% isSubClass(C): C occurs in a subclass position (i.e., "negatively") 
+% %%% isSubClass(C): C appears on the subclass side of some axiom
 % @output isSubClass .

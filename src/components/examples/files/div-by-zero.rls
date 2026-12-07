@@ -1,13 +1,19 @@
-%! Program analysis (div by 0 for Java)
-%! 
-%! This example shows how to perform a data-flow analysis based on structural
-%! information about program code (in this case Java), as popularized by CodeQuest
-%! and DOOP. The input data contains tables that encodes the sytnactic structure
-%! of the program (abstract syntax tree, AST), and Def/DefUse information that tracks
-%! where previously assigned values are used.
+%! Program analysis: division by zero in Java.
 %!
-%! The input is based on the following Java Program:
-%! 
+%! This example finds a division by zero in a Java program with a
+%! data-flow analysis: rules follow how values pass through the program,
+%! in the style made popular by the tools CodeQuest and DOOP. The input
+%! tables describe the program: its abstract syntax tree (AST), and, in
+%! Def and DefUse, where a variable gets a value and where that value is
+%! used.
+%!
+%! The example shows:
+%! - how to read TSV files from the internet, skipping some columns,
+%! - how rules compute the values of expressions in a syntax tree,
+%! - how a rule puts a value into a message text.
+%!
+%! The input is based on the following Java program:
+%!
 %! class Div {
 %!   void byZero() {
 %!     int a = 42;
@@ -22,40 +28,44 @@
 %! }
 %!
 
-@import AST from tsv{resource="https://tools.iccl.inf.tu-dresden.de/nemo/imports/div-by-zero/AST.tsv",format=(skip, int, int, string, string, string)}.
-@import Def from tsv{resource="https://tools.iccl.inf.tu-dresden.de/nemo/imports/div-by-zero/Def.tsv",format=(skip, int, int, skip)}.
-@import DefUse from tsv{resource="https://tools.iccl.inf.tu-dresden.de/nemo/imports/div-by-zero/DefUse.tsv",format=(skip, int, int, skip, skip, skip)}.
+@import AST from tsv{resource: "https://tools.iccl.inf.tu-dresden.de/nemo/imports/div-by-zero/AST.tsv",format: (skip, int, int, string, string, string)}.
+@import Def from tsv{resource: "https://tools.iccl.inf.tu-dresden.de/nemo/imports/div-by-zero/Def.tsv",format: (skip, int, int, skip)}.
+@import DefUse from tsv{resource: "https://tools.iccl.inf.tu-dresden.de/nemo/imports/div-by-zero/DefUse.tsv",format: (skip, int, int, skip, skip, skip)}.
 
-% Part 1: Preprocess the Abstract Syntax Tree for simplification
+% Part 1: Pick out the parts of the syntax tree that the analysis needs.
 
-%%% Extract parent relationships from AST lines:
+%%% The parent of each node:
 parent(?node, ?parentNode) :- AST(?node, ?parentNode, _, _, _) .
-%%% Extract nodes with "Opt" expressions:
+%%% The nodes of kind "Opt", which hold an optional part of the code:
 optExpr(?node) :- AST(?node, _, "Opt", _, _) .
 
-% The following binary operations (named as in the AST) are of interest to us:
+% The arithmetic operations the analysis looks at, named as in the AST:
 binOp("AddExpr").  binOp("SubExpr").  binOp("MulExpr").  binOp("DivExpr") .
-%%% Extract relevant binary operations:
+%%% Each such operation with its two child nodes, the one with the smaller
+%%% number first:
 binExpr(?node, ?operation, ?childNode1, ?childNode2) :-
   AST(?node, _, ?operation, _, _),
   binOp(?operation),
   parent(?childNode1, ?node),
   parent(?childNode2, ?node),
   ?childNode1 < ?childNode2 .
-%%% Extract integer literals:
+%%% The integer literals, with INT turning their text into a number:
 intLiteral(?node, INT(?val)) :- AST(?node, _, "IntegerLiteral", _, ?val) .
 
 
-% Part 2: Recursively compute results of expressions in AST nodes
+% Part 2: Compute the values of expressions, from the literals upward.
 
 exprResult(?node, ?val) :- intLiteral(?node, ?val).
 exprResult(?node, ?v1 + ?v2) :- binExpr(?node, "AddExpr", ?c1, ?c2), exprResult(?c1, ?v1), exprResult(?c2, ?v2) .
 exprResult(?node, ?v1 - ?v2) :- binExpr(?node, "SubExpr", ?c1, ?c2), exprResult(?c1, ?v1), exprResult(?c2, ?v2) .
 exprResult(?node, ?v1 * ?v2) :- binExpr(?node, "MulExpr", ?c1, ?c2), exprResult(?c1, ?v1), exprResult(?c2, ?v2) .
-% Java divides integers toward zero, which INT does to the exact quotient:
+% Java rounds an integer division toward zero, as INT does with the exact
+% quotient:
 exprResult(?node, INT(?v1 / ?v2)) :- binExpr(?node, "DivExpr", ?c1, ?c2), exprResult(?c1, ?v1), exprResult(?c2, ?v2) .
 
-% Propagate sub-expression results through constant variables
+% A variable that is assigned an expression with a known value has that
+% value. The second rule finds the expression one level lower, below an
+% "Opt" node.
 constantVar(?defNode, ?val) :-
   Def(?assignmentNode, ?defNode),
   parent(?exprNode, ?assignmentNode),
@@ -67,11 +77,11 @@ constantVar(?defNode, ?val) :-
   parent(?intermediate, ?assignmentNode),
   exprResult(?exprNode, ?val).
 
+% Where the variable is used, the use has that value, too:
 exprResult(?useNr, ?val) :- DefUse(?defNr, ?useNr), constantVar(?defNr, ?val) .
 
-%%% Check for Divisions by Zero
+%%% A division whose second operand has the value 0 is a division by zero:
 message(f"Detected division by zero in node {STR(?node)} of the syntax tree!") :-
 	binExpr(?node, "DivExpr", _, ?c2), exprResult(?c2, 0) .
 
-%%% Output all messages:
 @output message.

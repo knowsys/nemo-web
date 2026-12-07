@@ -1,40 +1,45 @@
 %! Integers, decimals, doubles and floats.
 %!
 %! Numbers with a decimal point, such as 0.1, are exact decimals, so
-%! 0.1 + 0.2 is exactly 0.3. Doubles and floats are written with a suffix
-%! (2.5d, 2.5f) or an exponent (2.5E0). Dividing two integers keeps the
-%! fractional part: 7 / 2 is 3.5. When numbers of different types are
-%! combined, the result has the type that comes later in the order
-%! integer, decimal, float, double, as in SPARQL.
+%! 0.1 + 0.2 is exactly 0.3. Doubles and floats are stored in binary, as
+%! in most programming languages, so 0.1d is only close to 0.1. They are
+%! written with a suffix (2.5d, 2.5f) or an exponent (2.5E0). Dividing two
+%! integers keeps the fractional part: 7 / 2 is 3.5. When numbers of
+%! different types are combined, the result has the type that comes later
+%! in the order integer, decimal, float, double.
 %!
 %! The example shows:
 %! - how to write the four types of numbers,
-%! - how decimal arithmetic stays exact,
-%! - how division and mixed arithmetic behave,
+%! - how arithmetic with decimals stays exact,
+%! - how division and arithmetic with mixed types behave,
 %! - how numbers of different types are compared by their exact values.
 
 kinds(5, 2.5, 2.5d, 2.5f) .
+% DATATYPE names the type of each number with an IRI, a web address used
+% as a name:
 kindNames(DATATYPE(5), DATATYPE(2.5), DATATYPE(2.5d), DATATYPE(2.5f)) .
 
-% Decimals are exact, so 0.1 + 0.2 is three tenths; in doubles, it is not:
+% With decimals, 0.1 + 0.2 is exactly three tenths; with doubles, not:
 total(decimal, 0.1 + 0.2) .
 total(double, 0.1d + 0.2d) .
 threeTenths(?kind) :- total(?kind, ?total), ?total == 0.3 .
 
-% A decimal without a fractional part is an integer:
+% A decimal result without a fractional part becomes an integer:
 whole(6.5 - 1.5) .
 
-% Dividing integers gives a decimal where needed:
+% Dividing integers gives a decimal if the result is not whole:
 quotient(?x, ?y, ?x / ?y) :- pair(?x, ?y) .
 pair(7, 2) .
 pair(8, 4) .
 pair(-7, 2) .
 
-% Mixed arithmetic gives the later type in the order integer, decimal, float, double:
+% With mixed types, the result has the later type in the order integer,
+% decimal, float, double:
 mixed(1 + 0.5, 1 + 0.5d, 0.5d + 0.5f) .
 
-% Numbers of different types are compared by their exact values:
-% 0.3 is greater than the double 0.3d, which is 0.29999999999999998889...
+% Numbers of different types are compared by their exact values. The
+% decimal 0.3 is greater than the double 0.3d, which is really
+% 0.29999999999999998889...
 above(?a, ?b) :- number(?a, ?x), number(?b, ?y), ?x > ?y .
 number(decimal, 0.3) .
 number(double, 0.3d) .

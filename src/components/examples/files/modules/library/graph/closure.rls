@@ -1,4 +1,8 @@
-%! The transitive closure of a relation.
+%! Pairs of nodes that a path connects.
+%!
+%! This file is a module. It reads the input `edge` and gives as output
+%! `path` every pair of nodes x, y where a chain of one or more edges
+%! leads from x to y.
 
 @input edge(from: any, to: any) .
 

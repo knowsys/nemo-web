@@ -1,27 +1,35 @@
-%! Find common ancestors of Alice and Finley.
+%! Find the common ancestors of Alice and Finley.
 %!
-%! This basic example shows how to use rules to move around
-%! and select data. All data in this case comes from facts
-%! stated in the program, and only simple rules are used.
-%! 
+%! This basic example starts from a few facts about a family and uses
+%! rules to find new facts. At the end, Nemo shows all facts: those
+%! written in the program and those that the rules add.
+%!
 %! The example shows:
-%! - how to write simple facts and rules,
-%! - how to make comments.
+%! - how to write facts and rules,
+%! - how to write comments: a % starts a comment, which runs to the end
+%!   of the line.
 
-% Some family data:
+% A fact states something: father(alice, bob) says that the father of
+% alice is bob. father is a predicate, which is like a table: each fact
+% is a row of it.
 father(alice, bob) .
 mother(alice, cho) .
 father(cho, daniel) .
 mother(cho, eiko) .
 mother(finley, eiko) .
 
-% Fathers and mothers are also parents:
+% A rule adds facts: when the conditions after ":-" are true, the fact
+% before ":-" is true too. Names that start with ? are variables, which
+% stand for any value. So fathers and mothers are also parents:
 parent(?child, ?father) :- father(?child, ?father) .
 parent(?child, ?mother) :- mother(?child, ?mother) .
 
-% Ancestors are parents, and the parents of ancestors:
+% Ancestors are parents, and the parents of ancestors. The second rule
+% uses the facts that the rules add, so it climbs the family tree step
+% by step:
 ancestor(?child, ?parent) :- parent(?child, ?parent) .
 ancestor(?child, ?parent) :- ancestor(?child, ?ancestor), parent(?ancestor, ?parent) .
 
-% Common ancestors of Alice and Finley:
+% A variable has the same value everywhere in a rule, so this rule finds
+% the people who are ancestors of both alice and finley:
 ancestorOfBoth(?ancestor) :- ancestor(alice, ?ancestor), ancestor(finley, ?ancestor) .

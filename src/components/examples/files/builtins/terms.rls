@@ -1,16 +1,18 @@
 %! Datatypes, language tags and type checks.
 %!
-%! DATATYPE gives the datatype IRI of a literal, and LANG its language
-%! tag. A literal without a tag has the empty tag "", so LANG(?x) = ""
-%! selects the literals without a tag. IRIs are not literals: both
-%! functions give no result for them, and Nemo warns about it. Functions
-%! such as isInteger or isLangString check the type of a value, and STRDT
-%! and STRLANG build literals.
+%! DATATYPE gives the type of a value, such as a number, a string or a
+%! date, as an IRI, and LANG gives its language tag. A value without a
+%! tag has the empty tag "", so LANG(?x) = "" selects the values without
+%! a tag. An IRI, a web address used as a name, has neither a type nor a
+%! tag: both functions give no result for it, and Nemo warns about it.
+%! Functions such as isInteger or isLangString check the type of a value,
+%! and STRDT and STRLANG build a value from a string and a type or a
+%! language tag.
 %!
 %! The example shows:
 %! - how to get the datatype and the language tag of a value,
 %! - how to check the type of a value,
-%! - how to build typed literals and language-tagged strings.
+%! - how to build values of a given type and strings with a language tag.
 
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 

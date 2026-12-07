@@ -1,20 +1,22 @@
 %! Exact arithmetic beyond 64 bits.
 %!
-%! Integers are not limited to 64 bits. If the result of an operation does
-%! not fit into 64 bits, Nemo continues with a larger representation
-%! instead of overflowing. Comparison, division and aggregates work on
-%! such numbers as on any other.
+%! Integers can be as large as needed. Many programming languages store
+%! an integer in 64 bits, where the largest is 9223372036854775807.
+%! Nemo computes larger results exactly, and comparisons, division and
+%! sums with #sum work on them as on any other number.
 %!
 %! The example shows:
 %! - how factorials grow past 64 bits,
 %! - how large numbers compare, divide and add up.
 
-% 30! has 33 digits:
+% factorial(n, f) means that f = 1 * 2 * ... * n. The rule adds the
+% factorials up to n = 30. The last one has 33 digits:
 factorial(0, 1) .
 factorial(?n + 1, ?f * (?n + 1)) :- factorial(?n, ?f), ?n < 30 .
 
 beyond64Bits(?n, ?f) :- factorial(?n, ?f), ?f > 9223372036854775807 .
 half(?f / 2) :- factorial(30, ?f) .
+% `per ?n` adds the factorial of every n, so 1 counts twice, for 0 and 1:
 total(#sum(?f per ?n)) :- factorial(?n, ?f) .
 
 square(9223372036854775807 * 9223372036854775807) .

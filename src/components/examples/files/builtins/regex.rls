@@ -1,12 +1,14 @@
 %! Regular expressions.
 %!
+%! A regular expression is a pattern for strings. In a pattern, ^ stands
+%! for the start of a string, $ for its end, and . for any character.
 %! REGEX checks whether a string matches a pattern, and REPLACE replaces
 %! every match of a pattern. In the replacement, $1, $2, ... stand for
-%! the groups of the match. Both functions accept flags: i ignores case,
-%! m makes ^ and $ match at line breaks, s makes . match line breaks, x
-%! ignores whitespace in the pattern, and q reads the pattern as plain
-%! text. A rule with an invalid pattern derives nothing, and Nemo warns
-%! about it.
+%! the parts of the match in parentheses. Both functions accept flags: i
+%! ignores case, m makes ^ and $ match at line breaks, s makes . match
+%! line breaks, x ignores spaces in the pattern, and q reads the pattern
+%! as plain text. A rule with an invalid pattern gives no result, and
+%! Nemo warns about it.
 %!
 %! The example shows:
 %! - how to filter strings with REGEX,
@@ -27,7 +29,8 @@ startsWithHel(?w) :- word(?w), REGEX(?w, "^hel", "i") .
 anyMiddle(?w) :- word(?w), REGEX(?w, "^a.c$") .
 dotInMiddle(?w) :- word(?w), REGEX(?w, "a.c", "q") .
 
-% Groups in the pattern are $1, $2 and $3 in the replacement:
+% The parts of the pattern in parentheses are $1, $2 and $3 in the
+% replacement:
 german(?d, REPLACE(?d, "^(\d+)-(\d+)-(\d+)$", "$3.$2.$1")) :- entry(?d), REGEX(?d, "^\d+-\d+-\d+$") .
 
 replaced(REPLACE("banana", "a", "o")) .
@@ -36,7 +39,8 @@ replaced(REPLACE("1+1", "+", "-", "q")) .
 % The language tag of a string is kept:
 replaced(REPLACE("color"@en, "or", "our")) .
 
-% "(" is not a valid pattern, so this rule derives nothing:
+% "(" is not a valid pattern, so this rule gives no result, and Nemo
+% warns about it:
 invalid(?w) :- word(?w), REGEX(?w, "(") .
 
 @output startsWithHel, anyMiddle, dotInMiddle, german, replaced, invalid .

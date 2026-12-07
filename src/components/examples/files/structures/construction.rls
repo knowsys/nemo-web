@@ -1,24 +1,25 @@
 %! Building structured values.
 %!
-%! Rules can build tuples, maps and labeled values in their heads, from
-%! the values matched in the body. These structures can be nested. Rule
-%! bodies can take them apart again with patterns of the same shape.
+%! A rule can build tuples, maps and labeled values in the facts it adds
+%! (the part before ":-"), from the values that its conditions match. One
+%! such value can contain another. Other rules can take them apart again
+%! with patterns of the same shape.
 %!
 %! The example shows:
-%! - how to build tuples, maps and labeled values in rule heads,
-%! - how to compute values inside a structure,
-%! - how to match the structures a rule built.
+%! - how a rule builds tuples, maps and labeled values,
+%! - how to compute a value inside a tuple,
+%! - how to match the values another rule built.
 
 edge(a, b, 3) .
 edge(b, c, 4) .
 
 asTuple((?x, ?y)) :- edge(?x, ?y, _) .
-asMap({from = ?x, to = ?y, weight = ?w}) :- edge(?x, ?y, ?w) .
+asMap({from: ?x, to: ?y, weight: ?w}) :- edge(?x, ?y, ?w) .
 asLabeled(link(?x, ?y)) :- edge(?x, ?y, _) .
 nested((?x, (?y, ?w * 2))) :- edge(?x, ?y, ?w) .
 
-% Matching the structures built above:
+% These rules match the values built above, part by part:
 swapped((?y, ?x)) :- asTuple((?x, ?y)) .
-heavy(?x, ?y) :- asMap({from = ?x, to = ?y, weight = ?w}), ?w > 3 .
+heavy(?x, ?y) :- asMap({from: ?x, to: ?y, weight: ?w}), ?w > 3 .
 
 @output asTuple, asMap, asLabeled, nested, swapped, heavy .

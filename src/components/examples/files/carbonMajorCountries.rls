@@ -1,57 +1,58 @@
-%! Industrial carbon emissions by country
+%! Industrial carbon emissions by country.
 %!
-%! This example analyzes CO2 emissions by the world's most poluting
-%! companies and assigns them to countries (where the company is based).
-%! To do this, simple company data provided by Carbon Majors is aligned
-%! with companies found on Wikidata, where country information is found.
-%! 
+%! This example adds up the CO2 emissions of the world's most polluting
+%! companies by the country where each company is based. The companies
+%! and their emissions come from Carbon Majors; Wikidata tells where the
+%! companies are based.
+%!
 %! The example shows:
 %! - how to import data from CSV and SPARQL,
 %! - how to use parameters to define values that matter to a program,
-%! - how to match records across data sets based on identifiers and labels,
-%! - how to use aggregation to sum up emission values,
-%! - how to use REGEX to check data formats,
-%! - how to select predicates for output.
+%! - how to match the records of two data sets by identifiers and names,
+%! - how to use an aggregate to add up emissions,
+%! - how to use REGEX to check the form of a value,
+%! - how to choose the predicates that the output shows.
 %!
-%! Note: The Carbon Majors data is from https://carbonmajors.org/Downloads,
-%! but we load a copy from github since they don't serve the files in a way
-%! that works with browser security restrictions.
-%! Note 2: There are limits on how well this basic matching can work, especially
-%! since some organisations have nothing but very short names to match. It is
-%! an example.
+%! The Carbon Majors data is from https://carbonmajors.org/Downloads. The
+%! program reads a copy on GitHub, because the browser's security rules
+%! do not allow reading the files from the original site.
+%! The matching here is simple and does not always work, especially for
+%! organisations whose names are very short.
 
-%%% Year to analyze (the CSV has data up until 2023).
+%%% The year to look at (the CSV file has data up to 2023):
 @parameter $yearOfInterest = 2023 .
-%%% Main SPARQL endpoint to use
+%%% The SPARQL service for Wikidata. To use QLever's copy of Wikidata,
+%%% put a % before the first line and remove the % before the second:
 @parameter $sparqlService = <https://query.wikidata.org/sparql> .
 % @parameter $sparqlService = <https://qlever.dev/api/wikidata> .
 
-%%% Carbon Majors data. LEIs (legal entity IDs) are not given for all companies.
-%%% Schema: cmData(year, organisation, org-type, LEI, Mt CO2 equivalent)
+%%% cmData(year, organisation, type of organisation, LEI, Mt CO2
+%%% equivalent): the Carbon Majors data. The LEI (legal entity
+%%% identifier) is not given for all companies.
 @import cmData from csv{
-  resource=<https://raw.githubusercontent.com/knowsys/nemo-examples/6a573cb08e57cdbd55b7dd6b6e9907cc2a290208/examples/carbon-emissions/emissions_low_granularity.csv>,
-  ignore_headers=true, % first line is CSV header here
-  format=(int,string,string,string,double)
+  resource: <https://raw.githubusercontent.com/knowsys/nemo-examples/6a573cb08e57cdbd55b7dd6b6e9907cc2a290208/examples/carbon-emissions/emissions_low_granularity.csv>,
+  ignore_headers: true, % skip the first line, which names the columns
+  format: (int,string,string,string,double)
 } .
-%%% Find Legal Entity Id on Wikidata.
-%%% Schema: wdLegalEntityId(QID, LEI)
+%%% wdLegalEntityId(item, LEI): the LEI (P1278) of each Wikidata item that
+%%% has one.
 @import wdLegalEntityId from sparql{ 
-  endpoint = $sparqlService,
-  query = """PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+  endpoint: $sparqlService,
+  query: """PREFIX wdt: <http://www.wikidata.org/prop/direct/>
     SELECT ?qid ?lei WHERE { ?qid wdt:P1278 ?lei . }"""
 } .
-%%% Find Wikidata country information for ID.
-%%% Schema: wdCountry(QID, countryQID)
+%%% wdCountry(item, country): the country (P17) of a Wikidata item.
 @import wdCountry from sparql{
-  endpoint = $sparqlService,
-  query = """PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+  endpoint: $sparqlService,
+  query: """PREFIX wdt: <http://www.wikidata.org/prop/direct/>
     SELECT ?qid ?countryId WHERE { ?qid wdt:P17 ?countryId }"""
 } .
-%%% Find Wikidata businesses by their label. Labels are langstrings, as in "label"@en.
-%%% Schema: wdBusiness(QID, label)
+%%% wdBusiness(item, label): the labels of the businesses in Wikidata
+%%% that have not been dissolved. A label is a text with a language tag,
+%%% as in "label"@en.
 @import wdBusiness from sparql{
-  endpoint = $sparqlService,
-  query = """
+  endpoint: $sparqlService,
+  query: """
     PREFIX wdt: <http://www.wikidata.org/prop/direct/>
     PREFIX wd: <http://www.wikidata.org/entity/>
     PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
@@ -61,12 +62,13 @@
       FILTER NOT EXISTS { ?qid wdt:P576 [] } # dissolved date
     }"""
 } .
-%%% Find English Wikidata label for any ID. This uses the Wikidata labeling service,
-%%% and hence works only if QID is given (not like wdBusiness, which lets us search by label).
-%%% Schema: wdLabel(QID,label)
+%%% wdLabel(item, label): the label that an item has in every language
+%%% ("mul"), or else its English label. Wikidata's label service gives
+%%% the label of a given item, so unlike wdBusiness, this import cannot
+%%% find an item by its label.
 @import wdLabel from sparql {
-    endpoint = <https://query.wikidata.org/sparql>, % must be WDQS to support non-standard SERVICE
-    query = """
+    endpoint: <https://query.wikidata.org/sparql>, % the label service is Wikidata's own, so always ask Wikidata
+    query: """
       PREFIX wikibase: <http://wikiba.se/ontology#>
       SELECT ?x ?xLabel WHERE {
         SERVICE wikibase:label {
@@ -75,28 +77,34 @@
     """
 } .
 
-% 1. Try to find organisation on Wikidata by its LEI identifier:
+% 1. Find the organisations on Wikidata by their LEI:
 orgIdFromLEI(?org,?id) :- cmData(_,?org,_,?lei,_), ?lei!="", wdLegalEntityId(?id, ?lei) .
 
-% 2. Try to find organisation on Wikidata by its name:
+% 2. Find the other organisations by their English name. A name that
+%    matches more than one Wikidata item is ambiguous and is not used:
    businessId(?org,?id) :- cmData(_,?org,_,?lei,_), ~orgIdFromLEI(?org,_),
                            wdBusiness(?id, STRLANG(?org,"en")) .
     ambiguousName(?org) :- businessId(?org,?id1), businessId(?org,?id2), ?id1!=?id2 .
 orgIdFromName(?org,?id) :- businessId(?org,?id), ~ambiguousName(?org) .
 
-% 3. Fetch country information for every organisation found on Wikidata:
+% 3. The country of every organisation found on Wikidata:
 orgId(?org,?qid) :- orgIdFromLEI(?org,?qid) .
 orgId(?org,?qid) :- orgIdFromName(?org,?qid) .
 orgCountry(?org,?countryId) :- orgId(?org,?qid), wdCountry(?qid,?countryId) .
 
-% 4. Compute emissions per country (label) & sum up the rest under "Missing country".
-%    The emissions of each organisation are added once, even if two organisations emit the same amount:
+% 4. Add up the emissions per country, and those of the organisations
+%    without a country under "MISSING COUNTRY". "per ?org" adds the
+%    emissions of each organisation once, even if two organisations
+%    emit the same amount:
 countryEmissionsPerYear(#sum(?Mtco2eq per ?org),STR(?countryLabel)) :-
     cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), orgCountry(?org,?countryId), wdLabel(?countryId,?countryLabel) . 
 countryEmissionsPerYear(#sum(?Mtco2eq per ?org),"MISSING COUNTRY") :-
     cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), ~orgCountry(?org,_) . 
 
-% 5. Create lists of organisations for which data integration has failed or partly failed:
+% 5. Lists of the organisations by how they were matched, to see where
+%    the matching failed or only partly worked. REGEX checks that a
+%    value has the form of an LEI: 18 digits or capital letters, then
+%    2 digits.
 matchedOrgsWithLEI(?Mtco2eq,?org,?lei,?type,STR(?countryLabel),?qid) :-
     cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), orgIdFromLEI(?org,?qid),
     orgCountry(?org,?countryId), wdLabel(?countryId,?countryLabel) .

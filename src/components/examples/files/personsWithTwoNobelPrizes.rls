@@ -1,3 +1,14 @@
+%! Persons with two Nobel Prizes.
+%!
+%! This example finds the people in Wikidata who received a Nobel Prize
+%! twice, at different times. Wikidata records each award that a person
+%! received as a statement, with notes (qualifiers) such as its date.
+%!
+%! The example shows:
+%! - how to read Wikidata statements and their qualifiers with SPARQL,
+%! - how to try a program offline, with a few facts in place of the
+%!   online data.
+
 @prefix p: <http://www.wikidata.org/prop/> .
 @prefix ps: <http://www.wikidata.org/prop/statement/> .
 @prefix pq: <http://www.wikidata.org/prop/qualifier/> .
@@ -6,9 +17,13 @@
 
 @parameter $nobelPrize = wd:Q7191 .
 
-@import triple from sparql{endpoint=<https://query.wikidata.org/sparql>} .
+%%% triple(subject, property, value) gives access to every triple of
+%%% Wikidata. Nemo asks only for the triples that the rule looks for:
+@import triple from sparql{endpoint: <https://query.wikidata.org/sparql>} .
 
-%%% For offline use, comment the import above and uncomment the following lines:
+%%% To try this offline, put a % before the import above and remove the %
+%%% at the start of each fact below. The facts describe Marie Curie's two
+%%% Nobel Prizes, of 1903 and 1911:
 % triple(curie, p:P166, s1) .
 % triple(curie, p:P166, s2) .
 % triple(s1, ps:P166, p1) .
@@ -18,6 +33,9 @@
 % triple(s1, pq:P585, 1903) .
 % triple(s2, pq:P585, 1911) .
 
+% A person received (P166) two awards, each a statement with the prize
+% (ps:P166) and its date (pq:P585). Both prizes are Nobel Prizes (P31,
+% "instance of" $nobelPrize), and the dates differ:
 twoPrizes(?person, ?prize1, ?prize2) :-
     triple(?person, p:P166, ?a1), triple(?person, p:P166, ?a2),
     triple(?a1, ps:P166, ?prize1), triple(?a1, pq:P585, ?t1),
@@ -25,5 +43,4 @@ twoPrizes(?person, ?prize1, ?prize2) :-
     triple(?prize1, wdt:P31, $nobelPrize), triple(?prize2, wdt:P31, $nobelPrize),
     ?t1 != ?t2 .
 
-% Select output predicates:
 @output twoPrizes .

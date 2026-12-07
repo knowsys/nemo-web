@@ -1,7 +1,7 @@
 %! Pairs of nodes within a number of hops of each other.
 %!
-%! This file is a module. A program uses it with `@use hops`, binds the
-%! input `edge` to one of its own predicates, can set the parameter
+%! This file is a module. A program uses it with `@use hops`, gives one
+%! of its own predicates as the input `edge`, can set the parameter
 %! `$limit`, and reads the output `within`.
 
 @input edge(from: any, to: any) .
