@@ -11,7 +11,7 @@
 %! program is a different type name, even if it is spelled the same.
 %!
 %! The example shows:
-%! - that the values of two uses of one module can meet,
+%! - that one rule can match the values of two uses of one module,
 %! - how to use a type name of a module in a declaration,
 %! - that the program's own list is another type name (remove a "%" to
 %!   see the error).

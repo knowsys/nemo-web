@@ -58,7 +58,7 @@ inRadians(1.57) .
 angle(?x) :- inDegrees(?x) .
 rightAngle(?x) :- angle(?x), inDegrees(?x), ?x = 90 .
 
-% So an angle and a value in radians do not meet:
+% So no value is an angle and a value in radians at once:
 % mixed(?x) :- angle(?x), inRadians(?x) .
 
 % A calculated value has no type name, so a conversion needs no asType:

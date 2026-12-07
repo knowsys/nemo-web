@@ -70,8 +70,8 @@ triple(name, label, "name") .
 propertyLabel(?property, ?label) :-
     triple(_, ?property, _), triple(asType(?property, resource), label, ?label) .
 
-% Without asType, a property and a resource would meet (remove both "%"
-% to see the error):
+% Without asType, ?property would be a property and a resource at once
+% (remove both "%" to see the error):
 % propertyLabel(?property, ?label) :-
 %     triple(_, ?property, _), triple(?property, label, ?label) .
 
