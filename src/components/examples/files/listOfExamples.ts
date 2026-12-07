@@ -1,7 +1,7 @@
 /**
  * The URL of every example file, by its path relative to this directory
  */
-const fileURLs = import.meta.glob("./**/*.{rls,csv,nt}", {
+const fileURLs = import.meta.glob("./**/*.{rls,csv,nt,json}", {
   query: "?url",
   import: "default",
   eager: true,
@@ -187,6 +187,17 @@ export const exampleGroups: ExampleGroup[] = [
         name: "Type names of a module",
         program: "types/moduleTypes/program.rls",
         inputs: ["types/moduleTypes/lists.rls"],
+      },
+    ],
+  },
+  {
+    name: "Reading data",
+    isNew: true,
+    examples: [
+      {
+        name: "Headers, missing values and JSON records (CSV, JSON)",
+        program: "io/program.rls",
+        inputs: ["io/staff.csv", "io/projects.json"],
       },
     ],
   },
