@@ -10,7 +10,8 @@
 %! - how to use parameters to define values that matter to a program,
 %! - how to use formatted strings (f"string") to build strings with
 %!   variable parts,
-%! - how to use simple rules to match and select data.
+%! - how to use simple rules to match and select data,
+%! - how to choose the predicates that the output shows.
 
 %%% The Wikidata item to look at. To try another one, put a % before the
 %%% first line and remove the % before another:
@@ -67,4 +68,8 @@ labelTitleDifferentAfterNormalization(?language, ?ucFirstLabel, ?ucFirstInitialP
   ?initialPageTitle = STRBEFORE(f"{?pageTitle} ("," ("), % the title up to its first " ("; adding " (" at the end makes sure there is one
   ?ucFirstInitialPageTitle = f"{UCASE(SUBSTR(?initialPageTitle,1,1))}{SUBSTR(?initialPageTitle,2)}", % make first letter upper case
   ?ucFirstInitialPageTitle != ?ucFirstLabel .
+
+% Show only the two results in the output:
+@output labelTitleDifferent .
+@output labelTitleDifferentAfterNormalization .
 
