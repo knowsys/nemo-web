@@ -70,7 +70,8 @@
       "newFile": "New file",
       "localFile": "Local file…",
       "fileAdded": "`{{name}}` is among the input files now.",
-      "runAgain": "Run again"
+      "runAgain": "Run again",
+      "giveParameterValue": "Give the parameter a value in its declaration, as in `@parameter $limit: int = 3 .`"
     }
   },
   "navigationBar": {

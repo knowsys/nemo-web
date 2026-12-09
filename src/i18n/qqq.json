@@ -73,7 +73,8 @@
 			"newFile": "This is the label of a button after the hint addFile, which adds a new, empty input file under the name the program reads and opens it in the editor.",
 			"localFile": "This is the label of a button after the hint addFile, which lets the user choose a file of their computer and adds it as an input file under the name the program reads. The ellipsis says that a file dialog opens.",
 			"fileAdded": "This replaces the hint addFile once the missing input file is added, followed by the button runAgain. {{name}} is the name of the file; the backticks around it show it as code and must stay.",
-			"runAgain": "This is the label of a button after the hint fileAdded, which runs the program again now that the missing input file is there."
+			"runAgain": "This is the label of a button after the hint fileAdded, which runs the program again now that the missing input file is there.",
+			"giveParameterValue": "This is the hint below the error of a run whose program declares a parameter with the @parameter directive but gives it no value. The text between the backticks is an example of such a declaration with a value; it is code and stays as it is, and the backticks show it as code and must stay."
 		}
 	},
 	"navigationBar": {

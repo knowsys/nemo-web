@@ -7,6 +7,12 @@ import { excerptOf, partsOfMessage } from "./excerpt";
 import type { Problem } from "./problems";
 import "./ProblemList.css";
 
+/**
+ * The code of the error about a `@parameter` without a value, whose hint names a method of the
+ * engine's API, which a user of the page cannot call
+ */
+const PARAMETER_WITHOUT_VALUE = "N2402";
+
 export interface ProblemListProps {
   problems: Problem[];
   /** The resources of the input files now, which the editor can show */
@@ -59,6 +65,14 @@ function ProblemItem({
   const isError = problem.severity === "error";
   const { missingFile } = problem;
   const nameOptions = { interpolation: { escapeValue: false } };
+  // For a missing file, the page offers to add it in place of the hints, and for a parameter
+  // without a value, it says how to give one in the program
+  const hints =
+    missingFile !== undefined
+      ? []
+      : problem.code === PARAMETER_WITHOUT_VALUE
+        ? [t("problems.giveParameterValue")]
+        : problem.hints;
 
   return (
     <li className={"problem " + (isError ? "is-error" : "is-warning")}>
@@ -107,8 +121,7 @@ function ProblemItem({
             </span>
           </p>
         ))}
-        {/* For a missing file, the page offers to add it, in place of the hints */}
-        {(missingFile === undefined ? problem.hints : []).map((hint, index) => (
+        {hints.map((hint, index) => (
           <p key={index} className="problem-hint">
             <i className="bi-lightbulb" aria-hidden="true" />
             <span>
