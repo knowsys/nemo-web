@@ -59,8 +59,22 @@ export class NemoRunner {
     engine.setProgramText(programText, PROGRAM_RESOURCE);
     this.engine = engine;
 
+    const outputPredicates = engine.outputs();
     return {
-      outputPredicates: engine.outputs(),
+      outputPredicates,
+      /**
+       * The title of each output predicate, by its full name: the name as the program writes
+       * it, under its `@prefix` and `@base` declarations
+       */
+      outputTitles: Object.fromEntries(
+        outputPredicates.map((predicate) => [
+          predicate,
+          engine
+            .termParts({ kind: "iri", value: predicate })
+            .map(({ text }) => text)
+            .join(""),
+        ]),
+      ),
       parsingDuration: timer.getDuration(),
     };
   }

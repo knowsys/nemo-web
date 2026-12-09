@@ -358,7 +358,7 @@ export function ExecutionPanel({
                 {Array.from(programInfo.outputPredicates).map((predicate) => {
                   const tabTitle = (
                     <>
-                      {predicate}
+                      {programInfo.outputTitles[predicate]}
                       {factCounts &&
                         predicate in factCounts.outputPredicates && (
                           <>
@@ -399,6 +399,7 @@ export function ExecutionPanel({
                       key={predicate}
                       eventKey={"predicate-" + predicate}
                       title={tabTitle}
+                      tabAttrs={{ title: predicate }}
                       disabled={factCounts === undefined}
                     >
                       {activeKey !== "predicate-" + predicate ? (
