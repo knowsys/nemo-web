@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { InputFile } from "../../InputFilesContext/InputFilesContext";
-import { moduleNameOf } from "../../moduleNameOf";
+import { isModuleFile } from "../../isModuleFile";
 import { PROGRAM_ID } from "./files/files";
 
 /**
@@ -48,8 +48,7 @@ export function useOpenFiles(inputs: InputFile[]): OpenFiles {
     const addedModules = inputs
       .filter(
         (input) =>
-          !knownIdsRef.current.has(input.id) &&
-          moduleNameOf(input.resource) !== undefined,
+          !knownIdsRef.current.has(input.id) && isModuleFile(input.resource),
       )
       .map((input) => input.id);
     knownIdsRef.current = ids;

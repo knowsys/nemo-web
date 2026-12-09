@@ -28,7 +28,7 @@ import {
   useInputFiles,
   withText,
 } from "../../InputFilesContext/InputFilesContext";
-import { moduleNameOf } from "../../moduleNameOf";
+import { isModuleFile } from "../../isModuleFile";
 import { usageOf } from "../../usageOf";
 import { EditorTab, EditorTabs } from "./EditorTabs";
 import { fileIconOf } from "./fileIconOf";
@@ -54,7 +54,7 @@ const MAX_SHOWN_SIZE = 5_000_000;
 type Unshown = "reading" | "binary" | "large" | "duplicate";
 
 function languageOf(resource: string) {
-  return moduleNameOf(resource) !== undefined ? "nemo" : "plaintext";
+  return isModuleFile(resource) ? "nemo" : "plaintext";
 }
 
 export interface EditorProps {

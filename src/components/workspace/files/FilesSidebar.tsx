@@ -10,7 +10,7 @@ import {
 } from "../../../InputFilesContext/InputFilesContext";
 import { useAppSelector } from "../../../store";
 import { selectProgramText } from "../../../store/programInfo/selectors/selectProgramText";
-import { moduleNameOf } from "../../../moduleNameOf";
+import { isModuleFile } from "../../../isModuleFile";
 import { usageOf } from "../../../usageOf";
 import { chooseFile } from "../../../chooseFile";
 import { downloadBlob } from "../../../downloadBlob";
@@ -50,10 +50,10 @@ export function FilesSidebar({ openFiles, leftOut }: FilesSidebarProps) {
   const [isDropTarget, setIsDropTarget] = useState(false);
 
   const modules = inputs
-    .filter((input) => moduleNameOf(input.resource) !== undefined)
+    .filter((input) => isModuleFile(input.resource))
     .sort(byName);
   const dataFiles = inputs
-    .filter((input) => moduleNameOf(input.resource) === undefined)
+    .filter((input) => !isModuleFile(input.resource))
     .sort(byName);
 
   const addFiles = async (files: File[]) => {

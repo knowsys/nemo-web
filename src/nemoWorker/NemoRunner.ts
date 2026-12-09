@@ -11,7 +11,6 @@ import {
   TreeForTableResponse,
   TreeForTableResponseFromJSON,
 } from "./models";
-import { moduleNameOf } from "../moduleNameOf";
 import { PROGRAM_RESOURCE } from "../components/workspace/files/files";
 
 setPanicHook();
@@ -51,14 +50,10 @@ export class NemoRunner {
     const engine = new NemoEngine();
     // A trace shows the imported facts it uses with all their arguments
     engine.keepImportColumns();
+    // The engine reads an input file by its name: an import as its resource, and a `@use` as
+    // the file of its module
     for (const [resource, blob] of Object.entries(resourceBlobs)) {
-      // An `.rls` file is a module, read by `@use`; any other file is read by imports
-      const moduleName = moduleNameOf(resource);
-      if (moduleName !== undefined) {
-        engine.setModule(moduleName, await blob.text());
-      } else {
-        engine.setResource(resource, new Uint8Array(await blob.arrayBuffer()));
-      }
+      engine.setResource(resource, new Uint8Array(await blob.arrayBuffer()));
     }
     // Reads no data: `start` reads the imports
     engine.setProgramText(programText, PROGRAM_RESOURCE);

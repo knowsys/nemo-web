@@ -14,7 +14,7 @@ import {
   InputFile,
   textInputFile,
 } from "../../InputFilesContext/InputFilesContext";
-import { moduleNameOf } from "../../moduleNameOf";
+import { isModuleFile } from "../../isModuleFile";
 import { usageOf } from "../../usageOf";
 import { EditorTabs } from "../editor/EditorTabs";
 import { fileIconOf } from "../editor/fileIconOf";
@@ -135,8 +135,7 @@ export function Examples({ onExampleChange }: ExamplesProps) {
       [...files.slice(1), ...files.slice(0, 1)].map((file) => ({
         uri: directory + file.resource,
         text: file.text,
-        language:
-          moduleNameOf(file.resource) !== undefined ? "nemo" : "plaintext",
+        language: isModuleFile(file.resource) ? "nemo" : "plaintext",
       })),
     [files, directory],
   );

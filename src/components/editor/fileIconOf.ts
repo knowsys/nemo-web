@@ -1,10 +1,10 @@
-import { moduleNameOf } from "../../moduleNameOf";
+import { isModuleFile } from "../../isModuleFile";
 
 /**
  * Returns the name of the Bootstrap icon for a file, by the kind its name suggests
  */
 export function fileIconOf(resource: string) {
-  if (moduleNameOf(resource) !== undefined) {
+  if (isModuleFile(resource)) {
     return "file-earmark-code";
   }
   const extension = resource.split(".").pop()?.toLowerCase() ?? "";

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { InputFile } from "../../../InputFilesContext/InputFilesContext";
-import { moduleNameOf } from "../../../moduleNameOf";
+import { isModuleFile } from "../../../isModuleFile";
 import { readText } from "../../../readText";
 import { PROGRAM_ID } from "../files/files";
 import {
@@ -88,8 +88,8 @@ async function linkOf(
     .map((input, index) => ({ input, candidate: read[index] }))
     .sort(
       (a, b) =>
-        Number(moduleNameOf(b.input.resource) !== undefined) -
-          Number(moduleNameOf(a.input.resource) !== undefined) ||
+        Number(isModuleFile(b.input.resource)) -
+          Number(isModuleFile(a.input.resource)) ||
         ("length" in a.candidate ? a.candidate.length : 0) -
           ("length" in b.candidate ? b.candidate.length : 0),
     );

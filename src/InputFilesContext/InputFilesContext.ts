@@ -1,12 +1,12 @@
 import { createContext, Dispatch, SetStateAction, useContext } from "react";
 import { nanoid } from "nanoid";
-import { moduleNameOf } from "../moduleNameOf";
+import { isModuleFile } from "../isModuleFile";
 
 /**
  * A local file the program can read
  *
  * Imports read it by its `resource` name. A file whose name ends in `.rls` is a module instead,
- * which `@use` reads by its module name (see `moduleNameOf`).
+ * which `@use` reads: `@use graph::closure` reads `graph/closure.rls`.
  */
 export interface InputFile {
   /** Identifies the file while its name and contents change, as its tab in the editor does */
@@ -35,7 +35,7 @@ export async function inputFileOf(
   file: File,
 ): Promise<InputFile> {
   const id = nanoid();
-  if (moduleNameOf(resource) === undefined) {
+  if (!isModuleFile(resource)) {
     return { id, resource, file };
   }
   return { id, resource, file, text: await file.text() };
@@ -77,7 +77,7 @@ export function renameInputFile(
       entry.id === input.id ? { ...entry, resource } : entry,
     ),
   );
-  if (moduleNameOf(resource) !== undefined && input.text === undefined) {
+  if (isModuleFile(resource) && input.text === undefined) {
     input.file
       .text()
       .then((text) =>
