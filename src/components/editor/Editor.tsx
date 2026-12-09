@@ -32,7 +32,12 @@ import { moduleNameOf } from "../../moduleNameOf";
 import { usageOf } from "../../usageOf";
 import { EditorTab, EditorTabs } from "./EditorTabs";
 import { fileIconOf } from "./fileIconOf";
-import { PROGRAM_ID, PROGRAM_URI, uriOf } from "../workspace/files/files";
+import {
+  PROGRAM_ID,
+  PROGRAM_RESOURCE,
+  PROGRAM_URI,
+  uriOf,
+} from "../workspace/files/files";
 import type { OpenFiles } from "../workspace/useOpenFiles";
 import { readText } from "../../readText";
 import type { LeftOutFiles } from "../workspace/link/useWorkspaceLink";
@@ -263,11 +268,13 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           throw "Cannot process message. Reasoning was not performed.";
         }
 
-        // get line number from rule id using the Nemo backend
-        const lineToJumpTo =
-          await workerRef.current.getLineNumberFromRuleId(ruleId);
-
-        if (lineToJumpTo === undefined) {
+        // The rule is written in the program, or in a module among the input files
+        const location = await workerRef.current.getRuleLocation(ruleId);
+        const isInProgram = location?.file === PROGRAM_RESOURCE;
+        const input = isInProgram
+          ? undefined
+          : inputs.find(({ resource }) => resource === location?.file);
+        if (location === undefined || (!isInProgram && input === undefined)) {
           throw "The target Rule Id was not found in the program.";
         }
 
@@ -286,14 +293,17 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           notification.addEventListener("click", () => window.focus());
         }
 
-        // The line is revealed once the editor shows the program
-        open(PROGRAM_ID);
-        editorRef.current?.reveal(PROGRAM_URI, lineToJumpTo);
+        // The line is revealed once the editor shows the file
+        open(input?.id ?? PROGRAM_ID);
+        editorRef.current?.reveal(
+          input === undefined ? PROGRAM_URI : uriOf(input.resource),
+          location.line,
+        );
 
         // Nev expects some kind of response...
         return "Successfully jumped to line";
       },
-      [workerRef, open],
+      [workerRef, inputs, open],
     );
   useNevBroadcastChannelListener<{ id: number }, string>(
     "jumpToRule",

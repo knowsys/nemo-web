@@ -1,92 +1,11 @@
-/**
- * Where a diagnostic of the engine points: a span of the program or of a module
- */
-export interface DiagnosticLabel {
-  /** What is at the span, such as `here` */
-  message: string;
-  /** {@link PROGRAM_SOURCE} for the program, or else the resource of a module, such as `lib.rls` */
-  source: string;
-  /** Where the span starts, from 1 */
-  line: number;
-  /** Where the span starts, from 1, in characters (Unicode code points) */
-  column: number;
-  /** Where the span ends, as `line`, if the engine says so */
-  endLine?: number;
-  /** Just after the span, as `column`, if the engine says so */
-  endColumn?: number;
-}
+import type { Diagnostic, NemoError } from "./nemoWASM";
 
 /**
- * An error or a warning of the engine, as it reports them
- *
- * Messages, notes and hints write code between backticks, such as `?x`.
+ * Returns an error that was thrown, which carries its diagnostics if the engine threw it, or
+ * `undefined` for something else that was thrown
  */
-export interface Diagnostic {
-  /** Such as `N0204` */
-  code?: string;
-  severity: "error" | "warning";
-  message: string;
-  labels: DiagnosticLabel[];
-  notes: string[];
-  hints: string[];
-}
-
-/**
- * The source of the labels that point into the program
- */
-export const PROGRAM_SOURCE = "<program>";
-
-function isStringArray(value: unknown): value is string[] {
-  return (
-    Array.isArray(value) && value.every((entry) => typeof entry === "string")
-  );
-}
-
-function isLabel(value: unknown): value is DiagnosticLabel {
-  const label = value as DiagnosticLabel;
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof label.message === "string" &&
-    typeof label.source === "string" &&
-    Number.isInteger(label.line) &&
-    Number.isInteger(label.column) &&
-    (label.endLine === undefined || Number.isInteger(label.endLine)) &&
-    (label.endColumn === undefined || Number.isInteger(label.endColumn))
-  );
-}
-
-/**
- * Returns a diagnostic as the page expects it, or `undefined` for something else
- */
-function asDiagnostic(value: unknown): Diagnostic | undefined {
-  if (typeof value !== "object" || value === null) {
-    return undefined;
-  }
-  const { code, severity, message, labels, notes, hints } = value as Record<
-    string,
-    unknown
-  >;
-  if (typeof message !== "string") {
-    return undefined;
-  }
-  return {
-    code: typeof code === "string" && code !== "" ? code : undefined,
-    severity: severity === "error" ? "error" : "warning",
-    message,
-    labels: Array.isArray(labels) ? labels.filter(isLabel) : [],
-    notes: isStringArray(notes) ? notes : [],
-    hints: isStringArray(hints) ? hints : [],
-  };
-}
-
-/**
- * Returns the diagnostics of plain diagnostic objects, such as those of `NemoEngine.reports()`
- */
-export function asDiagnostics(values: unknown): Diagnostic[] {
-  return Array.isArray(values)
-    ? values.flatMap((value) => asDiagnostic(value) ?? [])
-    : [];
+function nemoErrorOf(error: unknown): NemoError | undefined {
+  return error instanceof Error ? error : undefined;
 }
 
 /**
@@ -104,19 +23,21 @@ export function messageOf(error: unknown) {
  * else one diagnostic with the message of the error, such as for a crash
  */
 export function diagnosticsOf(error: unknown): Diagnostic[] {
-  const diagnostics = asDiagnostics(
-    (error as { diagnostics?: unknown } | null | undefined)?.diagnostics,
-  );
+  const diagnostics = nemoErrorOf(error)?.diagnostics ?? [];
   if (diagnostics.length > 0) {
     return diagnostics;
   }
+  const message = messageOf(error);
   return [
     {
+      code: "",
       severity: "error",
-      message: messageOf(error),
+      message,
+      fields: {},
       labels: [],
       notes: [],
       hints: [],
+      rendered: message,
     },
   ];
 }
@@ -127,32 +48,28 @@ export function diagnosticsOf(error: unknown): Diagnostic[] {
 export interface PostedError {
   name: string;
   message: string;
-  diagnostics?: unknown;
+  diagnostics?: Diagnostic[];
 }
 
 export function toPostedError(error: unknown): PostedError {
+  const nemoError = nemoErrorOf(error);
   return {
-    name: error instanceof Error ? error.name : "Error",
-    message: error instanceof Error ? error.message : String(error),
-    diagnostics: (error as { diagnostics?: unknown } | null | undefined)
-      ?.diagnostics,
+    name: nemoError?.name ?? "Error",
+    message: nemoError?.message ?? String(error),
+    diagnostics: nemoError?.diagnostics,
   };
 }
 
 /**
  * Returns the error a web worker posted, with its diagnostics
  */
-export function fromPostedError(value: unknown): unknown {
-  if (
-    typeof value !== "object" ||
-    value === null ||
-    typeof (value as PostedError).message !== "string"
-  ) {
-    return value;
-  }
-  const { name, message, diagnostics } = value as PostedError;
-  const error = new Error(message) as Error & { diagnostics?: unknown };
-  error.name = typeof name === "string" ? name : "Error";
+export function fromPostedError({
+  name,
+  message,
+  diagnostics,
+}: PostedError): NemoError {
+  const error: NemoError = new Error(message);
+  error.name = name;
   if (diagnostics !== undefined) {
     error.diagnostics = diagnostics;
   }

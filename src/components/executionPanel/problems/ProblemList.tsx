@@ -1,9 +1,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  DiagnosticLabel,
-  PROGRAM_SOURCE,
-} from "../../../nemoWorker/diagnostics";
+import type { DiagnosticLabel } from "../../../nemoWorker/nemoWASM";
+import { PROGRAM_RESOURCE } from "../../workspace/files/files";
 import { chooseFile } from "../../../chooseFile";
 import { excerptOf, partsOfMessage } from "./excerpt";
 import type { Problem } from "./problems";
@@ -11,8 +9,6 @@ import "./ProblemList.css";
 
 export interface ProblemListProps {
   problems: Problem[];
-  /** The texts of the program and the modules as the run read them, by the sources of labels */
-  texts: ReadonlyMap<string, string>;
   /** The resources of the input files now, which the editor can show */
   resources: ReadonlySet<string>;
   /** Shows a position of the program (`resource` undefined) or of an input file in the editor */
@@ -54,7 +50,6 @@ export function MessageText({ text }: { text: string }) {
 
 function ProblemItem({
   problem,
-  texts,
   resources,
   onReveal,
   onAddFile,
@@ -89,7 +84,7 @@ function ProblemItem({
               }
             />
           </span>
-          {problem.code !== undefined && (
+          {problem.code !== "" && (
             <span className="problem-code" title={t("problems.code")}>
               {problem.code}
             </span>
@@ -99,10 +94,7 @@ function ProblemItem({
           <LabelExcerpt
             key={index}
             label={label}
-            text={texts.get(label.source)}
-            canReveal={
-              label.source === PROGRAM_SOURCE || resources.has(label.source)
-            }
+            resources={resources}
             onReveal={onReveal}
           />
         ))}
@@ -115,7 +107,8 @@ function ProblemItem({
             </span>
           </p>
         ))}
-        {problem.hints.map((hint, index) => (
+        {/* For a missing file, the page offers to add it, in place of the hints */}
+        {(missingFile === undefined ? problem.hints : []).map((hint, index) => (
           <p key={index} className="problem-hint">
             <i className="bi-lightbulb" aria-hidden="true" />
             <span>
@@ -183,49 +176,60 @@ function ProblemItem({
 }
 
 function LabelExcerpt({
-  label,
-  text,
-  canReveal,
+  label: { message, range },
+  resources,
   onReveal,
 }: {
   label: DiagnosticLabel;
-  text: string | undefined;
-  canReveal: boolean;
+  resources: ReadonlySet<string>;
   onReveal: ProblemListProps["onReveal"];
 }) {
   const { t } = useTranslation("executionPanel");
-  const excerpt = text === undefined ? undefined : excerptOf(text, label);
-  const isProgram = label.source === PROGRAM_SOURCE;
-  const location = `${isProgram ? t("editor:program") : label.source}:${label.line}:${label.column}`;
 
+  if (range === undefined) {
+    if (message === "") {
+      return null;
+    }
+    return (
+      <div className="problem-excerpt">
+        <span className="problem-location">
+          <span className="problem-label-message">
+            <MessageText text={message} />
+          </span>
+        </span>
+      </div>
+    );
+  }
+
+  const excerpt = excerptOf(range);
+  const isProgram = range.source === PROGRAM_RESOURCE;
+  const location = `${isProgram ? t("editor:program") : range.source}:${range.line}:${range.column}`;
   const content = (
     <>
       <span className="problem-location">
         {location}
-        {/* Most labels only say `here`, which the mark shows */}
-        {label.message !== "" && label.message !== "here" && (
+        {/* A label without a message only marks its range */}
+        {message !== "" && (
           <span className="problem-label-message">
             {" · "}
-            <MessageText text={label.message} />
+            <MessageText text={message} />
           </span>
         )}
       </span>
-      {excerpt !== undefined && (
-        <code className="problem-excerpt-code">
-          <span className="problem-line-number" aria-hidden="true">
-            {label.line}
-          </span>
-          {excerpt.isCutAtStart && "…"}
-          {excerpt.before}
-          <span className="problem-mark">{excerpt.mark}</span>
-          {excerpt.after}
-          {excerpt.isCutAtEnd && "…"}
-        </code>
-      )}
+      <code className="problem-excerpt-code">
+        <span className="problem-line-number" aria-hidden="true">
+          {range.line}
+        </span>
+        {excerpt.isCutAtStart && "…"}
+        {excerpt.before}
+        <span className="problem-mark">{excerpt.mark}</span>
+        {excerpt.after}
+        {excerpt.isCutAtEnd && "…"}
+      </code>
     </>
   );
 
-  if (!canReveal) {
+  if (!isProgram && !resources.has(range.source)) {
     return <div className="problem-excerpt">{content}</div>;
   }
   return (
@@ -234,11 +238,7 @@ function LabelExcerpt({
       className="problem-excerpt"
       title={t("problems.reveal")}
       onClick={() =>
-        onReveal(
-          isProgram ? undefined : label.source,
-          label.line,
-          excerpt?.editorColumn ?? label.column,
-        )
+        onReveal(isProgram ? undefined : range.source, range.line, range.column)
       }
     >
       {content}

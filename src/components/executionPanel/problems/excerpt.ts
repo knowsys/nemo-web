@@ -1,8 +1,8 @@
-import type { DiagnosticLabel } from "../../../nemoWorker/diagnostics";
+import type { SourceRange } from "../../../nemoWorker/nemoWASM";
 
 /**
- * The line of a text at which a label's span starts, cut into what comes before the span, the
- * part of the span on that line (the mark), and what follows
+ * The line at which a range starts, cut into what comes before the range, the part of the range
+ * on that line (the mark), and what follows
  */
 export interface Excerpt {
   before: string;
@@ -11,8 +11,6 @@ export interface Excerpt {
   /** Whether text before or after the excerpt was left out, as the line is long */
   isCutAtStart: boolean;
   isCutAtEnd: boolean;
-  /** The column of the mark in UTF-16 code units, from 1, as the editor counts it */
-  editorColumn: number;
 }
 
 /** How many characters of a long line an excerpt keeps before its mark, and in all */
@@ -20,61 +18,19 @@ const KEPT_BEFORE = 40;
 const KEPT_IN_ALL = 120;
 
 /**
- * Tokens of Nemo, roughly: strings, IRIs, names (also variables, directives, numbers and names of
- * modules, such as `lib::p`), and the arrow of rules; else one character
- */
-const TOKEN =
-  /"(?:[^"\\\n]|\\.)*"?|<[^>\s]*>?|[?!$@]?[\p{L}\p{N}_](?:[\p{L}\p{N}_-]|::)*|:-|\S/uy;
-
-/**
- * Returns the lines of a text, as the engine counts them
- */
-function linesOf(text: string) {
-  return text.split(/\r\n|\r|\n/);
-}
-
-/**
- * Returns how many UTF-16 code units, which the strings of JavaScript count, come before a
- * column of a line, which counts code points from 1
- */
-function unitsBefore(lineText: string, column: number) {
-  return Array.from(lineText)
-    .slice(0, Math.max(0, column - 1))
-    .join("").length;
-}
-
-/**
- * Returns the excerpt of the line at which a label's span starts in a text, or `undefined` if the
- * text has no such line
+ * Returns the excerpt of the line at which a range starts
  *
- * A span that goes on in the next lines is marked to the end of the line. A span without an end,
- * or one that ends where it starts, marks the token at its start.
+ * A range that goes on in the next lines is marked to the end of the line.
  */
-export function excerptOf(
-  text: string,
-  {
-    line,
-    column,
-    endLine,
-    endColumn,
-  }: Pick<DiagnosticLabel, "line" | "column" | "endLine" | "endColumn">,
-): Excerpt | undefined {
-  const lineText = linesOf(text)[line - 1];
-  if (lineText === undefined) {
-    return undefined;
-  }
-  const start = unitsBefore(lineText, column);
-
-  let end = start;
-  if (endLine === line && endColumn !== undefined) {
-    end = unitsBefore(lineText, endColumn);
-  } else if (endLine !== undefined && endLine > line) {
-    end = lineText.trimEnd().length;
-  }
-  if (end <= start && start < lineText.length) {
-    TOKEN.lastIndex = start;
-    end = start + (TOKEN.exec(lineText)?.[0] ?? lineText[start]).length;
-  }
+export function excerptOf({
+  line,
+  column,
+  endLine,
+  endColumn,
+  lineText,
+}: SourceRange): Excerpt {
+  const start = column - 1;
+  const end = endLine === line ? endColumn - 1 : lineText.length;
 
   let from = 0;
   let to = lineText.length;
@@ -90,14 +46,14 @@ export function excerptOf(
     }
   }
   const markEnd = Math.min(end, to);
+  const mark = lineText.slice(start, markEnd);
   return {
     before: lineText.slice(from, start),
-    // Past the end of the line, the mark is a space after it
-    mark: start < lineText.length ? lineText.slice(start, markEnd) : " ",
+    // An empty range, such as at the end of the input, is marked as a space
+    mark: mark === "" ? " " : mark,
     after: lineText.slice(markEnd, to),
     isCutAtStart: from > 0,
     isCutAtEnd: to < lineText.length,
-    editorColumn: start + 1,
   };
 }
 

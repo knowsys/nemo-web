@@ -1,10 +1,5 @@
-import {
-  nemoVersion,
-  NemoCursor,
-  NemoEngine,
-  NemoProgram,
-  setPanicHook,
-} from "./nemoWASM";
+import { nemoVersion, NemoCursor, NemoEngine, setPanicHook } from "./nemoWASM";
+import type { Diagnostic, Row, SourceLocation } from "./nemoWASM";
 import { Timer } from "../Timer";
 import {
   TableEntriesForTreeNodesQuery,
@@ -17,21 +12,14 @@ import {
   TreeForTableResponseFromJSON,
 } from "./models";
 import { moduleNameOf } from "../moduleNameOf";
-import { asDiagnostics, Diagnostic } from "./diagnostics";
+import { PROGRAM_RESOURCE } from "../components/workspace/files/files";
 
 setPanicHook();
 
 /**
- * A row of a predicate's results
- *
- * `values` are the engine's tagged values, `terms` the same values in Nemo's term syntax.
- * `entryId` is the id with which the explanation viewer (nev) selects the row.
+ * A row of a predicate's results, with its values in the three forms that the results read
  */
-export interface NemoRow {
-  entryId: number;
-  values: any[];
-  terms: string[];
-}
+export type NemoRow = Row<"values" | "terms" | "parts">;
 
 export type FactCounts = Awaited<ReturnType<NemoRunner["getCounts"]>>;
 
@@ -60,7 +48,6 @@ export class NemoRunner {
 
     const timer = new Timer("parse");
 
-    const program = NemoProgram.parse(programText);
     const engine = new NemoEngine();
     // A trace shows the imported facts it uses with all their arguments
     engine.keepImportColumns();
@@ -74,11 +61,11 @@ export class NemoRunner {
       }
     }
     // Reads no data: `start` reads the imports
-    engine.setProgram(program);
+    engine.setProgramText(programText, PROGRAM_RESOURCE);
     this.engine = engine;
 
     return {
-      outputPredicates: engine.outputs() as string[],
+      outputPredicates: engine.outputs(),
       parsingDuration: timer.getDuration(),
     };
   }
@@ -101,10 +88,9 @@ export class NemoRunner {
       inputFacts: engine.inputFactCount,
       derivedFacts: engine.derivedFactCount,
       outputPredicates: Object.fromEntries(
-        (engine.outputs() as string[]).map((predicate) => [
-          predicate,
-          engine.rowCount(predicate),
-        ]),
+        engine
+          .outputs()
+          .map((predicate) => [predicate, engine.rowCount(predicate)]),
       ) as { [predicate: string]: number },
     };
   }
@@ -113,22 +99,7 @@ export class NemoRunner {
    * Returns the warnings (and other reports) the engine collected so far
    */
   public async getWarnings(): Promise<Diagnostic[]> {
-    if (this.engine === undefined) {
-      return [];
-    }
-    // The same warnings as the command line `nmo` gives for the facts that
-    // reasoning dropped, such as for a division by zero
-    const dropped: Diagnostic[] = (
-      this.engine.evaluationErrorCounts() as { kind: string; count: number }[]
-    ).map(({ kind, count }) => ({
-      code: "N9201",
-      severity: "warning",
-      message: `dropped ${count} derivation${count === 1 ? "" : "s"}: ${kind}`,
-      labels: [],
-      notes: [],
-      hints: [],
-    }));
-    return [...asDiagnostics(this.engine.reports()), ...dropped];
+    return this.engine?.reports() ?? [];
   }
 
   public async initializeResultsIterable(predicate: string): Promise<number> {
@@ -147,20 +118,11 @@ export class NemoRunner {
     if (!(id in this.cursors)) {
       throw new Error();
     }
-    const cursor = this.cursors[id];
-    // A chunk may hold fewer rows than asked for, even before the cursor is done
-    const rows: NemoRow[] = [];
-    while (rows.length < maxCount && !cursor.done) {
-      const chunk = this.engine!.readChunk(
-        cursor,
-        maxCount - rows.length,
-      ) as NemoRow[];
-      if (chunk.length === 0) {
-        break;
-      }
-      rows.push(...chunk);
-    }
-    return rows;
+    return this.engine!.readChunk(this.cursors[id], maxCount, [
+      "values",
+      "terms",
+      "parts",
+    ]);
   }
 
   public async deleteResultsIterable(id: number) {
@@ -186,7 +148,7 @@ export class NemoRunner {
   }
 
   public async getOutputPredicates() {
-    return this.engine!.outputs() as string[];
+    return this.engine!.outputs();
   }
 
   /**
@@ -197,10 +159,17 @@ export class NemoRunner {
     return this.engine!.columnTypes(predicate);
   }
 
-  public async getLineNumberFromRuleId(
+  /**
+   * Returns where a rule is written: the resource of its file, which is
+   * {@link PROGRAM_RESOURCE} for the program, and its line, or `undefined` if it is not known
+   */
+  public async getRuleLocation(
     ruleId: number,
-  ): Promise<number | undefined> {
-    return this.engine!.writtenRule(ruleId)?.source?.line;
+  ): Promise<Pick<SourceLocation, "file" | "line"> | undefined> {
+    const source = this.engine!.writtenRule(ruleId)?.source;
+    return source === undefined
+      ? undefined
+      : { file: source.file, line: source.line };
   }
 
   public async traceTreeForTable(

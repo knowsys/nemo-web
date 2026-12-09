@@ -11,7 +11,6 @@ import {
   NemoWorker,
 } from "../../nemoWorker/NemoWorker";
 import { PredicateResults } from "./results/PredicateResults";
-import { Prefix, prefixesOf } from "./results/terms";
 import type { FactCounts } from "../../nemoWorker/NemoRunner";
 import "./ExecutionPanel.css";
 import { downloadPredicate } from "./downloadPredicate";
@@ -28,8 +27,9 @@ import {
 import { useNemoWorkerRef } from "../../NemoWorkerContext/NemoWorkerContext";
 import { useInputFiles } from "../../InputFilesContext/InputFilesContext";
 import { PanelLayout } from "../workspace/PanelLayout";
-import { diagnosticsOf, Diagnostic } from "../../nemoWorker/diagnostics";
-import { Problem, problemsOf, sourceTextsOf } from "./problems/problems";
+import { diagnosticsOf } from "../../nemoWorker/diagnostics";
+import type { Diagnostic } from "../../nemoWorker/nemoWASM";
+import { Problem, problemsOf } from "./problems/problems";
 import {
   ProblemList,
   ProblemListProps,
@@ -66,18 +66,12 @@ export function ExecutionPanel({
   // The errors and warnings of the last run, and whether it failed
   const [problems, setProblems] = useState<Problem[]>([]);
   const [hasFailed, setHasFailed] = useState(false);
-  // The texts that the problems point into, as the run read them
-  const [sourceTexts, setSourceTexts] = useState<ReadonlyMap<string, string>>(
-    () => new Map(),
-  );
   const [reasoningDuration, setReasoningDuration] = useState<number>(0);
   const [factCounts, setFactCounts] = useState<FactCounts | undefined>(
     undefined,
   );
   const [isProgramRunning, setIsProgramRunning] = useState(false);
   const [isWorkerActive, setIsWorkerActive] = useState(false);
-  // Those of the program as it ran, so that editing it does not change the results
-  const [prefixes, setPrefixes] = useState<Prefix[]>([]);
 
   const programText = useAppSelector(selectProgramText);
 
@@ -104,10 +98,8 @@ export function ExecutionPanel({
     stopProgram();
     const run = runCountRef.current;
     const isCurrentRun = () => runCountRef.current === run;
-    const runInputs = inputs;
 
     setIsProgramRunning(true);
-    setPrefixes(prefixesOf(programText));
     // The results show in the panel
     if (layout === "collapsed") {
       onLayoutChange("normal");
@@ -161,16 +153,15 @@ export function ExecutionPanel({
       console.warn("[ExecutionPanel] Error while fetching warnings", error);
     }
 
-    const problems = problemsOf([
-      ...(failure === undefined ? [] : diagnosticsOf(failure.error)),
-      ...warnings,
-    ]);
-    const texts = await sourceTextsOf(problems, programText, runInputs);
     if (!isCurrentRun()) {
       return;
     }
-    setSourceTexts(texts);
-    setProblems(problems);
+    setProblems(
+      problemsOf([
+        ...(failure === undefined ? [] : diagnosticsOf(failure.error)),
+        ...warnings,
+      ]),
+    );
     setHasFailed(failure !== undefined);
     setIsProgramRunning(false);
   };
@@ -237,7 +228,6 @@ export function ExecutionPanel({
 
   const problemListProps: ProblemListProps = {
     problems,
-    texts: sourceTexts,
     resources: new Set(inputs.map(({ resource }) => resource)),
     onReveal,
     onAddFile,
@@ -422,7 +412,6 @@ export function ExecutionPanel({
                               numberOfRows={
                                 factCounts.outputPredicates[predicate]
                               }
-                              prefixes={prefixes}
                             />
                           ) : undefined}
                         </>

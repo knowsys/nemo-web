@@ -15,14 +15,14 @@ import { NemoSessionIdContext } from "../../../nemoSessionIdContext";
 import { useNemoWorkerRef } from "../../../NemoWorkerContext/NemoWorkerContext";
 import type { NemoRow } from "../../../nemoWorker/NemoRunner";
 import { TermView } from "./TermView";
-import type { Prefix } from "./terms";
 
 /**
- * Returns the text of a cell that the user can select, which leaves out the datatypes of literals
+ * Returns the text of a cell that the user can select, which leaves out the type tags of dates,
+ * times and durations
  */
 function selectableTextOf(cell: HTMLElement) {
   const clone = cell.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll(".term-datatype").forEach((tag) => tag.remove());
+  clone.querySelectorAll(".term-type").forEach((tag) => tag.remove());
   return clone.textContent?.trim();
 }
 
@@ -66,14 +66,11 @@ const ROWS_PER_PAGE_OPTIONS = [50, 100, 200, 500];
 export interface PredicateResultsProps {
   predicate: string;
   numberOfRows: number;
-  /** The prefixes of the program, under which IRIs show */
-  prefixes: Prefix[];
 }
 
 export function PredicateResults({
   predicate,
   numberOfRows,
-  prefixes,
 }: PredicateResultsProps) {
   const { t } = useTranslation("executionPanel");
   const nemoSessionId = useContext(NemoSessionIdContext);
@@ -170,8 +167,8 @@ export function PredicateResults({
                 {row.terms.map((term, index) => (
                   <td key={index} title={term} data-term={term}>
                     <TermView
-                      term={term}
-                      prefixes={prefixes}
+                      value={row.values[index]}
+                      parts={row.parts[index]}
                       columnType={columnTypes?.[index]}
                     />
                   </td>
