@@ -46,8 +46,7 @@ export function ShowExamplesButton() {
               }
               // Back brings back the workspace the example replaces
               keepWorkspaceInHistory({ program: programText, inputs });
-              // An example replaces the input files, too. They are set first, so that the
-              // editor knows the modules among them when the program arrives.
+              // An example replaces the input files, too
               setInputs(currentExample.inputs);
               dispatch(
                 programInfoSlice.actions.setProgramText(

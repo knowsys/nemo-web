@@ -124,15 +124,14 @@ export function Examples({ onExampleChange }: ExamplesProps) {
 
   const files = useMemo(() => loaded?.files ?? [], [loaded]);
 
-  // Each example has a directory of its own, so that its files open fresh. Its input files
-  // come first, so that the language server resolves `@use` in the program to its modules.
+  // Each example has a directory of its own, so that its files open fresh
   const directory =
     loaded === undefined
       ? EXAMPLES_DIRECTORY
       : EXAMPLES_DIRECTORY + loaded.example.program.replace(/\.rls$/, "") + "/";
   const editorFiles: ModelText[] = useMemo(
     () =>
-      [...files.slice(1), ...files.slice(0, 1)].map((file) => ({
+      files.map((file) => ({
         uri: directory + file.resource,
         text: file.text,
         language: isModuleFile(file.resource) ? "nemo" : "plaintext",

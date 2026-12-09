@@ -32,9 +32,6 @@ export interface MonacoWrapperProps {
   /**
    * The texts of the editor: the one it shows, and those the language server sees beside it,
    * such as the modules a program uses
-   *
-   * The models of new texts open in this order. A text comes after the texts it uses,
-   * so that the first check of it sees them.
    */
   files: ModelText[];
   /** The URI of the text the editor shows, or `undefined` to show none */
