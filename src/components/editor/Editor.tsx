@@ -29,7 +29,7 @@ import {
   withText,
 } from "../../InputFilesContext/InputFilesContext";
 import { isModuleFile } from "../../isModuleFile";
-import { usageOf } from "../../usageOf";
+import { useFileTooltip } from "../../useFileTooltip";
 import { EditorTab, EditorTabs } from "./EditorTabs";
 import { fileIconOf } from "./fileIconOf";
 import {
@@ -80,6 +80,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
   ref,
 ) {
   const { t } = useTranslation("editor");
+  const fileTooltip = useFileTooltip();
   const dispatch = useAppDispatch();
 
   const darkMode = useAppSelector(selectDarkMode);
@@ -248,7 +249,7 @@ export const Editor = forwardRef<EditorHandle, EditorProps>(function Editor(
           id,
           label: input.resource,
           icon: fileIconOf(input.resource),
-          title: usageOf(input.resource),
+          title: fileTooltip(input.resource),
           closable: true,
         };
   });

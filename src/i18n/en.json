@@ -35,6 +35,8 @@
     "nameTaken": "There is already a file named {{name}}.",
     "nameReserved": "This name is reserved for the program.",
     "hint": "Imports read data files by their names, and @use reads .rls modules. Drop files here to add them.",
+    "moduleTooltip": "A module, which a program reads with @use",
+    "dataFileTooltip": "A file, which a program reads with @import, as the resource {{name}}",
     "resizeSidebar": "Drag to resize the files, double-click to hide them",
     "notInLinkTitle": "Not in the link",
     "notInLink": "These files don't fit in the link of this page: {{names}}. Reloading the page loses them, and links you share leave them out.",

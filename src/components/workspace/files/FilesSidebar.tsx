@@ -11,7 +11,7 @@ import {
 import { useAppSelector } from "../../../store";
 import { selectProgramText } from "../../../store/programInfo/selectors/selectProgramText";
 import { isModuleFile } from "../../../isModuleFile";
-import { usageOf } from "../../../usageOf";
+import { useFileTooltip } from "../../../useFileTooltip";
 import { chooseFile } from "../../../chooseFile";
 import { downloadBlob } from "../../../downloadBlob";
 import { fileIconOf } from "../../editor/fileIconOf";
@@ -43,6 +43,7 @@ function byName(a: InputFile, b: InputFile) {
  */
 export function FilesSidebar({ openFiles, leftOut }: FilesSidebarProps) {
   const { t } = useTranslation("files");
+  const fileTooltip = useFileTooltip();
   const { inputs, setInputs } = useInputFiles();
   const programText = useAppSelector(selectProgramText);
 
@@ -124,7 +125,7 @@ export function FilesSidebar({ openFiles, leftOut }: FilesSidebarProps) {
           type="button"
           className="files-item-open"
           aria-current={isActive ? "true" : undefined}
-          title={input === undefined ? undefined : usageOf(input.resource)}
+          title={input === undefined ? undefined : fileTooltip(input.resource)}
           onClick={() => openFiles.open(id)}
           onKeyDown={(event) => {
             if (event.key === "F2" && input !== undefined) {

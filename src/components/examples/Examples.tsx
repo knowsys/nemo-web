@@ -15,7 +15,7 @@ import {
   textInputFile,
 } from "../../InputFilesContext/InputFilesContext";
 import { isModuleFile } from "../../isModuleFile";
-import { usageOf } from "../../usageOf";
+import { useFileTooltip } from "../../useFileTooltip";
 import { EditorTabs } from "../editor/EditorTabs";
 import { fileIconOf } from "../editor/fileIconOf";
 import type { ModelText } from "../editor/createMonacoEditor";
@@ -87,6 +87,7 @@ async function loadExample(example: Example): Promise<ExampleFile[]> {
 
 export function Examples({ onExampleChange }: ExamplesProps) {
   const { t } = useTranslation("examples");
+  const fileTooltip = useFileTooltip();
 
   const [currentExample, setCurrentExample] = useState(
     exampleGroups[0].examples[0],
@@ -178,7 +179,7 @@ export function Examples({ onExampleChange }: ExamplesProps) {
                 id: file.resource,
                 label: index === 0 ? t("program") : file.resource,
                 icon: fileIconOf(file.resource),
-                title: index === 0 ? undefined : usageOf(file.resource),
+                title: index === 0 ? undefined : fileTooltip(file.resource),
               }))}
               activeId={currentResource}
               onSelect={setCurrentResource}
