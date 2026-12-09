@@ -32,11 +32,11 @@ import { moduleNameOf } from "../../moduleNameOf";
 import { usageOf } from "../../usageOf";
 import { EditorTab, EditorTabs } from "./EditorTabs";
 import { fileIconOf } from "./fileIconOf";
-import { PROGRAM_ID, PROGRAM_URI, uriOf } from "../workspace/files";
+import { PROGRAM_ID, PROGRAM_URI, uriOf } from "../workspace/files/files";
 import type { OpenFiles } from "../workspace/useOpenFiles";
 import { readText } from "../../readText";
-import type { LeftOutFiles } from "../../workspaceLink/useWorkspaceLink";
-import { FileNameInput } from "../files/FileNameInput";
+import type { LeftOutFiles } from "../workspace/link/useWorkspaceLink";
+import { FileNameInput } from "../workspace/files/FileNameInput";
 
 /**
  * The size up to which the editor shows a file, in bytes

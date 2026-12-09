@@ -1,4 +1,4 @@
-import type { InputFile } from "../../InputFilesContext/InputFilesContext";
+import type { InputFile } from "../../../InputFilesContext/InputFilesContext";
 
 /**
  * The directory of the program in the editor, in which its module input files lie

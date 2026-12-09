@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { InputFile } from "../../InputFilesContext/InputFilesContext";
 import { moduleNameOf } from "../../moduleNameOf";
-import { PROGRAM_ID } from "./files";
+import { PROGRAM_ID } from "./files/files";
 
 /**
  * The files open in the tabs of the editor, by their IDs

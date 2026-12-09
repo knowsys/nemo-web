@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import type { InputFile } from "../InputFilesContext/InputFilesContext";
-import { moduleNameOf } from "../moduleNameOf";
-import { readText } from "../readText";
-import { PROGRAM_ID } from "../components/workspace/files";
+import type { InputFile } from "../../../InputFilesContext/InputFilesContext";
+import { moduleNameOf } from "../../../moduleNameOf";
+import { readText } from "../../../readText";
+import { PROGRAM_ID } from "../files/files";
 import {
   deflate,
   encodeWorkspace,

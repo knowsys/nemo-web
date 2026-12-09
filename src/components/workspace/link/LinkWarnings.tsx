@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Toast, ToastContainer } from "react-bootstrap";
-import type { InputFile } from "../../InputFilesContext/InputFilesContext";
-import type { LeftOutFiles } from "../../workspaceLink/useWorkspaceLink";
-import { PROGRAM_ID } from "./files";
+import type { InputFile } from "../../../InputFilesContext/InputFilesContext";
+import type { LeftOutFiles } from "./useWorkspaceLink";
+import { PROGRAM_ID } from "../files/files";
 import "./LinkWarnings.css";
 
 export interface LinkWarningsProps {

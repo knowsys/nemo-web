@@ -14,7 +14,7 @@ import {
   InputFile,
   textInputFile,
 } from "./InputFilesContext/InputFilesContext";
-import { decodeWorkspace } from "./workspaceLink/workspaceLink";
+import { decodeWorkspace } from "./components/workspace/link/workspaceLink";
 import "./i18n/i18n";
 
 const store = createStore();

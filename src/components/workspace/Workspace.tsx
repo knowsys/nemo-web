@@ -3,25 +3,25 @@ import { KeyboardEvent, PointerEvent, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Editor, EditorHandle } from "../editor/Editor";
 import { ExecutionPanel } from "../executionPanel/ExecutionPanel";
-import { FilesSidebar } from "../files/FilesSidebar";
+import { FilesSidebar } from "./files/FilesSidebar";
 import {
   inputFileOf,
   textInputFile,
   useInputFiles,
 } from "../../InputFilesContext/InputFilesContext";
-import { useStoredState } from "../../useStoredState";
+import { useStoredState } from "./useStoredState";
 import { followDrag } from "./followDrag";
 import { isPanelLayout, PanelLayout } from "./PanelLayout";
 import { useOpenFiles } from "./useOpenFiles";
-import { LinkWarnings } from "./LinkWarnings";
+import { LinkWarnings } from "./link/LinkWarnings";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { programInfoSlice } from "../../store/programInfo";
 import { selectProgramText } from "../../store/programInfo/selectors/selectProgramText";
-import { useWorkspaceLink } from "../../workspaceLink/useWorkspaceLink";
+import { useWorkspaceLink } from "./link/useWorkspaceLink";
 import {
   useWorkspaceHistory,
   WorkspaceSnapshot,
-} from "../../workspaceLink/workspaceHistory";
+} from "./link/workspaceHistory";
 
 /** The least height of the output panel, in pixels: dragged lower, it collapses to its header */
 const MIN_PANEL_HEIGHT = 100;

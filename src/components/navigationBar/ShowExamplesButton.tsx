@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAppDispatch, useAppSelector } from "../../store";
 import { programInfoSlice } from "../../store/programInfo";
 import { selectProgramText } from "../../store/programInfo/selectors/selectProgramText";
-import { keepWorkspaceInHistory } from "../../workspaceLink/workspaceHistory";
+import { keepWorkspaceInHistory } from "../workspace/link/workspaceHistory";
 import { Examples, LoadedExample } from "../examples/Examples";
 import { Icon } from "../Icon";
 import { useInputFiles } from "../../InputFilesContext/InputFilesContext";

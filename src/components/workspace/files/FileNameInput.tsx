@@ -1,8 +1,8 @@
 import "./FileNameInput.css";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useInputFiles } from "../../InputFilesContext/InputFilesContext";
-import { problemWithName } from "../workspace/files";
+import { useInputFiles } from "../../../InputFilesContext/InputFilesContext";
+import { problemWithName } from "./files";
 
 export interface FileNameInputProps {
   /** The ID of the file to rename, or `undefined` to name a new file */

@@ -3,7 +3,7 @@ import { nanoid } from "nanoid";
 import {
   InputFile,
   textInputFile,
-} from "../InputFilesContext/InputFilesContext";
+} from "../../../InputFilesContext/InputFilesContext";
 import { decodeWorkspace } from "./workspaceLink";
 
 /**

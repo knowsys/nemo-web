@@ -7,21 +7,17 @@ import {
   renameInputFile,
   textInputFile,
   useInputFiles,
-} from "../../InputFilesContext/InputFilesContext";
-import { useAppSelector } from "../../store";
-import { selectProgramText } from "../../store/programInfo/selectors/selectProgramText";
-import { moduleNameOf } from "../../moduleNameOf";
-import { usageOf } from "../../usageOf";
-import { chooseFile } from "../../chooseFile";
-import { downloadBlob } from "../../downloadBlob";
-import { fileIconOf } from "../editor/fileIconOf";
-import {
-  formatFileSize,
-  PROGRAM_ID,
-  PROGRAM_RESOURCE,
-} from "../workspace/files";
-import type { OpenFiles } from "../workspace/useOpenFiles";
-import type { LeftOutFiles } from "../../workspaceLink/useWorkspaceLink";
+} from "../../../InputFilesContext/InputFilesContext";
+import { useAppSelector } from "../../../store";
+import { selectProgramText } from "../../../store/programInfo/selectors/selectProgramText";
+import { moduleNameOf } from "../../../moduleNameOf";
+import { usageOf } from "../../../usageOf";
+import { chooseFile } from "../../../chooseFile";
+import { downloadBlob } from "../../../downloadBlob";
+import { fileIconOf } from "../../editor/fileIconOf";
+import { formatFileSize, PROGRAM_ID, PROGRAM_RESOURCE } from "./files";
+import type { OpenFiles } from "../useOpenFiles";
+import type { LeftOutFiles } from "../link/useWorkspaceLink";
 import { FileNameInput } from "./FileNameInput";
 
 export interface FilesSidebarProps {
