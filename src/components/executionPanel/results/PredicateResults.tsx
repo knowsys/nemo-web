@@ -1,14 +1,6 @@
-import {
-  ClipboardEvent,
-  useEffect,
-  useRef,
-  useState,
-  useMemo,
-  useContext,
-} from "react";
+import { ClipboardEvent, useEffect, useState, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import "./PredicateResults.css";
-import { RowStore } from "./RowStore";
 import { Form, Pagination, Table } from "react-bootstrap";
 import { Icon } from "../../Icon";
 import { NemoSessionIdContext } from "../../../nemoSessionIdContext";
@@ -63,6 +55,14 @@ function copyTerms(event: ClipboardEvent<HTMLTableElement>) {
 
 const ROWS_PER_PAGE_OPTIONS = [50, 100, 200, 500];
 
+/**
+ * The rows of one page of a predicate's results
+ */
+interface PageRows {
+  predicate: string;
+  rows: NemoRow[];
+}
+
 export interface PredicateResultsProps {
   predicate: string;
   numberOfRows: number;
@@ -75,13 +75,15 @@ export function PredicateResults({
   const { t } = useTranslation("executionPanel");
   const nemoSessionId = useContext(NemoSessionIdContext);
   const workerRef = useNemoWorkerRef();
-  const rowStoreRef = useRef<RowStore | undefined>(undefined);
-  const [rows, setRows] = useState<NemoRow[]>([]);
+  // The page last read, which stays on screen while the next one loads
+  const [pageRows, setPageRows] = useState<PageRows | undefined>();
   const [columnTypes, setColumnTypes] = useState<string[] | undefined>();
   const [page, setPage] = useState<number>(0);
   const [rowsPerPage, setRowsPerPage] = useState<number>(100);
   const numberOfPages =
     numberOfRows <= 0 ? 1 : Math.ceil(numberOfRows / rowsPerPage);
+  // Rows of another predicate are not shown while those of this one load
+  const rows = pageRows?.predicate === predicate ? pageRows.rows : [];
 
   useEffect(() => {
     const worker = workerRef?.current;
@@ -105,51 +107,25 @@ export function PredicateResults({
   }, [predicate, workerRef]);
 
   useEffect(() => {
-    if (!workerRef?.current) {
+    const worker = workerRef?.current;
+    if (worker === undefined) {
       return;
     }
-
-    const newRowStore = new RowStore(
-      predicate,
-      workerRef.current,
-      (newRows) => {
-        setRows(newRows);
-      },
-    );
-    newRowStore.initialize().then(
-      () => {
-        if (rowStoreRef.current === newRowStore) {
-          newRowStore.loadRowsUntil(1000);
+    // Rows that arrive after the page, the predicate or the run changed are dropped
+    let isCurrent = true;
+    worker.getRows(predicate, page * rowsPerPage, rowsPerPage).then(
+      (rowsOfPage) => {
+        if (isCurrent) {
+          setPageRows({ predicate, rows: rowsOfPage });
         }
       },
       (error) =>
         console.warn("[PredicateResults] Cannot read the results", error),
     );
-    rowStoreRef.current = newRowStore;
-
     return () => {
-      // The worker may be gone already, stopped for the next run
-      newRowStore.delete().catch((error) => {
-        console.warn(
-          "[PredicateResults] Error while cleaning up row store",
-          error,
-        );
-      });
+      isCurrent = false;
     };
-  }, [predicate, workerRef]);
-
-  useEffect(() => {
-    // when initial loading is done
-    if (rows.length > 0 && rows.length < numberOfRows) {
-      // load all rows
-      rowStoreRef.current?.loadRowsUntil(numberOfRows);
-    }
-  }, [rows, numberOfRows]);
-
-  const currentRows = useMemo(
-    () => rows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-    [rows, rowsPerPage, page],
-  );
+  }, [predicate, page, rowsPerPage, workerRef]);
 
   return (
     rows.length > 0 && (
@@ -162,7 +138,7 @@ export function PredicateResults({
           onCopy={copyTerms}
         >
           <tbody>
-            {currentRows.map((row) => (
+            {rows.map((row) => (
               <tr key={`row-${row.entryId}`}>
                 {row.terms.map((term, index) => (
                   <td key={index} title={term} data-term={term}>

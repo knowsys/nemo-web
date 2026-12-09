@@ -1,4 +1,4 @@
-import { nemoVersion, NemoCursor, NemoEngine, setPanicHook } from "./nemoWASM";
+import { nemoVersion, NemoEngine, setPanicHook } from "./nemoWASM";
 import type { Diagnostic, Row, SourceLocation } from "./nemoWASM";
 import { Timer } from "../Timer";
 import {
@@ -36,8 +36,6 @@ export type FactCounts = Awaited<ReturnType<NemoRunner["getCounts"]>>;
  */
 export class NemoRunner {
   private engine?: NemoEngine;
-  private nextCursorID = 1;
-  private cursors: { [id: number]: NemoCursor } = {};
 
   public async setupNemoEngine(
     programText: string,
@@ -111,35 +109,23 @@ export class NemoRunner {
     return this.engine?.reports() ?? [];
   }
 
-  public async initializeResultsIterable(predicate: string): Promise<number> {
-    const id = this.nextCursorID;
-    this.nextCursorID++;
-
-    this.cursors[id] = this.engine!.cursor(predicate);
-
-    return id;
-  }
-
-  public async loadNextRowsOfResultsIterable(
-    id: number,
-    maxCount: number,
+  /**
+   * Returns `count` rows of a predicate from its row at position `start` on, or all that are
+   * left if they are fewer
+   */
+  public async getRows(
+    predicate: string,
+    start: number,
+    count: number,
   ): Promise<NemoRow[]> {
-    if (!(id in this.cursors)) {
-      throw new Error();
+    const engine = this.engine!;
+    const cursor = engine.cursor(predicate);
+    try {
+      cursor.skip(start);
+      return engine.readChunk(cursor, count, ["values", "terms", "parts"]);
+    } finally {
+      cursor.free();
     }
-    return this.engine!.readChunk(this.cursors[id], maxCount, [
-      "values",
-      "terms",
-      "parts",
-    ]);
-  }
-
-  public async deleteResultsIterable(id: number) {
-    if (!(id in this.cursors)) {
-      throw new Error();
-    }
-    this.cursors[id].free();
-    delete this.cursors[id];
   }
 
   /**
