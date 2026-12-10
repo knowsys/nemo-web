@@ -25,6 +25,8 @@
   font-size: 0.8125rem;
 }
 
+/* A block, so that the bar centers it instead of setting it on the line of text */
 .logo-nemo {
+  display: block;
   height: 1.75rem;
 }
