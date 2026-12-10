@@ -67,9 +67,7 @@ export type NemoWorker = {
     : undefined;
 };
 
-export type NemoProgramInfo = Awaited<
-  ReturnType<NemoWorker["setupNemoEngine"]>
->;
+export type NemoProgramInfo = Awaited<ReturnType<NemoWorker["setProgram"]>>;
 
 export type StatusChangeHandler = (active: boolean) => void;
 

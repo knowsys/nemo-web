@@ -9,6 +9,14 @@ function nemoErrorOf(error: unknown): NemoError | undefined {
 }
 
 /**
+ * Returns whether the engine threw an error, after which it can be used further, as opposed
+ * to a crash, such as a panic, after which it cannot
+ */
+export function isEngineError(error: unknown) {
+  return (nemoErrorOf(error)?.diagnostics ?? []).length > 0;
+}
+
+/**
  * Returns the message of something thrown, without the `Error: ` of plain errors
  */
 export function messageOf(error: unknown) {

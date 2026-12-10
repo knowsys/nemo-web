@@ -28,7 +28,7 @@ import {
 import { useNemoWorkerRef } from "../../NemoWorkerContext/NemoWorkerContext";
 import { useInputFiles } from "../../InputFilesContext/InputFilesContext";
 import { PanelLayout } from "../workspace/PanelLayout";
-import { diagnosticsOf } from "../../nemoWorker/diagnostics";
+import { diagnosticsOf, isEngineError } from "../../nemoWorker/diagnostics";
 import type { Diagnostic } from "../../nemoWorker/nemoWASM";
 import { Problem, problemsOf } from "./problems/problems";
 import {
@@ -80,13 +80,9 @@ export function ExecutionPanel({
   // Counts the runs, so that a run that was stopped or followed by another one stays quiet
   const runCountRef = useRef(0);
 
-  const stopProgram = () => {
+  /** Clears the results of the last run, and quiets it if it still runs */
+  const clearRun = () => {
     runCountRef.current++;
-    if (workerRef?.current) {
-      // Terminate web worker
-      workerRef.current.stop();
-      workerRef.current = undefined;
-    }
     setProgramInfo(undefined);
     setProblems([]);
     setHasFailed(false);
@@ -95,8 +91,27 @@ export function ExecutionPanel({
     setIsProgramRunning(false);
   };
 
+  /**
+   * Stops the web worker with its engine, the only way to stop a program that runs, so that
+   * the next run starts with a new engine
+   */
+  const stopWorker = () => {
+    workerRef!.current?.stop();
+    workerRef!.current = undefined;
+  };
+
+  const stopProgram = () => {
+    stopWorker();
+    clearRun();
+  };
+
   const runProgram = async () => {
-    stopProgram();
+    // A run that has ended leaves its engine to the next one, which computes only what
+    // changed
+    if (isProgramRunning) {
+      stopWorker();
+    }
+    clearRun();
     const run = runCountRef.current;
     const isCurrentRun = () => runCountRef.current === run;
 
@@ -108,12 +123,17 @@ export function ExecutionPanel({
 
     let worker: NemoWorker | undefined = undefined;
     let failure: { error: unknown } | undefined = undefined;
+    // Whether the engine took the program of this run: it keeps the one before otherwise
+    let isProgramSet = false;
     try {
-      worker = await createNemoWorker(setIsWorkerActive);
-      workerRef!.current = worker;
-      console.debug("[ExecutionPanel] Created Nemo worker", worker);
+      worker = workerRef!.current;
+      if (worker === undefined) {
+        worker = await createNemoWorker(setIsWorkerActive);
+        workerRef!.current = worker;
+        console.debug("[ExecutionPanel] Created Nemo worker", worker);
+      }
 
-      const programInfo = await worker.setupNemoEngine(
+      const programInfo = await worker.setProgram(
         programText,
         Object.fromEntries(
           inputs
@@ -121,6 +141,7 @@ export function ExecutionPanel({
             .filter((input) => input[1] !== undefined),
         ),
       );
+      isProgramSet = true;
       programInfo.outputPredicates = await worker.getOutputPredicates();
       setProgramInfo(programInfo);
       setActiveKey(
@@ -144,10 +165,11 @@ export function ExecutionPanel({
       failure = { error };
     }
 
-    // Warnings arise while loading and reasoning, also on runs that fail
+    // Warnings arise while loading and reasoning, also on runs that fail. They are about the
+    // engine's program, which is not that of a run whose program the engine refused
     let warnings: Diagnostic[] = [];
     try {
-      if (worker !== undefined && isCurrentRun()) {
+      if (worker !== undefined && isProgramSet && isCurrentRun()) {
         warnings = await worker.getWarnings();
       }
     } catch (error) {
@@ -156,6 +178,9 @@ export function ExecutionPanel({
 
     if (!isCurrentRun()) {
       return;
+    }
+    if (failure !== undefined && !isEngineError(failure.error)) {
+      stopWorker();
     }
     setProblems(
       problemsOf([

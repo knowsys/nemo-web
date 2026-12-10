@@ -35,9 +35,16 @@ export type FactCounts = Awaited<ReturnType<NemoRunner["getCounts"]>>;
  * Otherwise the interface would break between the web worker and non web worker environments.
  */
 export class NemoRunner {
+  /** The engine, which is kept from one run to the next */
   private engine?: NemoEngine;
+  /** The resources of the input files that the engine has */
+  private resources = new Set<string>();
 
-  public async setupNemoEngine(
+  /**
+   * Gives the program and the input files to the engine, which keeps the facts that the
+   * program shares with the one it had: the next `start` computes only what changed
+   */
+  public async setProgram(
     programText: string,
     resourceBlobs: { [resource: string]: Blob },
   ) {
@@ -45,17 +52,29 @@ export class NemoRunner {
 
     const timer = new Timer("parse");
 
-    const engine = new NemoEngine();
-    // A trace shows the imported facts it uses with all their arguments
-    engine.keepImportColumns();
+    if (this.engine === undefined) {
+      this.engine = new NemoEngine();
+      // A trace shows the imported facts it uses with all their arguments
+      this.engine.keepImportColumns();
+    }
+    const engine = this.engine;
+
     // The engine reads an input file by its name: an import as its resource, and a `@use` as
     // the file of its module
+    const given = new Set<string>();
     for (const [resource, blob] of Object.entries(resourceBlobs)) {
       engine.setResource(resource, new Uint8Array(await blob.arrayBuffer()));
+      this.resources.add(resource);
+      given.add(resource);
+    }
+    for (const resource of this.resources) {
+      if (!given.has(resource)) {
+        engine.removeResource(resource);
+        this.resources.delete(resource);
+      }
     }
     // Reads no data: `start` reads the imports
     engine.setProgramText(programText, PROGRAM_RESOURCE);
-    this.engine = engine;
 
     const outputPredicates = engine.outputs();
     return {
