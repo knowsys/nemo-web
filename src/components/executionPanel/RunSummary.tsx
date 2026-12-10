@@ -1,13 +1,10 @@
 import { Trans, useTranslation } from "react-i18next";
-import { TextTooltip } from "../TextTooltip";
-import type { FactCounts } from "../../nemoWorker/NemoRunner";
 
 export interface RunSummaryProps {
-  counts: FactCounts;
-  /** Milliseconds from creating the engine to the program loaded in it */
-  programDuration: number;
-  /** Milliseconds spent reading the imports and reasoning */
-  reasoningDuration: number;
+  /** The number of facts that the run derived */
+  derivedFacts: number;
+  /** Milliseconds from creating the engine to the end of reasoning */
+  duration: number;
 }
 
 /**
@@ -41,34 +38,23 @@ function readable(milliseconds: number) {
 
 /**
  * The sentence after a run that says how long it took and how many facts it derived, worded
- * and formatted as `nmo` writes it; its tooltip gives the input facts and the two parts of the
- * time
+ * and formatted as `nmo` writes it
  */
 export function RunSummary(props: RunSummaryProps) {
   const { t } = useTranslation("executionPanel");
-  const { counts, programDuration, reasoningDuration } = props;
+  const { derivedFacts, duration } = props;
 
   return (
-    <TextTooltip
-      tooltipID="execution-panel-summary-tooltip"
-      text={t("summaryDetails", {
-        count: counts.inputFacts,
-        facts: separated(counts.inputFacts),
-        program: readable(programDuration),
-        reasoning: readable(reasoningDuration),
-      })}
-    >
-      <span className="execution-panel-summary">
-        <Trans
-          t={t}
-          i18nKey="summary"
-          count={counts.derivedFacts}
-          values={{
-            duration: readable(programDuration + reasoningDuration),
-            facts: separated(counts.derivedFacts),
-          }}
-        />
-      </span>
-    </TextTooltip>
+    <span className="execution-panel-summary">
+      <Trans
+        t={t}
+        i18nKey="summary"
+        count={derivedFacts}
+        values={{
+          duration: readable(duration),
+          facts: separated(derivedFacts),
+        }}
+      />
+    </span>
   );
 }

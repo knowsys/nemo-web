@@ -273,9 +273,8 @@ export function ExecutionPanel({
           <div className="execution-panel-header-end">
             {programInfo && factCounts && (
               <RunSummary
-                counts={factCounts}
-                programDuration={programInfo.parsingDuration}
-                reasoningDuration={reasoningDuration}
+                derivedFacts={factCounts.derivedFacts}
+                duration={programInfo.parsingDuration + reasoningDuration}
               />
             )}
             <Button
