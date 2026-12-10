@@ -6,7 +6,8 @@
 %! matches only maps whose single key is a. The other values are skipped
 %! without a warning. ?v[2] and GET(?v, b) can be used on any value. If a
 %! value has no such part, the rule adds no fact for it. Nemo then warns
-%! how often this happened, and why ("dropped 4 derivations: ...").
+%! how often this happened for a predicate, and why ("dropped 3
+%! derivations of `third`: ...").
 %!
 %! The example shows:
 %! - how patterns pick values of one shape,
