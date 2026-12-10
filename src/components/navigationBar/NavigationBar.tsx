@@ -6,8 +6,8 @@ import { selectDarkMode } from "../../store/preferences/selectors/selectDarkMode
 import { links } from "../links";
 import { useEffect, useState } from "react";
 import { createNemoWorker } from "../../nemoWorker/NemoWorker";
-import logoNemo from "./nemo-logo-rusty.svg";
-import logoNemoBright from "./nemo-logo-rusty-bright.svg";
+import logoNemo from "./nemo-logo-rusty-one-line.svg";
+import logoNemoBright from "./nemo-logo-rusty-bright-one-line.svg";
 import { Icon } from "../Icon";
 import { DarkModeSwitch } from "./DarkModeSwitch";
 import { ShowExamplesButton } from "./ShowExamplesButton";
@@ -64,6 +64,7 @@ export function NavigationBar() {
           <img
             src={darkMode ? logoNemoBright : logoNemo}
             alt="Nemo - Graph Rule Engine"
+            title="Nemo - Graph Rule Engine"
             className="logo-nemo"
           />
         </Navbar.Brand>
