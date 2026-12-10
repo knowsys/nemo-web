@@ -16,9 +16,9 @@ import { PROGRAM_RESOURCE } from "../components/workspace/files/files";
 setPanicHook();
 
 /**
- * A row of a predicate's results, with its values in the three forms that the results read
+ * A row of a predicate's results, with its values in the two forms that the results read
  */
-export type NemoRow = Row<"values" | "terms" | "parts">;
+export type NemoRow = Row<"terms" | "parts">;
 
 export type FactCounts = Awaited<ReturnType<NemoRunner["getCounts"]>>;
 
@@ -122,7 +122,7 @@ export class NemoRunner {
     const cursor = engine.cursor(predicate);
     try {
       cursor.skip(start);
-      return engine.readChunk(cursor, count, ["values", "terms", "parts"]);
+      return engine.readChunk(cursor, count, ["terms", "parts"]);
     } finally {
       cursor.free();
     }

@@ -143,7 +143,6 @@ export function PredicateResults({
                 {row.terms.map((term, index) => (
                   <td key={index} title={term} data-term={term}>
                     <TermView
-                      value={row.values[index]}
                       parts={row.parts[index]}
                       columnType={columnTypes?.[index]}
                     />
