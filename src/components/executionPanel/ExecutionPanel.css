@@ -20,6 +20,19 @@
   margin-left: auto;
 }
 
+/* The summary of a run, quieter than the buttons beside it */
+.execution-panel-summary {
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.execution-panel-summary strong {
+  color: var(--bs-body-color);
+  font-weight: 600;
+}
+
 .execution-panel-layout-button {
   color: var(--bs-secondary-color);
 }

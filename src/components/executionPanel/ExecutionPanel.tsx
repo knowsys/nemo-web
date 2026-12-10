@@ -11,6 +11,7 @@ import {
   NemoWorker,
 } from "../../nemoWorker/NemoWorker";
 import { PredicateResults } from "./results/PredicateResults";
+import { RunSummary } from "./RunSummary";
 import type { FactCounts } from "../../nemoWorker/NemoRunner";
 import "./ExecutionPanel.css";
 import { downloadPredicate } from "./downloadPredicate";
@@ -270,15 +271,12 @@ export function ExecutionPanel({
             </TextTooltip>
           ) : undefined}
           <div className="execution-panel-header-end">
-            {programInfo && (
-              <Badge bg="secondary">
-                {!factCounts ? "-" : factCounts.inputFacts} input facts and{" "}
-                {!factCounts ? "-" : factCounts.derivedFacts} facts inferred in{" "}
-                {Math.ceil(
-                  (programInfo.parsingDuration + reasoningDuration) / 100,
-                ) / 10}{" "}
-                seconds
-              </Badge>
+            {programInfo && factCounts && (
+              <RunSummary
+                counts={factCounts}
+                programDuration={programInfo.parsingDuration}
+                reasoningDuration={reasoningDuration}
+              />
             )}
             <Button
               variant="link"

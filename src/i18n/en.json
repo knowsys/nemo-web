@@ -56,6 +56,10 @@
     "noResults": "Run the program to see its results here.",
     "explain": "Explain this inference",
     "nullValue": "A null: an unknown value, which a rule with an existential variable made up",
+    "summary_one": "Finished in <strong>{{duration}}</strong> and derived <strong>{{facts}}</strong> fact",
+    "summary_other": "Finished in <strong>{{duration}}</strong> and derived <strong>{{facts}}</strong> facts",
+    "summaryDetails_one": "From {{facts}} input fact: {{program}} loading, {{reasoning}} reasoning",
+    "summaryDetails_other": "From {{facts}} input facts: {{program}} loading, {{reasoning}} reasoning",
     "problems": {
       "error": "Error",
       "warning": "Warning",
