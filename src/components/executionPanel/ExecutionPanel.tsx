@@ -251,25 +251,6 @@ export function ExecutionPanel({
     TableEntriesForTreeNodesResponseInner[]
   >("tableEntriesForTreeNodes", tableEntriesForTreeNodesHandler);
 
-  // The run whose results show, which the warnings of their downloads belong to
-  const shownRun = runCountRef.current;
-  /**
-   * Adds the warnings of a download that the problems do not have yet, unless another run started
-   * meanwhile
-   */
-  const addDownloadWarnings = (warnings: Diagnostic[]) => {
-    if (runCountRef.current !== shownRun) {
-      return;
-    }
-    setProblems((problems) => {
-      const shown = new Set(problems.map(({ rendered }) => rendered));
-      const added = warnings.filter(({ rendered }) => !shown.has(rendered));
-      return added.length === 0
-        ? problems
-        : [...problems, ...problemsOf(added)];
-    });
-  };
-
   const problemListProps: ProblemListProps = {
     problems,
     resources: new Set(inputs.map(({ resource }) => resource)),
@@ -420,7 +401,6 @@ export function ExecutionPanel({
                               numberOfRows={
                                 factCounts.outputPredicates[predicate]
                               }
-                              onWarnings={addDownloadWarnings}
                             />
                           ) : undefined}
                         </>

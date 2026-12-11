@@ -175,20 +175,6 @@ a.term-datatype:hover {
   margin-left: 0;
 }
 
-/* The menu of the download formats, in the text size of the row that its button ends */
-.results-download-menu {
-  --bs-dropdown-font-size: 0.875rem;
-}
-
-/* The note above the RDF formats in the menu of the download, which wraps to keep the menu
-   narrow */
-.results-download-note {
-  max-width: 17rem;
-  color: var(--bs-secondary-color);
-  font-size: 0.8125rem;
-  white-space: normal;
-}
-
 .table-controls .pagination {
   margin: 0;
 }

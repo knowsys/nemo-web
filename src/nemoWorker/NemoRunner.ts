@@ -1,5 +1,5 @@
 import { nemoVersion, NemoEngine, setPanicHook } from "./nemoWASM";
-import type { Diagnostic, ExportFormat, Row, SourceLocation } from "./nemoWASM";
+import type { Diagnostic, Row, SourceLocation } from "./nemoWASM";
 import { Timer } from "../Timer";
 import {
   TableEntriesForTreeNodesQuery,
@@ -151,22 +151,13 @@ export class NemoRunner {
   }
 
   /**
-   * Returns a predicate's facts as the bytes of a file in a format, with the warnings that the
-   * engine reported while writing them, such as one about facts that the format cannot write
+   * Returns a predicate's facts as CSV bytes
    */
   public async exportPredicate(
     predicate: string,
-    format: ExportFormat,
-  ): Promise<{ bytes: Uint8Array<ArrayBuffer>; warnings: Diagnostic[] }> {
-    const engine = this.engine!;
-    // The engine only adds reports, so those of this call follow the ones it had before
-    const reportCount = engine.reports().length;
+  ): Promise<Uint8Array<ArrayBuffer>> {
     // The bytes are copied out of the module's memory into a fresh buffer
-    const bytes = engine.exportPredicate(
-      predicate,
-      format,
-    ) as Uint8Array<ArrayBuffer>;
-    return { bytes, warnings: engine.reports().slice(reportCount) };
+    return this.engine!.exportPredicate(predicate) as Uint8Array<ArrayBuffer>;
   }
 
   public async getNemoVersion() {
