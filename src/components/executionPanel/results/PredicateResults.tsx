@@ -6,8 +6,13 @@ import { Icon } from "../../Icon";
 import { NemoSessionIdContext } from "../../../nemoSessionIdContext";
 import { useNemoWorkerRef } from "../../../NemoWorkerContext/NemoWorkerContext";
 import type { NemoRow } from "../../../nemoWorker/NemoRunner";
+import type { Diagnostic } from "../../../nemoWorker/nemoWASM";
 import { TermView } from "./TermView";
-import { downloadPredicate } from "../downloadPredicate";
+import {
+  downloadExport,
+  downloadNameOf,
+  downloadPredicate,
+} from "../downloadPredicate";
 import { separated } from "../separated";
 
 /**
@@ -68,11 +73,17 @@ interface PageRows {
 export interface PredicateResultsProps {
   predicate: string;
   numberOfRows: number;
+  /** The names of the files that the program's exports of the predicate write */
+  exportFiles: string[];
+  /** Receives the warnings of a download, such as one about facts that RDF cannot write */
+  onWarnings: (warnings: Diagnostic[]) => void;
 }
 
 export function PredicateResults({
   predicate,
   numberOfRows,
+  exportFiles,
+  onWarnings,
 }: PredicateResultsProps) {
   const { t } = useTranslation("executionPanel");
   const nemoSessionId = useContext(NemoSessionIdContext);
@@ -139,13 +150,20 @@ export function PredicateResults({
       ? separated(firstRow)
       : `${separated(firstRow)}–${separated(lastRow)}`;
 
-  const download = async () => {
+  /** Downloads the file of an export, or without one the facts as CSV */
+  const download = async (exportFile?: string) => {
     const worker = workerRef?.current;
     if (worker === undefined) {
       return;
     }
     try {
-      await downloadPredicate(worker, predicate);
+      const warnings =
+        exportFile === undefined
+          ? await downloadPredicate(worker, predicate)
+          : await downloadExport(worker, exportFile);
+      if (warnings.length > 0) {
+        onWarnings(warnings);
+      }
     } catch (error) {
       console.error("[PredicateResults] Cannot download the results", error);
     }
@@ -290,17 +308,40 @@ export function PredicateResults({
               </Form.Select>
             </div>
           )}
-          <Button
-            variant="outline-secondary"
-            size="sm"
-            className="results-download"
-            title={t("download")}
-            aria-label={t("download")}
-            onClick={download}
-          >
-            <Icon name="download" me="1" />
-            CSV
-          </Button>
+          <div className="results-download">
+            {exportFiles.length === 0 ? (
+              <Button
+                variant="outline-secondary"
+                size="sm"
+                title={t("download")}
+                aria-label={t("download")}
+                onClick={() => download()}
+              >
+                <Icon name="download" me="1" />
+                CSV
+              </Button>
+            ) : (
+              exportFiles.map((fileName) => {
+                const label = t("downloadExport", {
+                  file: fileName,
+                  interpolation: { escapeValue: false },
+                });
+                return (
+                  <Button
+                    key={fileName}
+                    variant="outline-secondary"
+                    size="sm"
+                    title={label}
+                    aria-label={label}
+                    onClick={() => download(fileName)}
+                  >
+                    <Icon name="download" me="1" />
+                    {downloadNameOf(fileName)}
+                  </Button>
+                );
+              })
+            )}
+          </div>
         </div>
       </>
     )

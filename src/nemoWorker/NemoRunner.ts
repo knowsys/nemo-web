@@ -23,6 +23,18 @@ export type NemoRow = Row<"terms" | "parts">;
 export type FactCounts = Awaited<ReturnType<NemoRunner["getCounts"]>>;
 
 /**
+ * Returns the bytes that `write` gives, with the reports that the engine adds meanwhile, such as
+ * a warning about facts that an RDF export cannot write
+ */
+function withReports(engine: NemoEngine, write: () => Uint8Array) {
+  // The engine only adds reports, so those of the call follow the ones it had before
+  const reportCount = engine.reports().length;
+  // The bytes are copied out of the module's memory into a fresh buffer
+  const bytes = write() as Uint8Array<ArrayBuffer>;
+  return { bytes, warnings: engine.reports().slice(reportCount) };
+}
+
+/**
  * Allows for interaction with the Nemo WASM API
  *
  * Everything that interacts with a {@link NemoEngine} should be added here as new asynchronous functions.
@@ -80,6 +92,11 @@ export class NemoRunner {
     engine.setProgramText(programText, PROGRAM_RESOURCE);
 
     const outputPredicates = engine.outputs();
+    // A file name belongs to the predicate of its last export, which is the one the engine writes
+    const predicateOfFile = new Map<string, string>();
+    for (const { predicate, fileName } of engine.exportSpecs()) {
+      predicateOfFile.set(fileName, predicate);
+    }
     return {
       outputPredicates,
       /**
@@ -95,6 +112,11 @@ export class NemoRunner {
             .join(""),
         ]),
       ),
+      /** The files that the program's exports write, each with the predicate it holds */
+      exportFiles: Array.from(predicateOfFile, ([fileName, predicate]) => ({
+        fileName,
+        predicate,
+      })),
       parsingDuration: timer.getDuration(),
     };
   }
@@ -151,13 +173,21 @@ export class NemoRunner {
   }
 
   /**
-   * Returns a predicate's facts as CSV bytes
+   * Returns a predicate's facts as CSV bytes, with the reports that the engine adds while writing
+   * them
    */
-  public async exportPredicate(
-    predicate: string,
-  ): Promise<Uint8Array<ArrayBuffer>> {
-    // The bytes are copied out of the module's memory into a fresh buffer
-    return this.engine!.exportPredicate(predicate) as Uint8Array<ArrayBuffer>;
+  public async exportPredicate(predicate: string) {
+    const engine = this.engine!;
+    return withReports(engine, () => engine.exportPredicate(predicate));
+  }
+
+  /**
+   * Returns the content of the file that an export of the program writes, with the reports that
+   * the engine adds while writing it
+   */
+  public async exportFile(fileName: string) {
+    const engine = this.engine!;
+    return withReports(engine, () => engine.exportFile(fileName));
   }
 
   public async getNemoVersion() {

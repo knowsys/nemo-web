@@ -165,7 +165,7 @@ a.term-datatype:hover {
   font-weight: 600;
 }
 
-/* The download ends the row, after the rows per page if they show */
+/* The downloads end the row, after the rows per page if they show */
 .results-download,
 .table-controls-rows {
   margin-left: auto;
@@ -173,6 +173,12 @@ a.term-datatype:hover {
 
 .table-controls-rows + .results-download {
   margin-left: 0;
+}
+
+.results-download {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
 }
 
 .table-controls .pagination {
