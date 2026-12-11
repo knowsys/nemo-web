@@ -298,7 +298,6 @@ export function FilesSidebar({ openFiles, leftOut }: FilesSidebarProps) {
             <ul className="files-list">{dataFiles.map(renderItem)}</ul>
           </>
         )}
-        <p className="files-hint">{t("hint")}</p>
       </div>
     </div>
   );
