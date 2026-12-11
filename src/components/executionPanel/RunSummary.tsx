@@ -1,17 +1,11 @@
 import { Trans, useTranslation } from "react-i18next";
+import { separated } from "./separated";
 
 export interface RunSummaryProps {
   /** The number of facts that the run derived */
   derivedFacts: number;
   /** Milliseconds from creating the engine to the end of reasoning */
   duration: number;
-}
-
-/**
- * Returns a count with a comma between groups of three digits, as in `126,752`
- */
-function separated(count: number) {
-  return count.toLocaleString("en-US");
 }
 
 /**

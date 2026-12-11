@@ -1,12 +1,14 @@
 import { ClipboardEvent, useEffect, useState, useContext } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import "./PredicateResults.css";
-import { Form, Pagination, Table } from "react-bootstrap";
+import { Button, Form, Pagination, Table } from "react-bootstrap";
 import { Icon } from "../../Icon";
 import { NemoSessionIdContext } from "../../../nemoSessionIdContext";
 import { useNemoWorkerRef } from "../../../NemoWorkerContext/NemoWorkerContext";
 import type { NemoRow } from "../../../nemoWorker/NemoRunner";
 import { TermView } from "./TermView";
+import { downloadPredicate } from "../downloadPredicate";
+import { separated } from "../separated";
 
 /**
  * Returns the text of a cell that the user can select, which leaves out the type tags of dates,
@@ -127,6 +129,32 @@ export function PredicateResults({
     };
   }, [predicate, page, rowsPerPage, workerRef]);
 
+  // Only more rows than the fewest a page shows are split into pages
+  const isPaged = numberOfRows > ROWS_PER_PAGE_OPTIONS[0];
+  // The positions of the rows that the page shows, as `101–200`, or `201` for a single row
+  const firstRow = page * rowsPerPage + 1;
+  const lastRow = Math.min(firstRow + rowsPerPage - 1, numberOfRows);
+  const rowsOfPage =
+    firstRow === lastRow
+      ? separated(firstRow)
+      : `${separated(firstRow)}–${separated(lastRow)}`;
+
+  const download = async () => {
+    const worker = workerRef?.current;
+    if (worker === undefined) {
+      return;
+    }
+    try {
+      await downloadPredicate(worker, predicate);
+    } catch (error) {
+      console.error("[PredicateResults] Cannot download the results", error);
+    }
+  };
+
+  if (numberOfRows === 0) {
+    return <p className="results-empty">{t("noFacts")}</p>;
+  }
+
   return (
     rows.length > 0 && (
       <>
@@ -167,9 +195,25 @@ export function PredicateResults({
             ))}
           </tbody>
         </Table>
-        {/* Only for more rows than the fewest a page shows */}
-        {numberOfRows > ROWS_PER_PAGE_OPTIONS[0] && (
-          <div className="table-controls">
+        <div className="table-controls">
+          <span className="results-count">
+            {isPaged ? (
+              <Trans
+                t={t}
+                i18nKey="factRange"
+                count={numberOfRows}
+                values={{ rows: rowsOfPage, facts: separated(numberOfRows) }}
+              />
+            ) : (
+              <Trans
+                t={t}
+                i18nKey="factCount"
+                count={numberOfRows}
+                values={{ facts: separated(numberOfRows) }}
+              />
+            )}
+          </span>
+          {isPaged && (
             <Pagination size="sm">
               <Pagination.Item active={page === 0} onClick={() => setPage(0)}>
                 {1}
@@ -222,6 +266,8 @@ export function PredicateResults({
                 </Pagination.Item>
               )}
             </Pagination>
+          )}
+          {isPaged && (
             <div className="table-controls-rows">
               <Form.Label htmlFor="rowsPerPageSelect">
                 Rows per page:
@@ -243,8 +289,19 @@ export function PredicateResults({
                 ))}
               </Form.Select>
             </div>
-          </div>
-        )}
+          )}
+          <Button
+            variant="outline-secondary"
+            size="sm"
+            className="results-download"
+            title={t("download")}
+            aria-label={t("download")}
+            onClick={download}
+          >
+            <Icon name="download" me="1" />
+            CSV
+          </Button>
+        </div>
       </>
     )
   );

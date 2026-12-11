@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Card, Button, Tabs, Tab, Spinner, Badge } from "react-bootstrap";
+import { Card, Button, Tabs, Tab, Spinner } from "react-bootstrap";
 import { useAppSelector } from "../../store";
 import { selectProgramText } from "../../store/programInfo/selectors/selectProgramText";
 import { Icon } from "../Icon";
@@ -14,7 +14,6 @@ import { PredicateResults } from "./results/PredicateResults";
 import { RunSummary } from "./RunSummary";
 import type { FactCounts } from "../../nemoWorker/NemoRunner";
 import "./ExecutionPanel.css";
-import { downloadPredicate } from "./downloadPredicate";
 import {
   NevBroadcastChannelHandler,
   useNevBroadcastChannelListener,
@@ -378,50 +377,17 @@ export function ExecutionPanel({
                 }}
               >
                 {Array.from(programInfo.outputPredicates).map((predicate) => {
-                  const tabTitle = (
-                    <>
-                      {programInfo.outputTitles[predicate]}
-                      {factCounts &&
-                        predicate in factCounts.outputPredicates && (
-                          <>
-                            {" "}
-                            <Badge bg="secondary">
-                              {factCounts.outputPredicates[predicate]}
-                            </Badge>
-                          </>
-                        )}{" "}
-                      <a
-                        href="#"
-                        title="Download Table as CSV"
-                        className="fst-italic text-decoration-none"
-                        onClick={async () => {
-                          if (!workerRef?.current) {
-                            return;
-                          }
-                          try {
-                            await downloadPredicate(
-                              workerRef.current,
-                              predicate,
-                            );
-                          } catch (error: any) {
-                            console.error(
-                              "Error while downloading file",
-                              error,
-                            );
-                          }
-                        }}
-                      >
-                        <Icon name="file-earmark-arrow-down" />
-                      </a>
-                    </>
-                  );
-
                   return (
                     <Tab
                       key={predicate}
                       eventKey={"predicate-" + predicate}
-                      title={tabTitle}
+                      title={programInfo.outputTitles[predicate]}
                       tabAttrs={{ title: predicate }}
+                      tabClassName={
+                        factCounts?.outputPredicates[predicate] === 0
+                          ? "execution-panel-tab-empty"
+                          : undefined
+                      }
                       disabled={factCounts === undefined}
                     >
                       {activeKey !== "predicate-" + predicate ? (

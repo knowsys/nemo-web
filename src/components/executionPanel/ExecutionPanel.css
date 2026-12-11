@@ -33,6 +33,11 @@
   font-weight: 600;
 }
 
+/* The tab of a predicate without facts, unless it shows */
+.execution-panel-tab-empty:not(.active) {
+  color: var(--bs-secondary-color);
+}
+
 .execution-panel-layout-button {
   color: var(--bs-secondary-color);
 }
