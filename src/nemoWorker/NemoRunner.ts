@@ -63,13 +63,16 @@ export class NemoRunner {
     // the file of its module
     const given = new Set<string>();
     for (const [resource, blob] of Object.entries(resourceBlobs)) {
-      engine.setResource(resource, new Uint8Array(await blob.arrayBuffer()));
+      engine.registerResource(
+        resource,
+        new Uint8Array(await blob.arrayBuffer()),
+      );
       this.resources.add(resource);
       given.add(resource);
     }
     for (const resource of this.resources) {
       if (!given.has(resource)) {
-        engine.removeResource(resource);
+        engine.unregisterResource(resource);
         this.resources.delete(resource);
       }
     }
@@ -141,7 +144,7 @@ export class NemoRunner {
     const cursor = engine.cursor(predicate);
     try {
       cursor.skip(start);
-      return engine.readChunk(cursor, count, ["terms", "parts"]);
+      return engine.readRows(cursor, count, ["terms", "parts"]);
     } finally {
       cursor.free();
     }
@@ -166,11 +169,11 @@ export class NemoRunner {
   }
 
   /**
-   * Returns the types of the columns of a predicate as the engine infers them,
+   * Returns the types of the arguments of a predicate as the engine infers them,
    * such as `int` or `iri | string`, or `undefined` for a predicate it does not know
    */
-  public async getColumnTypes(predicate: string) {
-    return this.engine!.columnTypes(predicate);
+  public async getArgumentTypes(predicate: string) {
+    return this.engine!.argumentTypes(predicate);
   }
 
   /**

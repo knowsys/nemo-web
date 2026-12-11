@@ -94,14 +94,14 @@ export function PredicateResults({
     }
     let isCurrent = true;
     setColumnTypes(undefined);
-    worker.getColumnTypes(predicate).then(
+    worker.getArgumentTypes(predicate).then(
       (types) => {
         if (isCurrent) {
           setColumnTypes(types);
         }
       },
       (error) =>
-        console.warn("[PredicateResults] Cannot get the column types", error),
+        console.warn("[PredicateResults] Cannot get the argument types", error),
     );
     return () => {
       isCurrent = false;
