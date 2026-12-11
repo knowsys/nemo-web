@@ -91,10 +91,16 @@
     "switchToDark": "Switch to dark mode."
   },
   "examples": {
-    "introduction": "The following examples illustrate how Nemo can be used:",
     "title": "Example programs",
-    "newBadge": "new",
-    "program": "Program"
+    "program": "Program",
+    "search": "Search the examples",
+    "noMatch": "No example has these words.",
+    "previous": "Previous",
+    "next": "Next",
+    "copyToEditor": "Copy example to editor",
+    "online": "Reads data from the internet",
+    "inputFiles_one": "Comes with {{count}} input file",
+    "inputFiles_other": "Comes with {{count}} input files"
   },
   "footer": {
     "thirdPartyLicenses": "Open source licenses"

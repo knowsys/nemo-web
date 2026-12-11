@@ -94,10 +94,16 @@
 		"switchToDark": "This is the title of the icon that allows switching to dark mode."
 	},
 	"examples": {
-		"introduction": "This is the introductory paragraph shown before the list of example programs in the example selection modal.",
 		"title": "This is the title of the example selection modal.",
-		"newBadge": "This is a badge next to the name of a group of examples in the example selection modal, marking features that are new in this version of Nemo.",
-		"program": "This is the label of the tab that shows the program of an example in the example selection modal. The other tabs are labeled with the names of the example's input files."
+		"program": "This is the label of the tab that shows the program of an example in the example selection modal. The other tabs are labeled with the names of the example's input files.",
+		"search": "This is the placeholder and the accessible label of the text field above the list of examples in the example selection modal. The list shows the examples that have the words typed there, in their name, description or program.",
+		"noMatch": "This is shown in place of the list of examples in the example selection modal when no example has the words typed into the search field.",
+		"previous": "This is the label of the button in the example selection modal that shows the example before the current one in the list.",
+		"next": "This is the label of the button in the example selection modal that shows the example after the current one in the list.",
+		"copyToEditor": "This is the label of the button in the example selection modal that replaces the program in the editor, and its input files, with the example shown.",
+		"online": "This is the tooltip of the globe icon on an example in the example selection modal, and a note below the heading of the example shown. It marks an example whose program reads data from the internet when it runs.",
+		"inputFiles_one": "This is the tooltip of the files icon on an example in the example selection modal that has one input file, such as a CSV file that its program reads. {{count}} is the number of input files.",
+		"inputFiles_other": "This is the tooltip of the files icon on an example in the example selection modal that has input files, such as CSV files that its program reads. {{count}} is the number of input files."
 	},
 	"footer": {
 		"thirdPartyLicenses": "This is a link in the footer, linking to a file with the collected licenses of all components used in Nemo-web."

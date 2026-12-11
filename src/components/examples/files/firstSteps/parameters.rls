@@ -1,0 +1,40 @@
+%! Parameters.
+%!
+%! A parameter gives a name to a value that a program depends on, so
+%! that the value is written in one place and is easy to change. The
+%! name of a parameter starts with $. Here, two parameters say whose
+%! ancestors to find, and how many generations back to look.
+%!
+%! The example shows:
+%! - how to define parameters with @parameter,
+%! - how to use a parameter in rules and in other parameters,
+%! - how to say what kind of value a parameter must have,
+%! - how a count keeps a rule from going further than wanted.
+%!
+%! To try: change 2 to 1 or to 3, or alice to finley, and run the
+%! program again.
+
+@parameter $person = alice .
+
+% ": int" says that the value must be a whole number. Nemo refuses any
+% other value, such as "two":
+@parameter $generations: int = 2 .
+
+% A parameter can be computed from other parameters:
+@parameter $title = f"Ancestors of {$person} (generations back: {$generations})" .
+
+parent(alice, bob) . parent(alice, cho) .
+parent(cho, daniel) . parent(cho, eiko) .
+parent(finley, eiko) . parent(eiko, hana) .
+
+% ancestor(who, ancestor, generations between them). The first rule
+% starts with the parents of $person. The second rule goes one more
+% generation back, and counts it. Its last condition stops it once the
+% count has reached $generations:
+ancestor($person, ?parent, 1) :- parent($person, ?parent) .
+ancestor($person, ?far, ?count + 1) :-
+    ancestor($person, ?near, ?count), parent(?near, ?far), ?count < $generations .
+
+title($title) .
+
+@output title, ancestor .

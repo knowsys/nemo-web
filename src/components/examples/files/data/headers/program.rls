@@ -1,0 +1,42 @@
+%! Headers, missing values, chosen rows.
+%!
+%! Many CSV files start with a header: a row with the names of the
+%! columns. An import can find its columns by these names. Real files
+%! also have empty cells. An import can read an empty cell as a null,
+%! a value that stands for something unknown. The file read here,
+%! staff.csv, is the input file of this example. You can open it in the
+%! Files list beside the editor.
+%!
+%! The example shows:
+%! - how "columns" picks columns by the names in the header,
+%! - how "ignore_headers" leaves the header out,
+%! - how a "?" after a format reads an empty cell as a null,
+%! - how "where" keeps only the rows that an import needs.
+
+% The header of staff.csv is name,phone,team,since. "columns" lists the
+% columns to read, in the order of the arguments. Bea has no phone
+% number. "string?" reads her empty cell as a null:
+@import staff from csv { resource: "staff.csv",
+    columns: ("name", "team", "phone"), format: (string, string, string?) } .
+
+% isNull is true for a null:
+withoutPhone(?name) :- staff(?name, _, ?phone), isNull(?phone) .
+
+% Carl has no starting year. Without the "?", int cannot read his empty
+% cell, so Nemo skips the row and warns "skipped 1 row with a missing
+% value in staff.csv":
+@import since from csv { resource: "staff.csv",
+    columns: ("name", "since"), format: (string, int) } .
+
+% Without "columns", an import reads all columns from left to right,
+% and the header would be a row like any other. "ignore_headers" leaves
+% it out:
+@import team from csv { resource: "staff.csv", ignore_headers: true,
+    format: (string, skip, string, skip) } .
+
+% With "where", an import keeps only the rows that fulfil a condition.
+% The variables after the name of the predicate stand for the columns:
+@import researcher(?name, ?team) from csv { resource: "staff.csv",
+    columns: ("name", "team"), format: (string, string) } where ?team = "research" .
+
+@output staff, withoutPhone, since, team, researcher .

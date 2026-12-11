@@ -1,58 +1,40 @@
-%! Lists and other types that contain themselves.
+%! Types that contain themselves.
 %!
-%! A list can be built from nested tuples: nil() is the empty list, and
-%! cons(1, cons(2, nil())) is the list of 1 and 2. A rule that puts an
-%! element in front of a list builds lists of any length. Nemo infers
-%! the type of such a column on its own, and writes it with an equation:
-%!
-%!     T where T = nil() | cons(int, T)
-%!
-%! Hover over a predicate or a variable to see its inferred type.
-%!
-%! @type can give such a type a name. The definition may contain its own
-%! type name inside a tuple or a map.
+%! The lists of the example "Lists" can have any length, so a type
+%! cannot name all their parts. A definition can use its own name in
+%! their place. "@type stops = nil() | cons(iri, stops) ." says that a
+%! list of stops is the empty list, or a name in front of a list of
+%! stops.
 %!
 %! The example shows:
-%! - how Nemo infers the type of lists and trees that rules build,
-%! - how to define a type that contains itself, and use it in a
-%!   declaration,
-%! - that a list of strings is refused where a list of integers is
-%!   declared (remove a "%" to see the error).
+%! - how to define a type that contains itself,
+%! - that Nemo checks the lists that rules build against it,
+%! - that Nemo works out such a type where none is declared.
+%!
+%! To try: remove the % before the refused fact or the refused rule.
 
-% --- Inferred types ---
+@type stops = nil() | cons(iri, stops) .
+@declare route(from: iri, stops: stops) .
 
-% countdown(n, list): the list holds n+1, n+2, ..., 8.
-countdown(8, nil()) .
-countdown(?n - 1, cons(?n, ?rest)) :- countdown(?n, ?rest), ?n > 0 .
+% leg(from, to, minutes): the direct trains of a small railway.
+leg(dresden, leipzig, 70) . leg(leipzig, erfurt, 45) .
+leg(erfurt, frankfurt, 130) . leg(berlin, leipzig, 75) .
 
-% The words of a sentence, built from the last word to the first.
-word(1, "types") . word(2, "that") . word(3, "contain") . word(4, "themselves") .
-sentence(5, nil()) .
-sentence(?i, cons(?word, ?rest)) :- sentence(?i + 1, ?rest), word(?i, ?word) .
+% route(from, stops): the stops on the way from a town to frankfurt.
+% Every list that this rule builds is a list of stops:
+route(frankfurt, cons(frankfurt, nil())) .
+route(?from, cons(?from, ?stops)) :- leg(?from, ?next, _), route(?next, ?stops) .
 
-% tree(from, to, tree): a tree with the numbers from..to in its leaves.
-% Each node holds two trees of the same size.
-tree(?n, ?n, leaf(?n)) :- countdown(?n, _), ?n > 0 .
-tree(?from, ?to, node(?left, ?right)) :-
-    tree(?from, ?middle, ?left), tree(?middle + 1, ?to, ?right),
-    ?middle - ?from = ?to - ?middle - 1 .
-wholeTree(?tree) :- tree(1, 8, ?tree) .
+% This list has a number among its stops, so Nemo refuses the fact:
+% route(berlin, cons(berlin, cons(75, nil()))) .
 
-% --- A declared type ---
+% times(from, minutes): the minutes of each leg on the way. times has
+% no declaration. Nemo works out the type of its lists. Hover over
+% times to see it, written as "T where T = nil() | cons(int, T)":
+times(frankfurt, nil()) .
+times(?from, cons(?minutes, ?rest)) :- leg(?from, ?next, ?minutes), times(?next, ?rest) .
 
-@type numbers = nil() | cons(int, numbers) .
-@declare fullCountdown(numbers) .
+% A list of numbers is no list of stops, so Nemo refuses this rule:
+% route(?from, ?minutes) :- times(?from, ?minutes) .
 
-% The inferred type of countdown's lists fits the declared type:
-fullCountdown(?list) :- countdown(0, ?list) .
-
-% A list of strings is not a list of integers:
-% fullCountdown(?list) :- sentence(1, ?list) .
-
-% Taking a list apart gives its parts their types too.
-@declare total(list: numbers, sum: int) .
-total(nil(), 0) .
-total(cons(?first, ?rest), ?sum + ?first) :-
-    countdown(_, cons(?first, ?rest)), total(?rest, ?sum) .
-
-@output fullCountdown, sentence, wholeTree, total .
+@output route, times .

@@ -56,7 +56,7 @@ export function ShowExamplesButton() {
               hideModal();
             }}
           >
-            Copy example to editor
+            {t("examples:copyToEditor")}
           </Button>
           <Button variant="secondary" onClick={hideModal}>
             {t("common:closeModal")}

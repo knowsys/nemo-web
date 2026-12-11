@@ -1,11 +1,13 @@
-%! Influences between famous people (Wikidata, SPARQL imports with where).
+%! Who influenced whom.
 %!
-%! A SPARQL import with a `where` clause asks the SPARQL service only for
-%! the data that the program needs. Here, `where reached(?person)` limits
-%! the query to the people in the predicate `reached`: Nemo sends them
-%! along with the query. Rules can add facts to `reached`, even with the
-%! help of the import itself: this program follows a chain of influences
-%! through Wikidata and asks for more data whenever it reaches new people.
+%! A query to Wikidata for everyone who was influenced by someone would
+%! fetch far more than a program needs. With "where", an import asks
+%! only about the values that the program has found so far. Here,
+%! "where reached(?person)" limits the query to the people in the
+%! predicate reached: Nemo sends them along with the query. Rules add
+%! people to reached, with the help of the import itself. So the program
+%! follows a chain of influences through Wikidata, and asks for more
+%! data whenever it reaches new people.
 %!
 %! The example shows:
 %! - how to limit a SPARQL import to the values of a predicate,
@@ -31,8 +33,7 @@ item(wd:Q7186) .  % Marie Curie
 reached(?person) :- item(?person) .
 reached(?other) :- influence(?person, ?other), ?person != ?other .
 
-% English names, only for the people reached. Each request sends at most
-% 500 people (page: 500):
+% English names, only for the people reached:
 @import caption(?item, ?text) from sparql {
     endpoint: <https://query.wikidata.org/sparql>,
     query: """
@@ -40,8 +41,7 @@ reached(?other) :- influence(?person, ?other), ?person != ?other .
             ?item rdfs:label ?text .
             FILTER(LANG(?text) = "en")
         }
-    """,
-    page: 500
+    """
 } where reached(?item) .
 
 % The influences by name: the first person was influenced by the second:

@@ -1,53 +1,52 @@
-%! Dates, times and durations.
+%! Dates and durations.
 %!
-%! Nemo can compute with dates, times and durations. Subtracting two dates
-%! gives a duration, and adding a duration to a date gives a date. Adding
-%! months follows the calendar. Such a value is written as a string,
-%! then ^^ and its type, as in "2024-03-01"^^xsd:date. A duration such
-%! as "P14D" is 14 days, and "PT7H30M" is 7 hours and 30 minutes.
+%! Nemo computes with dates, times of day and durations. A date is
+%! written as a text, then ^^ and the kind of value, as in
+%! "2024-03-01"^^xsd:date. Durations are written in the same way: "P14D"
+%! is 14 days, "P3M" is 3 months, and "PT2H40M" is 2 hours and 40
+%! minutes.
 %!
 %! The example shows:
-%! - how to write dates, dateTimes and durations,
-%! - how to add, subtract and compare them,
-%! - how to get their parts, such as the year, and convert between them,
-%! - how #sum, #avg and #min work on durations and dates.
+%! - how to write dates, durations, and dates with a time of day,
+%! - how to subtract dates and how to add a duration to a date,
+%! - how to compare dates and read their parts,
+%! - how #min and #sum work on dates and durations.
 
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-event(launch, "2024-03-01T12:30:00+01:00"^^xsd:dateTime) .
-event(landing, "2024-03-15T08:00:00Z"^^xsd:dateTime) .
-milestone(start, "2024-03-01"^^xsd:date) .
-milestone(end, "2024-03-15"^^xsd:date) .
-span(twoWeeks, "P14D"^^xsd:dayTimeDuration) .
-span(quarter, "P3M"^^xsd:yearMonthDuration) .
-shift(early, "PT8H"^^xsd:dayTimeDuration) .
-shift(late, "PT7H30M"^^xsd:dayTimeDuration) .
+% trip(where, first day, last day):
+trip(lisbon, "2024-03-01"^^xsd:date, "2024-03-15"^^xsd:date) .
+trip(oslo, "2024-07-20"^^xsd:date, "2024-07-24"^^xsd:date) .
 
-% Arithmetic:
-result(daysBetween, ?end - ?start) :- milestone(start, ?start), milestone(end, ?end) .
-result(flightTime, ?landing - ?launch) :- event(launch, ?launch), event(landing, ?landing) .
-result(startPlusTwoWeeks, ?start + ?span) :- milestone(start, ?start), span(twoWeeks, ?span) .
-result(startPlusQuarter, ?start + ?span) :- milestone(start, ?start), span(quarter, ?span) .
-result(twoWeeksAndAHalf, ?span * 1.25) :- span(twoWeeks, ?span) .
-% A month after the last day of January is the last day of February:
-result(januaryEndPlusMonth, "2024-01-31"^^xsd:date + "P1M"^^xsd:yearMonthDuration) .
+% Two dates subtracted give a duration in days:
+length(?trip, ?last - ?first) :- trip(?trip, ?first, ?last) .
 
-% Parts and conversions:
-result(launchYear, YEAR(?time)) :- event(launch, ?time) .
-result(launchHours, HOURS(?time)) :- event(launch, ?time) .
-result(launchTimezone, TIMEZONE(?time)) :- event(launch, ?time) .
-result(launchInUtc, ADJUST(?time, DAYTIMEDURATION("PT0S"))) :- event(launch, ?time) .
-result(launchDate, DATE(?time)) :- event(launch, ?time) .
+% A date and a duration give a date. A duration in months follows the
+% calendar, so three months after 15 March is 15 June:
+packBy(?trip, ?first - "P2D"^^xsd:dayTimeDuration) :- trip(?trip, ?first, _) .
+photosBy(?trip, ?last + "P3M"^^xsd:yearMonthDuration) :- trip(?trip, _, ?last) .
 
-% Comparison:
-before(?a, ?b) :- milestone(?a, ?x), milestone(?b, ?y), ?x < ?y .
-% A duration in months cannot be compared with one in days, since months
-% differ in length. So this rule gives no result, and Nemo warns about it:
-longer(quarter, twoWeeks) :- span(quarter, ?q), span(twoWeeks, ?d), ?q > ?d .
+% The earlier date is the smaller one:
+before(?a, ?b) :- trip(?a, _, ?lastOfA), trip(?b, ?firstOfB, _), ?lastOfA < ?firstOfB .
 
-% Aggregates:
-totalShift(#sum(?d)) :- shift(_, ?d) .
-averageShift(#avg(?d)) :- shift(_, ?d) .
-firstMilestone(#min(?day)) :- milestone(_, ?day) .
+% YEAR, MONTH and DAY give the parts of a date as numbers:
+month(?trip, MONTH(?first)) :- trip(?trip, ?first, _) .
 
-@output result, before, longer, totalShift, averageShift, firstMilestone .
+% A dateTime is a date with a time of day. It can end with a time zone:
+% +01:00 is one hour ahead of Z, the time of Greenwich.
+flight(lisbon, "2024-03-01T12:30:00+01:00"^^xsd:dateTime, "2024-03-01T14:10:00Z"^^xsd:dateTime) .
+
+flightTime(?trip, ?arrival - ?departure) :- flight(?trip, ?departure, ?arrival) .
+
+% These two dateTimes are the same moment, written for two time zones.
+% == compares the moments. = compares the values, which differ:
+call("2024-03-01T12:00:00Z"^^xsd:dateTime) .
+call("2024-03-01T13:00:00+01:00"^^xsd:dateTime) .
+
+sameMoment(?a, ?b) :- call(?a), call(?b), ?a == ?b, ?a != ?b .
+
+% #min finds the earliest date, and #sum adds up durations:
+firstDay(#min(?first)) :- trip(_, ?first, _) .
+timeAway(#sum(?length per ?trip)) :- length(?trip, ?length) .
+
+@output length, packBy, photosBy, before, month, flightTime, sameMoment, firstDay, timeAway .

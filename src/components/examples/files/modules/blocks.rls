@@ -1,0 +1,38 @@
+%! A module inside a program.
+%!
+%! A module is a group of rules with a name. Its rules are written once
+%! and used on several predicates. The @input lines of a module name
+%! the predicates that it is given, and its @output lines the
+%! predicates that it gives back. @use gives a module its inputs, and a
+%! name under which the program reads its outputs.
+%!
+%! The example shows:
+%! - how to write a module between { and },
+%! - how @use gives a module its input,
+%! - how to read an output of a module as name::predicate,
+%! - how to use one module twice.
+
+% The rules for ancestors, written once. They work on any predicate
+% that a program gives as parent:
+@module ancestry {
+    @input parent .
+
+    ancestor(?who, ?parent) :- parent(?who, ?parent) .
+    ancestor(?who, ?far) :- ancestor(?who, ?near), parent(?near, ?far) .
+
+    @output ancestor .
+}
+
+mother(alice, cho) . mother(cho, eiko) . mother(finley, eiko) . mother(eiko, hana) .
+father(alice, bob) . father(cho, daniel) . father(bob, gus) .
+
+% The module is used twice: once with mother as its parent, and once
+% with father. Each use has its own facts:
+@use ancestry { parent: mother } as mothers .
+@use ancestry { parent: father } as fathers .
+
+% mothers::ancestor is the output ancestor of the first use:
+mothersLine(?who, ?ancestor) :- mothers::ancestor(?who, ?ancestor) .
+fathersLine(?who, ?ancestor) :- fathers::ancestor(?who, ?ancestor) .
+
+@output mothersLine, fathersLine .

@@ -1,0 +1,61 @@
+%! Computing values.
+%!
+%! A rule can compute new values from the ones its conditions find: with
+%! + - * / for numbers, and with functions such as STRLEN, which gives
+%! the length of a text. A computed value can go straight into the fact
+%! that the rule adds, or into a variable for other conditions to use.
+%!
+%! The example shows:
+%! - how to compute with numbers,
+%! - how ?variable = ... gives a variable a computed value,
+%! - how to call functions, and how f"..." puts values into a text,
+%! - what happens when a function cannot work on a value.
+%!
+%! To try: change the 7 near the end to "seven", and the warning goes
+%! away.
+
+person(alice, "Alice Lee", 1992) . person(bob, "Bob Lee", 1960) .
+person(cho, "Cho Tanaka", 1963) . person(daniel, "Daniel Tanaka", 1934) .
+person(eiko, "Eiko Tanaka", 1938) . person(finley, "Finley Reed", 1972) .
+
+parent(alice, bob) . parent(alice, cho) .
+parent(cho, daniel) . parent(cho, eiko) .
+parent(finley, eiko) .
+
+% How old a parent was when the child was born. The rule computes the
+% value right where the fact needs it:
+ageAtBirth(?child, ?parent, ?childYear - ?parentYear) :-
+    parent(?child, ?parent),
+    person(?child, _, ?childYear), person(?parent, _, ?parentYear) .
+
+% ?age = ... gives the variable ?age a value. The condition after it
+% uses that value, and so does the fact that the rule adds:
+over30AtBirth(?parent, ?child, ?age) :-
+    parent(?child, ?parent),
+    person(?child, _, ?childYear), person(?parent, _, ?parentYear),
+    ?age = ?childYear - ?parentYear, ?age > 30 .
+
+% Dividing keeps the fraction: the middle between 1960 and 1963 is
+% 1961.5, not 1961.
+middleOfParentsYears(?child, (?year1 + ?year2) / 2) :-
+    parent(?child, ?parent1), parent(?child, ?parent2), ?parent1 != ?parent2,
+    person(?parent1, _, ?year1), person(?parent2, _, ?year2) .
+
+% A function takes values and gives a new one. UCASE gives a text in
+% capital letters, and STRLEN its length. A function name must be
+% spelled exactly, capital letters included:
+shouted(?who, UCASE(?name)) :- person(?who, ?name, _) .
+longName(?name, ?length) :- person(_, ?name, _), ?length = STRLEN(?name), ?length > 10 .
+
+% f"..." is a text with gaps. Each {...} is filled with a value:
+card(?who, f"{?name}, born in {?year}") :- person(?who, ?name, ?year) .
+
+% STRLEN works on texts, and the favourite of bob is a number. A rule
+% adds no fact where a function cannot work on a value: here, none for
+% bob. Nemo then warns "dropped 1 derivation of favouriteLength: an
+% argument has the wrong type", which means that once the rule could
+% not add a fact.
+favourite(alice, "chess") . favourite(bob, 7) .
+favouriteLength(?who, STRLEN(?favourite)) :- favourite(?who, ?favourite) .
+
+@output ageAtBirth, over30AtBirth, middleOfParentsYears, shouted, longName, card, favouriteLength .

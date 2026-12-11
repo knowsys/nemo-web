@@ -1,0 +1,36 @@
+%! Lists.
+%!
+%! A tuple has as many parts as its rule gives it. A list that grows
+%! step by step is built from tuples inside tuples: nil() is the empty
+%! list, and cons(first, rest) is the list with one value in front of
+%! another list. So cons(a, cons(b, nil())) is the list of a and b. The
+%! labels nil and cons are a custom. Any two labels would do.
+%!
+%! The example shows:
+%! - how a rule puts a value in front of a list,
+%! - how a condition reads the first values of a list,
+%! - how rules go through a list, value by value.
+
+% leg(from, to, minutes): the direct trains of a small railway.
+leg(dresden, leipzig, 70) . leg(leipzig, erfurt, 45) .
+leg(erfurt, frankfurt, 130) . leg(berlin, leipzig, 75) .
+
+% route(from, stops): the stops on the way from a town to frankfurt.
+% The first rule starts with the list of frankfurt alone. The second
+% one puts a town in front of the route of the town after it:
+route(frankfurt, cons(frankfurt, nil())) .
+route(?from, cons(?from, ?stops)) :- leg(?from, ?next, _), route(?next, ?stops) .
+
+% A condition takes a list apart like any tuple. This one reads the
+% second stop:
+secondStop(?from, ?second) :- route(?from, cons(_, cons(?second, _))) .
+
+% To go through a list, a rule handles the first value and leaves the
+% rest to the fact for the rest. stops(list, number) counts the values
+% of each route:
+stops(nil(), 0) .
+stops(cons(?first, ?rest), ?number + 1) :- route(_, cons(?first, ?rest)), stops(?rest, ?number) .
+
+numberOfStops(?from, ?number) :- route(?from, ?stops), stops(?stops, ?number) .
+
+@output route, secondStop, numberOfStops .

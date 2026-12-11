@@ -1,0 +1,24 @@
+# Each line is a triple: a thing, a relation, and a value or another thing.
+@prefix fam: <https://example.org/family/> .
+
+fam:alice fam:fullName "Alice Lee" .
+fam:alice fam:born 1992 .
+fam:alice fam:parent fam:bob .
+fam:alice fam:parent fam:cho .
+
+fam:bob fam:fullName "Bob Lee" .
+fam:bob fam:born 1960 .
+
+fam:cho fam:fullName "Cho Tanaka" .
+fam:cho fam:born 1963 .
+fam:cho fam:parent fam:daniel .
+fam:cho fam:parent fam:eiko .
+
+fam:daniel fam:fullName "Daniel Tanaka" .
+fam:daniel fam:born 1934 .
+
+fam:eiko fam:fullName "Eiko Tanaka" .
+fam:eiko fam:born 1938 .
+fam:eiko fam:parent _:mother .
+
+_:mother fam:born 1915 .

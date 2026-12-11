@@ -1,0 +1,51 @@
+%! Reading an RDF file.
+%!
+%! RDF describes data as triples. A triple has three parts: a thing, a
+%! relation, and a value or another thing, as in "alice, parent, bob".
+%! IRIs name the things and the relations. There are several file
+%! formats for RDF. The file read here, family.ttl, is in one of them,
+%! Turtle. It is the input file of this example. You can open it in the
+%! Files list beside the editor. An import reads each of its triples as
+%! a fact with three arguments.
+%!
+%! The example shows:
+%! - how @import reads the triples of an RDF file as facts,
+%! - how rules sort the triples into predicates of their own,
+%! - how a blank node, the mark for a thing that a file does not name,
+%!   is read as a null,
+%! - how "where" keeps only the triples that an import needs.
+
+@prefix fam: <https://example.org/family/> .
+
+% Each triple of family.ttl becomes a fact triple(thing, relation,
+% value). An RDF file says what kind each value is: "Alice Lee" is a
+% text and 1992 a number. So this import needs no format:
+@import triple from rdf { resource: "family.ttl" } .
+
+% The relation says what a triple is about. Rules sort the triples by
+% it into predicates:
+parent(?child, ?parent) :- triple(?child, fam:parent, ?parent) .
+fullName(?who, ?name) :- triple(?who, fam:fullName, ?name) .
+
+grandparent(?name, ?grandparentName) :-
+    parent(?who, ?parent), parent(?parent, ?grandparent),
+    fullName(?who, ?name), fullName(?grandparent, ?grandparentName) .
+
+% The file does not name the mother of eiko. It writes _:mother, which
+% is a blank node: it marks a thing without an IRI. Nemo reads a blank
+% node as a null, the value that stands for something unknown:
+unnamedParent(?child) :- parent(?child, ?parent), isNull(?parent) .
+
+% Every _:mother in the file is read as the same null, so rules still
+% find what the file says about her:
+unnamedParentBorn(?child, ?year) :-
+    parent(?child, ?parent), isNull(?parent), triple(?parent, fam:born, ?year) .
+
+% With "where", an import keeps only the triples that fulfil a
+% condition, here those about a year of birth:
+@import born(?who, ?relation, ?year) from rdf { resource: "family.ttl" }
+    where ?relation = fam:born .
+
+bornBefore1950(?who, ?year) :- born(?who, _, ?year), ?year < 1950 .
+
+@output grandparent, unnamedParent, unnamedParentBorn, bornBefore1950 .

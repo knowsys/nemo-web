@@ -1,14 +1,15 @@
 import "./Examples.css";
-import { useEffect, useMemo, useState } from "react";
-import { Badge, Col, ListGroup, Row } from "react-bootstrap";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Button, ButtonGroup, Col, Row } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import { useAppSelector } from "../../store";
 import { selectDarkMode } from "../../store/preferences/selectors/selectDarkMode";
 import { ReadOnlyEditor } from "../editor/ReadOnlyEditor";
 import {
   Example,
-  exampleGroups,
-  urlOfExampleFile,
+  ListedExample,
+  ListedGroup,
+  listedExamples,
 } from "./files/listOfExamples";
 import {
   InputFile,
@@ -19,6 +20,9 @@ import { useFileTooltip } from "../../useFileTooltip";
 import { EditorTabs } from "../editor/EditorTabs";
 import { fileIconOf } from "../editor/fileIconOf";
 import type { ModelText } from "../editor/createMonacoEditor";
+import { useStoredState } from "../workspace/useStoredState";
+import { ExampleList } from "./ExampleList";
+import { fetchExampleFile } from "./exampleTexts";
 
 /**
  * An example as the editor takes it: the text of its program and its input files
@@ -76,22 +80,66 @@ async function loadExample(example: Example): Promise<ExampleFile[]> {
       if (!path.startsWith(directory)) {
         throw new Error(`The input file ${path} is outside of ${directory}`);
       }
-      const response = await fetch(urlOfExampleFile(path));
       return {
         resource: index === 0 ? PROGRAM_RESOURCE : path.slice(directory.length),
-        text: await response.text(),
+        text: await fetchExampleFile(path),
       };
     }),
   );
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === "string";
+}
+
+/**
+ * Returns the number and name of an example, as its heading and the buttons that lead to it show them
+ */
+function titleOf({ example, number }: ListedExample) {
+  return number === undefined ? example.name : `${number} ${example.name}`;
 }
 
 export function Examples({ onExampleChange }: ExamplesProps) {
   const { t } = useTranslation("examples");
   const fileTooltip = useFileTooltip();
 
-  const [currentExample, setCurrentExample] = useState(
-    exampleGroups[0].examples[0],
+  // The example last looked at is shown again when the examples are next opened
+  const [currentProgram, setCurrentProgram] = useStoredState(
+    "nemo-web.example",
+    listedExamples[0].example.program,
+    isString,
   );
+  const current =
+    listedExamples.find(({ example }) => example.program === currentProgram) ??
+    listedExamples[0];
+  const currentExample = current.example;
+
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<ListedGroup>>(
+    () => new Set([current.group]),
+  );
+  const toggleGroup = useCallback((group: ListedGroup) => {
+    setOpenGroups((open) => {
+      const next = new Set(open);
+      if (!next.delete(group)) {
+        next.add(group);
+      }
+      return next;
+    });
+  }, []);
+
+  /**
+   * Shows an example, and the other examples of its group in the list
+   */
+  const select = useCallback(
+    (listed: ListedExample) => {
+      setCurrentProgram(listed.example.program);
+      setOpenGroups((open) =>
+        open.has(listed.group) ? open : new Set(open).add(listed.group),
+      );
+    },
+    [setCurrentProgram],
+  );
+
   const [loaded, setLoaded] = useState<LoadedFiles | undefined>();
   const [currentResource, setCurrentResource] = useState(PROGRAM_RESOURCE);
 
@@ -140,38 +188,52 @@ export function Examples({ onExampleChange }: ExamplesProps) {
     [files, directory],
   );
 
+  const previous: ListedExample | undefined = listedExamples[current.index - 1];
+  const next: ListedExample | undefined = listedExamples[current.index + 1];
+
   return (
     <Row>
-      <Col md={4} className="examples-list">
-        <p className="text-muted">{t("introduction")}</p>
-        {exampleGroups.map((group) => (
-          <section key={group.name} className="mb-3">
-            <h6 className="examples-group-name">
-              {group.name}
-              {group.isNew && (
-                <Badge bg="info" className="ms-2">
-                  {t("newBadge")}
-                </Badge>
-              )}
-            </h6>
-            <ListGroup>
-              {group.examples.map((example) => (
-                <ListGroup.Item
-                  key={example.program}
-                  action
-                  active={example === currentExample}
-                  onClick={() => {
-                    setCurrentExample(example);
-                  }}
-                >
-                  {example.name}
-                </ListGroup.Item>
-              ))}
-            </ListGroup>
-          </section>
-        ))}
+      <Col md={4}>
+        <ExampleList
+          current={current}
+          onSelect={select}
+          openGroups={openGroups}
+          onToggleGroup={toggleGroup}
+        />
       </Col>
       <Col md={8}>
+        <div className="examples-preview-header">
+          <div className="examples-preview-title">
+            <h5>{titleOf(current)}</h5>
+            <p>
+              {currentExample.summary}
+              {currentExample.online && (
+                <span className="examples-preview-note">
+                  <i className="bi-globe2" aria-hidden="true" /> {t("online")}
+                </span>
+              )}
+            </p>
+          </div>
+          <ButtonGroup size="sm" className="examples-preview-steps">
+            <Button
+              variant="outline-secondary"
+              disabled={previous === undefined}
+              title={previous === undefined ? undefined : titleOf(previous)}
+              onClick={() => previous !== undefined && select(previous)}
+            >
+              <i className="bi-chevron-left" aria-hidden="true" />{" "}
+              {t("previous")}
+            </Button>
+            <Button
+              variant="outline-secondary"
+              disabled={next === undefined}
+              title={next === undefined ? undefined : titleOf(next)}
+              onClick={() => next !== undefined && select(next)}
+            >
+              {t("next")} <i className="bi-chevron-right" aria-hidden="true" />
+            </Button>
+          </ButtonGroup>
+        </div>
         <div className="examples-editor-container">
           {files.length > 1 && (
             <EditorTabs

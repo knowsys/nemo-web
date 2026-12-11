@@ -1,0 +1,51 @@
+%! Names, text and numbers.
+%!
+%! A fact can hold values of several kinds. alice is a name: it stands
+%! for one thing, here a person, and every fact with alice is about that
+%! person. "Alice Lee" is a text, written in quotes, and 1992 is a
+%! number. A condition can ask for one fixed value, and it can compare
+%! values with =, !=, <, <=, > and >=.
+%!
+%! The example shows:
+%! - how to write names, texts and numbers,
+%! - how a condition asks for a fixed value, or with _ for any value,
+%! - how to compare values,
+%! - how @output chooses the predicates that the results show.
+%!
+%! To try: add a rule for the aunts and uncles of a person, who are the
+%! siblings of a parent. It should find that finley is an aunt or uncle
+%! of alice. Then run the program and choose "Explain this inference"
+%! beside a result, to see the facts and the rules behind it.
+
+% person(who, full name, year of birth). Several facts fit on a line:
+person(alice, "Alice Lee", 1992) . person(bob, "Bob Lee", 1960) .
+person(cho, "Cho Tanaka", 1963) . person(daniel, "Daniel Tanaka", 1934) .
+person(eiko, "Eiko Tanaka", 1938) . person(finley, "Finley Reed", 1972) .
+
+parent(alice, bob) . parent(alice, cho) .
+parent(cho, daniel) . parent(cho, eiko) .
+parent(finley, eiko) .
+
+% A condition with a fixed value matches only the facts that have it.
+% This rule finds the children of eiko:
+childOfEiko(?child) :- parent(?child, eiko) .
+
+% _ stands for any value. It is for the arguments that a rule does not
+% need, here the full name:
+bornBefore1950(?who) :- person(?who, _, ?year), ?year < 1950 .
+
+% Texts are compared by the alphabet:
+nameBeforeD(?name) :- person(_, ?name, _), ?name < "D" .
+
+% Two people with the same parent are siblings. Without ?a != ?b, each
+% of them would also be their own sibling:
+sibling(?a, ?b) :- parent(?a, ?parent), parent(?b, ?parent), ?a != ?b .
+
+olderSibling(?older, ?younger) :-
+    sibling(?older, ?younger),
+    person(?older, _, ?olderYear), person(?younger, _, ?youngerYear),
+    ?olderYear < ?youngerYear .
+
+% Without @output, the results show every predicate. With it, they show
+% the predicates it lists:
+@output childOfEiko, bornBefore1950, nameBeforeD, sibling, olderSibling .

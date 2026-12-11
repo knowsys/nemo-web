@@ -1,12 +1,12 @@
-%! Pairs of nodes that a path connects.
+%! Pairs that a chain of edges connects.
 %!
-%! This file is a module. It reads the input `edge` and gives as output
-%! `path` every pair of nodes x, y where a chain of one or more edges
-%! leads from x to y.
+%! This file is a module. It is given the input edge, and gives back
+%! the output path: every pair where one or more edges lead from the
+%! first to the second.
 
 @input edge(from: any, to: any) .
 
-path(?x, ?y) :- edge(?x, ?y) .
-path(?x, ?z) :- path(?x, ?y), edge(?y, ?z) .
+path(?from, ?to) :- edge(?from, ?to) .
+path(?from, ?to) :- path(?from, ?middle), edge(?middle, ?to) .
 
 @output path .

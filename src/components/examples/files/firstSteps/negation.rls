@@ -1,0 +1,56 @@
+%! Negation.
+%!
+%! A condition with "not" in front is true when no fact matches it. With
+%! it, rules find what is missing: the people whose parents are unknown,
+%! or the ancestor that no other ancestor comes between.
+%!
+%! The example shows:
+%! - how "not" asks that there is no such fact,
+%! - how a rule finds the closest of several ancestors,
+%! - how NOT(...) turns a comparison or a function around,
+%! - which rules with "not" Nemo refuses.
+%!
+%! To try: remove the % before the last two rules.
+
+person(alice, "Alice Lee") . person(bob, "Bob Lee") .
+person(cho, "Cho Tanaka") . person(daniel, "Daniel Tanaka") .
+person(eiko, "Eiko Tanaka") . person(finley, "Finley Reed") .
+person(hana, "Hana Sato") .
+
+parent(alice, bob) . parent(alice, cho) .
+parent(cho, daniel) . parent(cho, eiko) .
+parent(finley, eiko) . parent(eiko, hana) .
+
+% The people without a known parent: there is no fact parent(?who, ...)
+% for them, whatever its second argument.
+noKnownParent(?who) :- person(?who, _), not parent(?who, _) .
+
+% ~ is a short way to write "not". The complete programs among the
+% examples use it:
+sameWithTilde(?who) :- person(?who, _), ~parent(?who, _) .
+
+sibling(?a, ?b) :- parent(?a, ?parent), parent(?b, ?parent), ?a != ?b .
+onlyChild(?who) :- parent(?who, _), not sibling(?who, _) .
+
+ancestor(?who, ?parent) :- parent(?who, ?parent) .
+ancestor(?who, ?far) :- ancestor(?who, ?near), parent(?near, ?far) .
+
+% alice and finley have two ancestors in common, eiko and hana. The
+% closest one is the one that is not an ancestor of another:
+ancestorOfBoth(?ancestor) :- ancestor(alice, ?ancestor), ancestor(finley, ?ancestor) .
+beyondAnother(?far) :- ancestorOfBoth(?near), ancestor(?near, ?far) .
+closestAncestorOfBoth(?ancestor) :- ancestorOfBoth(?ancestor), not beyondAnother(?ancestor) .
+
+% "not" stands in front of an atom: a predicate with its arguments, as
+% in parent(?who, _). To turn around a comparison or a function, write
+% NOT(...) around it. CONTAINS is true if a text has another text in
+% it:
+notATanaka(?who) :- person(?who, ?name), NOT(CONTAINS(?name, "Tanaka")) .
+
+% A rule cannot ask that a fact is missing if this fact depends on what
+% the rule itself adds. Here, each rule asks about the facts of the
+% other one, so Nemo refuses them:
+% underage(?who) :- person(?who, _), not adult(?who) .
+% adult(?who) :- person(?who, _), not underage(?who) .
+
+@output noKnownParent, sameWithTilde, onlyChild, ancestorOfBoth, closestAncestorOfBoth, notATanaka .

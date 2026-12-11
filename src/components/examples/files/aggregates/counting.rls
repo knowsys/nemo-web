@@ -1,0 +1,51 @@
+%! Counting per group.
+%!
+%! An aggregate combines many values into one: #count counts them, and
+%! #min and #max give the smallest and the largest. A rule with an
+%! aggregate first finds all matches of its conditions, like any rule.
+%! It then puts the matches into groups, one for each value of the other
+%! variables in the fact that it adds, and adds one fact for each group.
+%!
+%! The example shows:
+%! - how #count, #min and #max give one value for each group,
+%! - how a rule with no other variable has a single group,
+%! - how to use several aggregates in one rule, and compute with them,
+%! - why a group without matches gets no fact, and how to give it a 0.
+
+person(alice, 1992) . person(bob, 1960) . person(cho, 1963) .
+person(daniel, 1934) . person(eiko, 1938) . person(finley, 1972) .
+person(hana, 1915) .
+
+parent(alice, bob) . parent(alice, cho) .
+parent(cho, daniel) . parent(cho, eiko) .
+parent(finley, eiko) . parent(eiko, hana) .
+
+% The other variable is ?parent, so there is a group for each parent:
+% the matches with that parent. #count(?child) counts the children in
+% the group. For eiko, these are cho and finley:
+children(?parent, #count(?child)) :- parent(?child, ?parent) .
+
+% It works the same on facts that rules add:
+ancestor(?who, ?parent) :- parent(?who, ?parent) .
+ancestor(?who, ?far) :- ancestor(?who, ?near), parent(?near, ?far) .
+descendants(?ancestor, #count(?who)) :- ancestor(?who, ?ancestor) .
+
+% The fact of this rule has no other variable, so all matches are one
+% group, and the rule adds one fact:
+earliestYear(#min(?year)) :- person(_, ?year) .
+
+% Other rules use that fact like any other. Who was born first?
+firstBorn(?who) :- earliestYear(?year), person(?who, ?year) .
+
+% A rule can have several aggregates, and compute with them. For each
+% parent: the number of children, the years in which the first and the
+% last were born, and the years between the two:
+childYears(?parent, #count(?child), #min(?year), #max(?year), #max(?year) - #min(?year)) :-
+    parent(?child, ?parent), person(?child, ?year) .
+
+% alice has no children, so no match has alice as ?parent: there is no
+% group for alice, and no fact children(alice, 0). A rule with "not"
+% adds the missing zeros:
+children(?who, 0) :- person(?who, _), not parent(_, ?who) .
+
+@output children, descendants, earliestYear, firstBorn, childYears .

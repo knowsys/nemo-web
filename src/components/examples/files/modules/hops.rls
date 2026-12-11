@@ -1,14 +1,17 @@
-%! Pairs of nodes within a number of hops of each other.
+%! Pairs that are within a number of steps of each other.
 %!
-%! This file is a module. A program uses it with `@use hops`, gives one
-%! of its own predicates as the input `edge`, can set the parameter
-%! `$limit`, and reads the output `within`.
+%! This file is a module. A program uses it with "@use hops", gives it
+%! one of its predicates as the input edge, can set the parameter
+%! $limit, and reads the output within.
 
+% any is the type of all values:
 @input edge(from: any, to: any) .
 @parameter $limit: int = 3 .
 
-hops(?x, ?y, 1) :- edge(?x, ?y) .
-hops(?x, ?z, ?n + 1) :- hops(?x, ?y, ?n), edge(?y, ?z), ?n < $limit .
-within(?x, ?y) :- hops(?x, ?y, _) .
+% hops(from, to, steps): to is some steps along the edges from from.
+hops(?from, ?to, 1) :- edge(?from, ?to) .
+hops(?from, ?to, ?steps + 1) :- hops(?from, ?middle, ?steps), edge(?middle, ?to), ?steps < $limit .
+
+within(?from, ?to) :- hops(?from, ?to, _) .
 
 @output within .

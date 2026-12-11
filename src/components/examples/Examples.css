@@ -1,24 +1,183 @@
+/* --- The list --- */
+
+.examples-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: 64vh;
+  font-size: 0.875rem;
+}
+
+/* On a narrow screen, the list stands above the example */
+@media (max-width: 767.98px) {
+  .examples-list {
+    max-height: 45vh;
+    margin-bottom: 1rem;
+  }
+}
+
+.examples-search {
+  flex: 0 0 auto;
+}
+
+.examples-list-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.examples-no-match {
+  margin: 0;
+  color: var(--bs-secondary-color);
+}
+
+.examples-part-name {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+/* The first part stands right below the search box */
+.examples-list-body > section:first-child > .examples-part-name {
+  margin-top: 0.25rem;
+}
+
+.examples-group-toggle,
+.examples-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  width: 100%;
+  border: 0;
+  border-radius: var(--bs-border-radius-sm);
+  background: none;
+  color: var(--bs-body-color);
+  text-align: left;
+}
+
+.examples-group-toggle {
+  padding: 0.25rem 0.375rem;
+  font-weight: 600;
+}
+
+.examples-group-toggle:hover:enabled,
+.examples-entry:hover {
+  background-color: var(--bs-secondary-bg);
+}
+
+.examples-group-toggle > i {
+  font-size: 0.75rem;
+}
+
+.examples-group-name {
+  flex: 1 1 auto;
+}
+
+.examples-group-count {
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--bs-secondary-color);
+}
+
+.examples-number {
+  flex: 0 0 auto;
+  color: var(--bs-secondary-color);
+  font-variant-numeric: tabular-nums;
+}
+
+.examples-entries {
+  margin: 0 0 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* Indented by the chevron of its group */
+.examples-entry {
+  padding: 0.25rem 0.375rem 0.25rem 1.5rem;
+}
+
+.examples-entry[aria-current="true"] {
+  background-color: var(--bs-primary-bg-subtle);
+}
+
+.examples-entry-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.examples-entry-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.examples-entry-name {
+  flex: 1 1 auto;
+}
+
+.examples-entry-title > i {
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color);
+}
+
+.examples-entry-summary,
+.examples-entry-line {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--bs-secondary-color);
+}
+
+/* A line of the program that a search found */
+.examples-entry-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- The example shown --- */
+
+.examples-preview-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.examples-preview-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.examples-preview-title > h5 {
+  margin: 0 0 0.25rem;
+}
+
+.examples-preview-title > p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+.examples-preview-note {
+  margin-left: 0.75rem;
+  white-space: nowrap;
+}
+
+.examples-preview-steps {
+  flex: 0 0 auto;
+}
+
 .examples-editor-container {
   display: flex;
   flex-direction: column;
-  height: 65vh;
+  height: 62vh;
   border: var(--bs-border-width) solid var(--bs-border-color);
 }
 
 .examples-editor {
   flex: 1 1 auto;
   min-height: 0;
-}
-
-.examples-list {
-  max-height: 70vh;
-  overflow-y: auto;
-}
-
-.examples-group-name {
-  margin-top: 0.5rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-size: 0.8rem;
-  color: var(--bs-secondary-color);
 }

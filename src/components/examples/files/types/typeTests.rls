@@ -1,30 +1,24 @@
-%! Testing values against a type: isType and asType.
+%! Testing a value against a type.
 %!
 %! Data from outside often has values of many kinds in one column.
-%! isType(value, type) is true if the value fits the type, which is
-%! written as in a declaration: a type name or any other type. The test
-%! looks into a tuple or a map at every level, however deeply nested.
-%! After the test, Nemo knows the type of the variable, so the value may
-%! go into a declared column.
-%!
-%! asType(value, type) tests nothing. It only gives a value another type
-%! name, so Nemo must already know that the value fits the type.
+%! isType(value, type) is true if the value fits the type. The type is
+%! written as in a declaration: a type name, or a type written out.
+%! isType looks at every part of a tuple or a map, however deep inside.
+%! After the test, Nemo knows that the value fits, so the value can go
+%! into a declared column.
 %!
 %! The example shows:
-%! - how isType keeps the values of a type, with a type name and with a
-%!   type written out,
-%! - that a declared column refuses values that were not tested (remove
-%!   a "%" to see the error),
-%! - that isType reads the value and not its type name (remove both "%"
-%!   to see the warning),
-%! - how asType lets a value under one type name be used under another.
-
-% --- isType ---
+%! - how isType keeps the values that fit a type,
+%! - that a declared column refuses values that were not tested,
+%! - how to write a type out in place of a type name,
+%! - that asType is no test.
+%!
+%! To try: remove the % before one of the two refused rules.
 
 @type numbers = nil() | cons(int, numbers) .
 @declare lists(numbers) .
 
-% Values of many kinds, as they may come from a file:
+% Values of many kinds, as a file may have them:
 raw(nil()) .
 raw(cons(1, cons(2, cons(3, nil())))) .
 raw(cons(1, cons(2, cons("three", nil())))) .
@@ -33,49 +27,22 @@ raw(42) .
 raw("text") .
 raw((3, "three")) .
 
-% Only the values that are lists of integers pass the test:
-lists(?x) :- raw(?x), isType(?x, numbers) .
-rejected(?x) :- raw(?x), NOT(isType(?x, numbers)) .
+% Only the lists of whole numbers pass the test:
+lists(?value) :- raw(?value), isType(?value, numbers) .
+others(?value) :- raw(?value), NOT(isType(?value, numbers)) .
 
-% Without the test, the values of raw might not be lists of integers:
-% lists(?x) :- raw(?x) .
+% Without the test, a value of raw might be no list of whole numbers,
+% so Nemo refuses this rule:
+% lists(?value) :- raw(?value) .
 
-% The type can be written out in place of a type name:
-pairs(?x) :- raw(?x), isType(?x, (int, string)) .
-scalars(?x) :- raw(?x), isType(?x, int | string) .
+% A type can be written out: (int, string) is a tuple of a whole number
+% and a text, and int | string is a whole number or a text:
+pairs(?value) :- raw(?value), isType(?value, (int, string)) .
+plain(?value) :- raw(?value), isType(?value, int | string) .
 
-% --- isType and type names ---
+% asType, from the example "Type names", tests nothing. It is only for
+% a value that Nemo knows to fit the type. A value of raw might not fit,
+% so Nemo refuses this rule:
+% lists(asType(?value, numbers)) :- raw(?value) .
 
-@type resource = iri .
-@type property = iri .
-
-% A value does not contain its type name. For a type name, isType tests
-% the type that the name stands for, here whether a value is an IRI. It
-% cannot find the properties among other IRIs, so Nemo warns that this
-% condition is always true:
-% word(alice) . word(knows) .
-% properties(?x) :- word(?x), isType(?x, property) .
-
-% --- asType ---
-
-@declare triple(subject: resource, property: property, object: any) .
-
-triple(alice, knows, bob) .
-triple(alice, name, "Alice") .
-triple(knows, label, "knows") .
-triple(name, label, "name") .
-
-% A property is described by triples of its own, in which it is the
-% subject. asType lets the property stand where a resource is expected:
-propertyLabel(?property, ?label) :-
-    triple(_, ?property, _), triple(asType(?property, resource), label, ?label) .
-
-% Without asType, ?property would be a property and a resource at once
-% (remove both "%" to see the error):
-% propertyLabel(?property, ?label) :-
-%     triple(_, ?property, _), triple(?property, label, ?label) .
-
-% asType does not test. The object might be a string, which is not an IRI:
-% broken(asType(?object, resource)) :- triple(_, name, ?object) .
-
-@output lists, rejected, pairs, scalars, propertyLabel .
+@output lists, others, pairs, plain .

@@ -1,39 +1,29 @@
-%! Two kinds of equality.
+%! Same value or same number.
 %!
-%! Nemo has two kinds of equality. `=` and `!=` check whether two values
-%! are the same term: identical, and of the same type. They work for any
-%! two values, and a variable that occurs twice in a rule also matches
-%! only the same term. `==` and `!==` compare what values stand for, as
-%! `=` does in SPARQL: numbers of different types, or dateTimes in
-%! different time zones, are equal if they stand for the same number or
-%! the same point in time. A number and a string cannot be compared in
-%! this way, so `==` gives no result for them, and Nemo warns about it.
+%! = and != ask whether two values are the same value. The whole number
+%! 20 and the double 20.0d are two values, but they stand for the same
+%! number. == and !== compare the numbers that the values stand for.
 %!
 %! The example shows:
-%! - how 1, 1.0d and 1f are three different terms but the same number,
-%! - how two dateTimes can be the same point in time but different terms,
-%! - how NaN ("not a number", a special double) is the same term as
-%!   itself, but not equal to itself as a number.
+%! - that = tells a whole number from a double,
+%! - that a variable used twice in a rule matches like =,
+%! - how == finds equal numbers of different kinds,
+%! - what == does with values that are not numbers.
 
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+% Two lists of the same stock. One has whole numbers and a text, the
+% other one has doubles and one whole number:
+counted(pens, 20) . counted(pads, 5) . counted(tape, 3) . counted(clips, "many") .
+listed(pens, 20.0d) . listed(pads, 6.0d) . listed(tape, 3) . listed(clips, 100.0d) .
 
-one(1) .
-one(1.0d) .
-one(1f) .
-one("1") .
+% ?count is used twice, so both facts must have the same value there.
+% 20 and 20.0d are not the same value, so this rule finds only tape:
+sameValue(?item) :- counted(?item, ?count), listed(?item, ?count) .
 
-sameTerm(?x, ?y) :- one(?x), one(?y), ?x = ?y .
-sameNumber(?x, ?y) :- one(?x), one(?y), ?x == ?y .
+% == compares the numbers, so it finds pens too:
+sameNumber(?item) :- counted(?item, ?count), listed(?item, ?other), ?count == ?other .
 
-instant("2024-03-01T12:00:00Z"^^xsd:dateTime) .
-instant("2024-03-01T13:00:00+01:00"^^xsd:dateTime) .
+% !== is the opposite of ==. A text is not a number, so "many" is not
+% equal to 100.0d, and the rule finds clips beside pads:
+otherNumber(?item) :- counted(?item, ?count), listed(?item, ?other), ?count !== ?other .
 
-sameInstant(?x, ?y) :- instant(?x), instant(?y), ?x == ?y, ?x != ?y .
-
-nan("NaN"^^xsd:double) .
-
-nanIsSameTerm(yes) :- nan(?x), ?x = ?x .
-nanIsEqual(yes) :- nan(?x), ?x == ?x .
-nanIsNotEqual(yes) :- nan(?x), ?x !== ?x .
-
-@output sameTerm, sameNumber, sameInstant, nanIsSameTerm, nanIsEqual, nanIsNotEqual .
+@output sameValue, sameNumber, otherNumber .

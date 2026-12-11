@@ -1,0 +1,48 @@
+%! Text.
+%!
+%! A text is written in quotes. Functions tidy texts, take them apart,
+%! put them together and test what they contain. A text can also carry
+%! a language tag, as in "Tee"@de, which says what language it is in.
+%!
+%! The example shows:
+%! - how to tidy a text,
+%! - how to take a text apart and put texts together,
+%! - how to test what a text contains,
+%! - how to choose texts by their language.
+
+% contact(name, mail address), as someone typed them:
+contact("  Alice Lee", "Alice@Example.org") .
+contact("Bob Lee ", "bob@example.org") .
+contact("Cho Tanaka", "cho.tanaka@example.com") .
+
+% STRTRIM removes the spaces at both ends. LCASE turns capital letters
+% into small ones, and UCASE small ones into capitals:
+tidy(STRTRIM(?name), LCASE(?mail)) :- contact(?name, ?mail) .
+
+% STRBEFORE gives the text before the first place where another text
+% occurs, and STRAFTER the text after it:
+names(?name, STRBEFORE(?name, " "), STRAFTER(?name, " ")) :- tidy(?name, _) .
+domain(?name, STRAFTER(?mail, "@")) :- tidy(?name, ?mail) .
+
+% SUBSTR gives a part of a text: here 1 letter, from position 1 on.
+% Positions start at 1. CONCAT puts texts together:
+initials(?name, CONCAT(SUBSTR(?first, 1, 1), SUBSTR(?last, 1, 1))) :-
+    names(?name, ?first, ?last) .
+
+% A text that starts with f has values in the places marked by { and }:
+greeting(f"Dear {?first}, we will write to {?mail}.") :-
+    names(?name, ?first, _), tidy(?name, ?mail) .
+
+% STRSTARTS, STRENDS and CONTAINS test a text:
+atExampleOrg(?name) :- tidy(?name, ?mail), STRENDS(?mail, "@example.org") .
+dotBeforeAt(?name) :- tidy(?name, ?mail), CONTAINS(STRBEFORE(?mail, "@"), ".") .
+
+% A text can carry a language tag. Wikidata, for one, has a name in
+% many languages for each of its things:
+label(tea, "tea"@en) . label(tea, "Tee"@de) . label(tea, "thé"@fr) .
+label(milk, "milk"@en) . label(milk, "Milch"@de) .
+
+% LANG gives the tag, and STR the text without it:
+german(?thing, STR(?label)) :- label(?thing, ?label), LANG(?label) = "de" .
+
+@output tidy, names, domain, initials, greeting, atExampleOrg, dotBeforeAt, german .

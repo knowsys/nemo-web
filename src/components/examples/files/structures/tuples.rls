@@ -1,0 +1,46 @@
+%! Tuples.
+%!
+%! A value can have parts. A tuple is a row of values in parentheses,
+%! such as (2, 3). It is one value: it fills one argument of a fact, and
+%! two tuples are the same value if all their parts are. A tuple can
+%! have a label in front, as in bus(7, "library", "station"), which says
+%! what kind of thing it describes.
+%!
+%! The example shows:
+%! - how a condition takes a tuple apart,
+%! - how a rule builds a tuple,
+%! - how a label tells tuples of several kinds apart,
+%! - how ?tuple[0], LENGTH and LABEL read a tuple.
+
+% place(name, position). A position on the town map is a tuple
+% (column, row):
+place("library", (2, 3)) . place("station", (2, 5)) . place("market", (4, 3)) .
+
+% A condition with variables inside a tuple takes it apart. A fixed
+% value or _ can stand in the place of a part too:
+column(?name, ?column) :- place(?name, (?column, _)) .
+inRow3(?name) :- place(?name, (_, 3)) .
+
+% A variable can also stand for a whole tuple:
+event("reading", (2, 3)) . event("concert", (4, 3)) .
+happensAt(?event, ?name) :- event(?event, ?position), place(?name, ?position) .
+
+% A rule builds a tuple in the same way, and can compute its parts:
+oneRowDown(?name, (?column, ?row + 1)) :- place(?name, (?column, ?row)) .
+
+% A tuple can have a label in front. These tuples describe ways to get
+% from one place to another, on foot or with a bus line:
+way(walk("library", "market")) .
+way(bus(7, "library", "station")) .
+way(bus(9, "station", "market")) .
+
+% A condition with a label matches only the tuples with this label and
+% this number of parts:
+busFrom(?line, ?from) :- way(bus(?line, ?from, _)) .
+
+% Functions read a tuple without taking it apart. LABEL gives the
+% label, LENGTH the number of parts, and ?way[0] the first part.
+% Positions in a tuple start at 0:
+described(LABEL(?way), LENGTH(?way), ?way[0]) :- way(?way) .
+
+@output column, inRow3, happensAt, oneRowDown, busFrom, described .

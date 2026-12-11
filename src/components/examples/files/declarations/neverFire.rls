@@ -1,0 +1,37 @@
+%! Rules that can never add a fact.
+%!
+%! Nemo works out what type of value each column holds, from the
+%! declarations, the facts and the rules. A rule that asks for a value
+%! that a column never holds cannot add a fact. Such a rule is most
+%! likely a mistake, for example two arguments in the wrong order. Nemo
+%! warns about it before the program runs: "this rule can never fire".
+%! The warning marks the place and says what does not fit.
+%!
+%! The example shows three such mistakes:
+%! - a fixed value in the wrong column,
+%! - one variable for two columns of different types,
+%! - a tuple taken apart in the wrong shape.
+%!
+%! To try: put the three rules right, until no warning is left.
+
+@declare person(name: string, born: int) .
+@declare town(name: string, position: (int, int)) .
+
+person("Alice Lee", 1992) . person("Bob Lee", 1960) . person("Cho Tanaka", 1960) .
+town("Dresden", (51, 13)) . town("Leipzig", (51, 12)) .
+
+% This rule fits the declarations:
+bornBefore1970(?name) :- person(?name, ?year), ?year < 1970 .
+
+% Here the arguments are the wrong way round. The first column of
+% person holds texts, never the number 1960:
+bornIn1960(?name) :- person(1960, ?name) .
+
+% In the second condition they are the wrong way round too. ?year
+% would have to be a whole number and a text at once:
+sameYear(?one, ?other) :- person(?one, ?year), person(?year, ?other), ?one != ?other .
+
+% A position has two parts, never three:
+row(?name, ?row) :- town(?name, (_, ?row, _)) .
+
+@output bornBefore1970, bornIn1960, sameYear, row .

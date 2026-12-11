@@ -1,0 +1,34 @@
+%! Values without a name.
+%!
+%! Sometimes a program knows that a thing exists, but not which one it
+%! is: every person has a mother, even where no fact names her. A rule
+%! can add a fact about such a thing. A variable written with !, as in
+%! !mother, stands for a new null: a value that stands for something
+%! unknown. The results show a null as _: and a number.
+%!
+%! The example shows:
+%! - how a rule with ! adds facts about things without a name,
+%! - that such a rule adds a null only where no value is known,
+%! - how a rule adds two facts at once,
+%! - how isNull tells nulls from other values.
+
+person(alice) . person(bob) . person(cho) .
+mother(alice, cho) . woman(cho) .
+
+% Every person has a mother, who is a woman. The rule adds two facts,
+% with a comma between them. For alice, the facts above say this
+% already. For bob and for cho, the rule adds a new null each:
+mother(?who, !mother), woman(!mother) :- person(?who) .
+
+% If the rule also added person(!mother), it would never come to an
+% end: each new mother would be a person, who needs a mother too.
+
+% A null works in rules like any other value. The mother of cho has no
+% name, but she is the grandmother of alice:
+grandmother(?who, ?grandmother) :- mother(?who, ?mother), mother(?mother, ?grandmother) .
+
+% isNull is true for a null:
+namedMother(?who, ?mother) :- mother(?who, ?mother), NOT(isNull(?mother)) .
+unnamedMother(?who) :- mother(?who, ?mother), isNull(?mother) .
+
+@output mother, woman, grandmother, namedMother, unnamedMother .

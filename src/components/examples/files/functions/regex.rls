@@ -1,0 +1,40 @@
+%! Regular expressions.
+%!
+%! A regular expression is a pattern for texts. In a pattern, ^ stands
+%! for the start of the text and $ for its end, . for any character and
+%! \d for a digit. A + says that the thing before it can come several
+%! times. REGEX tests whether a text fits a pattern, and REPLACE
+%! replaces every part of a text that fits it.
+%!
+%! The example shows:
+%! - how REGEX picks the texts that fit a pattern,
+%! - how REPLACE rewrites a text,
+%! - how the parts of a pattern in parentheses come back as $1, $2, ...,
+%! - how a flag changes what fits.
+
+entry("2024-03-15") . entry("1999-12-31") . entry("tomorrow") . entry("on 2024-03-15") .
+
+% The entries that are a date and nothing else: digits, a hyphen,
+% digits, a hyphen, digits. Without ^ and $, the pattern could fit a
+% part of the text, as in "on 2024-03-15":
+date(?entry) :- entry(?entry), REGEX(?entry, "^\d+-\d+-\d+$") .
+
+% REPLACE puts another text in the place of each part that fits:
+slashes(?date, REPLACE(?date, "-", "/")) :- date(?date) .
+
+% The parts of the pattern in parentheses are $1, $2 and $3 in the
+% new text. This turns year-month-day into day.month.year:
+dayFirst(?date, REPLACE(?date, "^(\d+)-(\d+)-(\d+)$", "$3.$2.$1")) :- date(?date) .
+
+% A third argument holds flags. With i, capital and small letters
+% count as the same:
+word("Hello") . word("hello") . word("HELP") . word("shell") .
+startsWithHel(?word) :- word(?word), REGEX(?word, "^hel", "i") .
+
+% With q, the pattern is a plain text: here the . is a dot, and no
+% longer any character:
+word("a.c") . word("abc") .
+anyInside(?word) :- word(?word), REGEX(?word, "a.c") .
+dotInside(?word) :- word(?word), REGEX(?word, "a.c", "q") .
+
+@output date, slashes, dayFirst, startsWithHel, anyInside, dotInside .

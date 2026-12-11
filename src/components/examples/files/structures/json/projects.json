@@ -1,0 +1,22 @@
+{
+  "updated": "2026-12-01",
+  "projects": [
+    {
+      "title": "Indexing",
+      "lead": "Ada",
+      "members": ["Ada", "Bea"],
+      "room": { "floor": 2, "door": "2.14" }
+    },
+    {
+      "title": "Helpdesk",
+      "lead": "Carl",
+      "members": ["Carl", "Dan", "Eve"],
+      "room": { "floor": 1, "door": "1.02" }
+    },
+    {
+      "title": "Archive",
+      "members": [],
+      "room": { "floor": 0, "door": "0.07" }
+    }
+  ]
+}

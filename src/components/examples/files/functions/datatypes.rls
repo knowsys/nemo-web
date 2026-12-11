@@ -1,0 +1,44 @@
+%! Datatypes and language tags.
+%!
+%! Data from the web has values of many kinds side by side. Functions
+%! such as isInteger and isString test what kind of value a rule has
+%! found. DATATYPE gives the kind as an IRI, the way RDF names it, and
+%! LANG gives the language tag of a text. Other functions turn a value
+%! into a text, and a text into a value of some kind.
+%!
+%! The example shows:
+%! - how to test the kind of a value,
+%! - how to get its datatype and its language tag,
+%! - how langMatches tests a language tag,
+%! - how to turn a value into a text and a text into a value.
+
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+value(42) . value(4.2) . value("text") . value("Text"@en) .
+value("2024-03-01"^^xsd:date) . value(alice) .
+
+% A whole number is a number too, so 42 gets two facts:
+kind(?value, "whole number") :- value(?value), isInteger(?value) .
+kind(?value, "number") :- value(?value), isNumeric(?value) .
+kind(?value, "text") :- value(?value), isString(?value) .
+kind(?value, "text with a language tag") :- value(?value), isLangString(?value) .
+kind(?value, "date") :- value(?value), isDate(?value) .
+kind(?value, "name") :- value(?value), isIri(?value) .
+
+% DATATYPE gives the datatype of a value. A name has none, so the rule
+% leaves the names out:
+datatype(?value, DATATYPE(?value)) :- value(?value), NOT(isIri(?value)) .
+
+% A language tag can have a second part for a country. langMatches
+% tests whether a tag belongs to a language, with or without this part:
+label("colour"@en-GB) . label("color"@en-US) . label("Farbe"@de) .
+english(?label, LANG(?label)) :- label(?label), langMatches(LANG(?label), "en") .
+
+% STR gives any value as a text:
+asText(?value, STR(?value)) :- value(?value) .
+
+% STRDT makes a value from a text and a datatype, and STRLANG makes a
+% text with a language tag:
+made(STRDT("2024-03-01", xsd:date), STRLANG("chat", "fr")) .
+
+@output kind, datatype, english, asText, made .

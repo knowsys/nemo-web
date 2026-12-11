@@ -1,0 +1,34 @@
+%! Names and prefixes.
+%!
+%! A name such as alice means what one program says about it. Data that
+%! is shared on the web needs names that mean the same thing in every
+%! file. For this, it uses IRIs: web addresses used as names. The next
+%! examples read data that is full of them. This one shows how to write
+%! them.
+%!
+%! The example shows:
+%! - how to write an IRI between < and >,
+%! - how @prefix gives a short form to long IRIs,
+%! - that the short form and the full IRI are the same value,
+%! - that a plain name such as alice is another value.
+
+% An IRI is written between < and >:
+fullName(<https://example.org/family/alice>, "Alice Lee") .
+fullName(<https://example.org/family/ann-marie>, "Ann-Marie Reed") .
+
+% A prefix stands for the start of an IRI. With this one, fam:alice is
+% a short way to write the first IRI above:
+@prefix fam: <https://example.org/family/> .
+
+parent(fam:alice, fam:bob) .
+parent(fam:ann-marie, fam:gus) .
+
+% The short form and the full IRI are the same value, so this rule
+% finds the full names of both children:
+childName(?name, ?parent) :- parent(?child, ?parent), fullName(?child, ?name) .
+
+% A plain alice is another value. For this fact, the rule above finds
+% no full name:
+parent(alice, bob) .
+
+@output childName .

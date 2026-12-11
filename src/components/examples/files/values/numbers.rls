@@ -1,47 +1,43 @@
-%! Integers, decimals, doubles and floats.
+%! Numbers.
 %!
-%! Numbers with a decimal point, such as 0.1, are exact decimals, so
-%! 0.1 + 0.2 is exactly 0.3. Doubles and floats are stored in binary, as
-%! in most programming languages, so 0.1d is only close to 0.1. They are
-%! written with a suffix (2.5d, 2.5f) or an exponent (2.5E0). Dividing two
-%! integers keeps the fractional part: 7 / 2 is 3.5. When numbers of
-%! different types are combined, the result has the type that comes later
-%! in the order integer, decimal, float, double.
+%! Nemo has whole numbers, decimals, doubles and floats. A decimal such
+%! as 0.1 is exact, so 0.1 + 0.2 is exactly 0.3. A double is the kind of
+%! number that most programming languages compute with: it is only
+%! close to the number that is written. A double has a d at the end, as
+%! in 0.1d, or an exponent, as in 2.5E3. A float is a double of half the
+%! size, which is less exact still. It has an f at the end, as in 0.1f.
 %!
 %! The example shows:
-%! - how to write the four types of numbers,
-%! - how arithmetic with decimals stays exact,
-%! - how division and arithmetic with mixed types behave,
-%! - how numbers of different types are compared by their exact values.
+%! - that sums of decimals are exact, and sums of doubles are not,
+%! - how many digits a float and a double keep,
+%! - what a division and a computation with numbers of two kinds give,
+%! - that whole numbers can be as large as needed.
 
-kinds(5, 2.5, 2.5d, 2.5f) .
-% DATATYPE names the type of each number with an IRI, a web address used
-% as a name:
-kindNames(DATATYPE(5), DATATYPE(2.5), DATATYPE(2.5d), DATATYPE(2.5f)) .
+% With decimals, the sum is 0.3. With doubles, it is
+% 0.30000000000000004d:
+sum(decimals, 0.1 + 0.2) .
+sum(doubles, 0.1d + 0.2d) .
 
-% With decimals, 0.1 + 0.2 is exactly three tenths; with doubles, not:
-total(decimal, 0.1 + 0.2) .
-total(double, 0.1d + 0.2d) .
-threeTenths(?kind) :- total(?kind, ?total), ?total == 0.3 .
+% A float keeps about 7 digits, and a double about 16:
+third(1.0f / 3, 1.0d / 3) .
 
-% A decimal result without a fractional part becomes an integer:
-whole(6.5 - 1.5) .
+% A division of whole numbers gives a whole number if nothing remains,
+% and a decimal otherwise. 1 / 3 has no end as a decimal, so Nemo
+% rounds it to 18 digits after the point:
+pair(8, 4) . pair(7, 2) . pair(1, 3) .
+quotient(?a, ?b, ?a / ?b) :- pair(?a, ?b) .
 
-% Dividing integers gives a decimal if the result is not whole:
-quotient(?x, ?y, ?x / ?y) :- pair(?x, ?y) .
-pair(7, 2) .
-pair(8, 4) .
-pair(-7, 2) .
+% A whole number and a decimal give an exact result. With a float, the
+% result is a float. With a double, it is a double, also for a float:
+mixed(1 + 0.5, 1 + 0.5f, 1 + 0.5d, 0.5f + 0.5d) .
 
-% With mixed types, the result has the later type in the order integer,
-% decimal, float, double:
-mixed(1 + 0.5, 1 + 0.5d, 0.5d + 0.5f) .
+% Many programming languages keep a whole number in 64 bits, where
+% 9223372036854775807 is the largest one. In Nemo, whole numbers have
+% no limit. factorial(n, f) says that f is 1 * 2 * ... * n. The rule
+% adds the factorials up to n = 25:
+factorial(0, 1) .
+factorial(?n + 1, ?f * (?n + 1)) :- factorial(?n, ?f), ?n < 25 .
 
-% Numbers of different types are compared by their exact values. The
-% decimal 0.3 is greater than the double 0.3d, which is really
-% 0.29999999999999998889...
-above(?a, ?b) :- number(?a, ?x), number(?b, ?y), ?x > ?y .
-number(decimal, 0.3) .
-number(double, 0.3d) .
+pastTheLimit(?n, ?f) :- factorial(?n, ?f), ?f > 9223372036854775807 .
 
-@output kinds, kindNames, total, threeTenths, whole, quotient, mixed, above .
+@output sum, third, quotient, mixed, pastTheLimit .

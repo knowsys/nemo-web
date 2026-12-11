@@ -1,0 +1,45 @@
+%! Reading a CSV file.
+%!
+%! Facts need not be written in the program. An import reads them from a
+%! file: each row of a CSV file becomes a fact, and each cell one of its
+%! arguments. The files read here, parents.csv and people.csv, are the
+%! input files of this example. You can open them in the Files list
+%! beside the editor.
+%!
+%! The example shows:
+%! - how @import reads the rows of a CSV file as facts,
+%! - how a format says what kind of value each column holds,
+%! - what happens to rows that do not fit the format,
+%! - that rules use imported facts like any other facts.
+%!
+%! To try: open people.csv, replace "unknown" by a year, and run the
+%! program again.
+
+% Each row of parents.csv has a child and one of its parents. Without a
+% format, a cell is read as it would be written in a program: alice is
+% a name, and 1992 would be a number.
+@import parent from csv { resource: "parents.csv" } .
+
+% Each row of people.csv has a person, their full name and their year
+% of birth. The format says how to read each column:
+% - any reads a cell as it would be written in a program, as above,
+% - string reads it as a text, whatever it holds,
+% - int reads it as a whole number.
+% Two rows do not fit. In row 7, "unknown" is not a number, and row 8
+% has only two cells. Nemo skips these rows, and warns "skipped 2
+% malformed rows in people.csv".
+@import person from csv { resource: "people.csv", format: (any, string, int) } .
+
+% skip leaves a column out. Without the years, row 7 fits. Row 8 is
+% still too short, so Nemo warns once more, of 1 malformed row:
+@import fullName from csv { resource: "people.csv", format: (any, string, skip) } .
+
+% Rules use the imported facts like the facts of a program:
+ancestor(?who, ?parent) :- parent(?who, ?parent) .
+ancestor(?who, ?far) :- ancestor(?who, ?near), parent(?near, ?far) .
+
+% hana is an ancestor of alice too, but row 8 was skipped, so there is
+% no fact person(hana, ...), and this rule adds no fact for her:
+ancestorOfAlice(?name, ?year) :- ancestor(alice, ?ancestor), person(?ancestor, ?name, ?year) .
+
+@output person, fullName, ancestorOfAlice .

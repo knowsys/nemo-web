@@ -1,0 +1,36 @@
+%! Imports that fit a declaration.
+%!
+%! A declaration checks imports too. Nemo accepts an import into a
+%! declared predicate only if the import cannot read a value of another
+%! type. The format of each column makes sure of this. The file read
+%! here, people.csv, is the input file of this example. You can open it
+%! in the Files list beside the editor.
+%!
+%! The example shows:
+%! - how the formats of an import fit the types of a declaration,
+%! - that Nemo refuses an import that could read other values,
+%! - how a condition after "where" makes such an import fit.
+%!
+%! To try: remove the % before the second import.
+
+% iri is the type of names such as alice:
+@declare person(id: iri, name: string, born: int) .
+
+% The formats iri, string and int read names, texts and whole numbers.
+% These are the declared types:
+@import person from csv { resource: "people.csv", format: (iri, string, int) } .
+
+% The format any reads a cell as it would be written in a program. A
+% cell of the first column could then be a number or a text, so Nemo
+% refuses this import:
+% @import person from csv { resource: "people.csv", format: (any, string, int) } .
+
+% isIri is true only for names. With this condition, no other value
+% gets through, and the import with any fits its declaration:
+@declare member(id: iri, name: string, born: int) .
+@import member(?id, ?name, ?born) from csv { resource: "people.csv",
+    format: (any, string, int) } where isIri(?id) .
+
+bornBefore1970(?name) :- person(name: ?name, born: ?year), ?year < 1970 .
+
+@output person, member, bornBefore1970 .

@@ -1,24 +1,25 @@
-%! A library of modules in a folder.
+%! A folder of modules.
 %!
-%! Module names follow the folders of the files: `@use graph::closure`
-%! reads the input file graph/closure.rls. The module graph/reach.rls,
-%! which is in the same folder, uses it with just `@use closure`. To use
-%! your own modules, add .rls files in the Files list beside the editor,
-%! with their folder in the name, such as graph/closure.rls.
+%! Modules can be kept in folders. The name of a module follows the
+%! path of its file: "@use graph::closure" reads the file
+%! graph/closure.rls. A module uses the modules of its own folder by
+%! their short names, so graph/reach.rls writes "@use closure". To use
+%! modules of your own, add .rls files in the Files list beside the
+%! editor, with the folder in the name, as in graph/closure.rls.
 %!
 %! The example shows:
-%! - how module names follow the folders of the input files,
-%! - how a module uses another module in the same folder.
+%! - how the name of a module follows the folders of its file,
+%! - how a module uses another module of the same folder.
 
-@use graph::closure { edge: follows } as social .
+% follows(who, whom):
+follows(ada, bob) . follows(bob, cho) . follows(cho, dan) . follows(eve, cho) .
+
+@use graph::closure { edge: follows } as network .
 @use graph::reach { edge: follows } as counted .
 
-follows(ada, bob) .
-follows(bob, cho) .
-follows(cho, ada) .
-follows(cho, dan) .
+% The pairs where a chain of follows leads from the first to the
+% second, and the number of people that each one reaches in this way:
+chain(?from, ?to) :- network::path(?from, ?to) .
+reach(?who, ?count) :- counted::reaches(?who, ?count) .
 
-reachable(?x, ?y) :- social::path(?x, ?y) .
-reachCount(?x, ?n) :- counted::reaches(?x, ?n) .
-
-@output reachable, reachCount .
+@output chain, reach .

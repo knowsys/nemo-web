@@ -1,0 +1,40 @@
+%! One type or another.
+%!
+%! A definition can list several types, with | between them.
+%! "@type place = city | village ." says that every city and every
+%! village is a place. A city can go into a column of places. A place
+%! cannot go into a column of cities, since it might be a village.
+%!
+%! The example shows:
+%! - how a type name takes in other type names,
+%! - how a condition on a column of cities shows that a place is a city,
+%! - which rules Nemo refuses.
+%!
+%! To try: remove the % before one of the two refused rules.
+
+@type city = iri .
+@type village = iri .
+@type place = city | village .
+
+@declare cities(city) .
+@declare villages(village) .
+@declare places(place) .
+
+cities(dresden) . cities(leipzig) .
+villages(moritzburg) .
+
+% Every city and every village is a place:
+places(?place) :- cities(?place) .
+places(?place) :- villages(?place) .
+
+% A place that is also in cities is a city. Hover over ?place to see
+% that it is a city in this rule:
+cityAgain(?place) :- places(?place), cities(?place) .
+
+% A place might be a village, so Nemo refuses to put it into cities:
+% cities(?place) :- places(?place) .
+
+% And a city is never a village, so Nemo refuses this rule too:
+% both(?place) :- cities(?place), villages(?place) .
+
+@output places, cityAgain .

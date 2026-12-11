@@ -1,25 +1,33 @@
-%! Using a module twice.
+%! A module in its own file.
 %!
-%! Any Nemo program can be used by another program as a module. Its
-%! @input and @parameter lines say what the program that uses it gives
-%! it, and @output what the module gives back. Here, the module is the
-%! input file hops.rls, which `@use hops` reads. You can open it in the
-%! Files list beside the editor.
+%! Any program can be the module of another program. "@use hops" reads
+%! the file hops.rls, which is the input file of this example. You can
+%! open it in the Files list beside the editor. Its @input and
+%! @parameter lines say what a program gives to it, and its @output
+%! line says what it gives back.
 %!
 %! The example shows:
-%! - how to use a module with @use and give it its input and parameter,
-%! - how one module is used twice, under two names,
-%! - how to read the output of a module as name::predicate.
+%! - how @use reads a module from a file,
+%! - how @use sets a parameter of a module, or leaves it as it is,
+%! - how one module is used twice, with two values of a parameter,
+%! - that the other predicates of a module are its own.
 
+flight(berlin, dresden) . flight(dresden, prague) .
+flight(prague, vienna) . flight(vienna, budapest) .
+
+% hops.rls finds the towns that are within $limit steps of each other.
+% The module sets $limit to 3, and this use leaves it so:
+@use hops { edge: flight } as short .
+
+% This use sets $limit to 1:
 @use hops { edge: flight, $limit: 1 } as direct .
-@use hops { edge: flight, $limit: 3 } as short .
 
-flight(berlin, dresden) .
-flight(dresden, prague) .
-flight(prague, vienna) .
-flight(vienna, budapest) .
+trip(?from, ?to) :- short::within(?from, ?to) .
+nonstop(?from, ?to) :- direct::within(?from, ?to) .
 
-nonstop(?x, ?y) :- direct::within(?x, ?y) .
-trip(?x, ?y) :- short::within(?x, ?y) .
+% The module has a predicate hops that is no output. This hops is
+% another predicate. The module does not see its fact, so nonstop has
+% no fact for berlin and budapest:
+hops(berlin, budapest, 1) .
 
-@output nonstop, trip .
+@output trip, nonstop .

@@ -1,0 +1,34 @@
+%! Declarations and named arguments.
+%!
+%! A declaration gives each column of a predicate a name and a type.
+%! The type says what kind of value the column holds: string is the type
+%! of texts, int the type of whole numbers. Facts and conditions can
+%! then give their arguments by name, in any order, and a condition can
+%! leave out the columns that it does not need. Nemo checks every fact
+%! and every rule against the declaration.
+%!
+%! The example shows:
+%! - how @declare gives names and types to the columns of a predicate,
+%! - how to write facts and conditions with named arguments,
+%! - how a condition leaves out columns,
+%! - that a value of another type is an error.
+%!
+%! To try: remove the % before the last fact.
+
+@declare person(name: string, born: int, town: string) .
+
+person(name: "Alice Lee", born: 1992, town: "Dresden") .
+person(town: "Leipzig", name: "Bob Lee", born: 1960) .
+
+% Without names, the arguments stand in the order of the declaration:
+person("Cho Tanaka", 1963, "Leipzig") .
+
+% Conditions with names read only the columns that they name:
+bornBefore1970(?name) :- person(name: ?name, born: ?year), ?year < 1970 .
+livesIn(?name, ?town) :- person(town: ?town, name: ?name) .
+
+% The year of this fact is a text. The declaration asks for a whole
+% number, so Nemo refuses the fact:
+% person("Daniel Tanaka", "1934", "Erfurt") .
+
+@output bornBefore1970, livesIn .

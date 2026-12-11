@@ -1,48 +1,49 @@
-%! Which values an aggregate counts.
+%! Sums: each value once, or once per item.
 %!
-%! An aggregate, such as #sum or #count, combines many values into one. A
-%! rule with an aggregate gives one result for each group: here, for each
-%! kind of item. #sum(?p) adds each different value of ?p once per group:
-%! if two items have the same price, that price is added only once. To
-%! add the price once for every item, write #sum(?p per ?item). The value
-%! is then counted once for each different combination of the variables
-%! after `per`. #count() without a variable counts how often the
-%! conditions of the rule match.
+%! An aggregate works on the different values in a group, and takes each
+%! of them once. For #count, #min and #max this is what one expects. For
+%! a sum it is easy to get wrong: if two items cost the same,
+%! #sum(?price) adds that price only once. To add the price of every
+%! item, write #sum(?price per ?item). The price then counts once for
+%! each different item.
 %!
 %! The example shows:
-%! - how #sum adds up different values,
-%! - how `per` counts a value once per item, or once per item and day,
-%! - how #count() counts matches, and #count(per ...) combinations.
+%! - how #sum and #avg take each different value once,
+%! - how "per" makes a value count once per item, or per item and day,
+%! - how #count() counts the matches of a rule, and #count(per ...) the
+%!   different combinations of some variables.
 
-@declare price(item: iri, kind: iri, price: decimal) .
-
+% price(item, kind, price)
 price(apple, fruit, 2) .
 price(date, fruit, 2) .
 price(cherry, fruit, 5) .
 price(carrot, vegetable, 2) .
 price(leek, vegetable, 3) .
 
+% stocked(item, day, by whom)
 stocked(apple, monday, alice) .
 stocked(apple, monday, bob) .
 stocked(apple, tuesday, alice) .
 stocked(date, monday, alice) .
 stocked(cherry, monday, carol) .
 
-% Apple and date both cost 2, so 2 is added only once:
-distinctPrices(?kind, #sum(?p)) :- price(?item, ?kind, ?p) .
+% There is a group for each kind. apple and date both cost 2, so for
+% fruit the 2 is added only once: 2 + 5 = 7.
+differentPrices(?kind, #sum(?price)) :- price(?item, ?kind, ?price) .
 
-% The price of each item is added once:
-itemTotal(?kind, #sum(?p per ?item)) :- price(?item, ?kind, ?p) .
-itemAverage(?kind, #avg(?p per ?item)) :- price(?item, ?kind, ?p) .
+% With "per ?item", the price of each item is added: 2 + 2 + 5 = 9.
+itemTotal(?kind, #sum(?price per ?item)) :- price(?item, ?kind, ?price) .
+itemAverage(?kind, #avg(?price per ?item)) :- price(?item, ?kind, ?price) .
 
-% The price of each item is added once for every day it is in stock. No
-% vegetable is in stock, so vegetables get no result here and below:
-dailyValue(?kind, #sum(?p per ?item, ?day)) :- price(?item, ?kind, ?p), stocked(?item, ?day, _) .
+% The price of each item, added once for every day it is in stock. No
+% vegetable is in stock, so vegetables get no fact here and below:
+dailyValue(?kind, #sum(?price per ?item, ?day)) :-
+    price(?item, ?kind, ?price), stocked(?item, ?day, _) .
 
-% Apple was stocked twice on Monday, by Alice and by Bob. #count()
-% counts both matches. #count(per ?item, ?day) counts each pair of item
-% and day once, so it counts (apple, monday) once:
-matches(?kind, #count()) :- price(?item, ?kind, ?p), stocked(?item, ?day, ?by) .
-stockDays(?kind, #count(per ?item, ?day)) :- price(?item, ?kind, ?p), stocked(?item, ?day, ?by) .
+% apple was stocked twice on monday, by alice and by bob. #count()
+% counts both matches. #count(per ?item, ?day) counts each pair of an
+% item and a day once, so apple on monday counts once:
+matches(?kind, #count()) :- price(?item, ?kind, _), stocked(?item, ?day, ?by) .
+stockDays(?kind, #count(per ?item, ?day)) :- price(?item, ?kind, _), stocked(?item, ?day, ?by) .
 
-@output distinctPrices, itemTotal, itemAverage, dailyValue, matches, stockDays .
+@output differentPrices, itemTotal, itemAverage, dailyValue, matches, stockDays .

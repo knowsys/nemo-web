@@ -1,8 +1,0 @@
-{
-  "updated": "2026-12-01",
-  "projects": [
-    { "title": "Indexing", "lead": "Ada", "members": ["Ada", "Bea"] },
-    { "title": "Helpdesk", "lead": "Carl", "members": ["Carl"] },
-    { "title": "Archive", "members": [] }
-  ]
-}

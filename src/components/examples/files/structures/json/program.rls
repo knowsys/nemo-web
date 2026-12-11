@@ -1,0 +1,36 @@
+%! Reading JSON.
+%!
+%! A JSON document is made of objects, which have named parts, and of
+%! arrays, which are lists. An import reads an array of objects: each
+%! object becomes a fact. A part of an object can be an array or an
+%! object again. An array arrives as a tuple, and an object as a map.
+%! The file read here, projects.json, is the input file of this
+%! example. You can open it in the Files list beside the editor.
+%!
+%! The example shows:
+%! - how "path" finds the array of objects inside a document,
+%! - how "columns" picks the parts of each object by their keys,
+%! - how an array arrives as a tuple and an object as a map,
+%! - how "?" reads a missing part as a null.
+
+% The projects are the array under the key "projects" of the document.
+% "columns" lists the keys to read from each project. The members of a
+% project are an array and its room is an object. The format any takes
+% each value as it comes:
+@import project from json { resource: "projects.json", path: "/projects",
+    columns: ("title", "members", "room"), format: (string, any, any) } .
+
+% The members are a tuple:
+teamSize(?title, LENGTH(?members)) :- project(?title, ?members, _) .
+
+% The room is a map. Its keys are texts, as in the file:
+floor(?title, ?room["floor"]) :- project(?title, _, ?room) .
+
+% The project Archive has no lead. As for an empty cell of a CSV file,
+% "string?" reads the missing value as a null:
+@import lead from json { resource: "projects.json", path: "/projects",
+    columns: ("title", "lead"), format: (string, string?) } .
+
+withoutLead(?title) :- lead(?title, ?lead), isNull(?lead) .
+
+@output project, teamSize, floor, lead, withoutLead .
