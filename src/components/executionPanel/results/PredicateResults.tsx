@@ -1,13 +1,35 @@
-import { ClipboardEvent, useEffect, useState, useContext } from "react";
+import {
+  ClipboardEvent,
+  Fragment,
+  useEffect,
+  useState,
+  useContext,
+} from "react";
+import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import "./PredicateResults.css";
-import { Button, Form, Pagination, Table } from "react-bootstrap";
+import {
+  Button,
+  ButtonGroup,
+  Dropdown,
+  Form,
+  Pagination,
+  Table,
+} from "react-bootstrap";
 import { Icon } from "../../Icon";
 import { NemoSessionIdContext } from "../../../nemoSessionIdContext";
 import { useNemoWorkerRef } from "../../../NemoWorkerContext/NemoWorkerContext";
 import type { NemoRow } from "../../../nemoWorker/NemoRunner";
+import type { Diagnostic, ExportFormat } from "../../../nemoWorker/nemoWASM";
+import { useStoredState } from "../../workspace/useStoredState";
 import { TermView } from "./TermView";
 import { downloadPredicate } from "../downloadPredicate";
+import {
+  canWriteColumns,
+  DOWNLOAD_FORMATS,
+  DOWNLOAD_MENU,
+  isExportFormat,
+} from "../downloadFormats";
 import { separated } from "../separated";
 
 /**
@@ -68,11 +90,14 @@ interface PageRows {
 export interface PredicateResultsProps {
   predicate: string;
   numberOfRows: number;
+  /** Receives the warnings of a download, such as one about facts that its format cannot write */
+  onWarnings: (warnings: Diagnostic[]) => void;
 }
 
 export function PredicateResults({
   predicate,
   numberOfRows,
+  onWarnings,
 }: PredicateResultsProps) {
   const { t } = useTranslation("executionPanel");
   const nemoSessionId = useContext(NemoSessionIdContext);
@@ -82,6 +107,12 @@ export function PredicateResults({
   const [columnTypes, setColumnTypes] = useState<string[] | undefined>();
   const [page, setPage] = useState<number>(0);
   const [rowsPerPage, setRowsPerPage] = useState<number>(100);
+  // The format of the last download, which the main part of the download button offers
+  const [lastFormat, setLastFormat] = useStoredState<ExportFormat>(
+    "nemo-web.downloadFormat",
+    "csv",
+    isExportFormat,
+  );
   const numberOfPages =
     numberOfRows <= 0 ? 1 : Math.ceil(numberOfRows / rowsPerPage);
   // Rows of another predicate are not shown while those of this one load
@@ -139,13 +170,28 @@ export function PredicateResults({
       ? separated(firstRow)
       : `${separated(firstRow)}–${separated(lastRow)}`;
 
-  const download = async () => {
+  // The number of values in each row, which an RDF format must match
+  const columns = rows.length > 0 ? rows[0].terms.length : 0;
+  // The main part of the download button offers the last format if it can write these rows, and
+  // CSV otherwise
+  const buttonFormat = canWriteColumns(lastFormat, columns)
+    ? lastFormat
+    : "csv";
+  const buttonLabel = t("download", {
+    format: DOWNLOAD_FORMATS[buttonFormat].label,
+    interpolation: { escapeValue: false },
+  });
+
+  const download = async (format: ExportFormat) => {
     const worker = workerRef?.current;
     if (worker === undefined) {
       return;
     }
     try {
-      await downloadPredicate(worker, predicate);
+      const warnings = await downloadPredicate(worker, predicate, format);
+      if (warnings.length > 0) {
+        onWarnings(warnings);
+      }
     } catch (error) {
       console.error("[PredicateResults] Cannot download the results", error);
     }
@@ -290,17 +336,61 @@ export function PredicateResults({
               </Form.Select>
             </div>
           )}
-          <Button
-            variant="outline-secondary"
-            size="sm"
+          <Dropdown
+            as={ButtonGroup}
+            drop="up"
+            align="end"
             className="results-download"
-            title={t("download")}
-            aria-label={t("download")}
-            onClick={download}
           >
-            <Icon name="download" me="1" />
-            CSV
-          </Button>
+            <Button
+              variant="outline-secondary"
+              size="sm"
+              title={buttonLabel}
+              aria-label={buttonLabel}
+              onClick={() => download(buttonFormat)}
+            >
+              <Icon name="download" me="1" />
+              {DOWNLOAD_FORMATS[buttonFormat].label}
+            </Button>
+            <Dropdown.Toggle
+              split
+              variant="outline-secondary"
+              size="sm"
+              title={t("downloadFormat")}
+              aria-label={t("downloadFormat")}
+            />
+            {/* In the body of the page: inside the panel, the menu would be cut off where the
+                panel scrolls, and the editor would cover what reaches above the panel */}
+            {createPortal(
+              <Dropdown.Menu className="results-download-menu">
+                {DOWNLOAD_MENU.map(({ format, label, group }, index) => {
+                  const startsGroup =
+                    index === 0 || group !== DOWNLOAD_MENU[index - 1].group;
+                  return (
+                    <Fragment key={format}>
+                      {startsGroup && index > 0 && <Dropdown.Divider />}
+                      {startsGroup && group === "rdf" && (
+                        <Dropdown.ItemText className="results-download-note">
+                          {t("rdfColumns")}
+                        </Dropdown.ItemText>
+                      )}
+                      <Dropdown.Item
+                        as="button"
+                        disabled={!canWriteColumns(format, columns)}
+                        onClick={() => {
+                          setLastFormat(format);
+                          download(format);
+                        }}
+                      >
+                        {label}
+                      </Dropdown.Item>
+                    </Fragment>
+                  );
+                })}
+              </Dropdown.Menu>,
+              document.body,
+            )}
+          </Dropdown>
         </div>
       </>
     )
