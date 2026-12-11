@@ -116,7 +116,7 @@ export const exampleParts: ExamplePart[] = [
         ],
       },
       {
-        name: "Reading data",
+        name: "Reading and writing data",
         examples: [
           {
             name: "Reading a CSV file",
@@ -131,6 +131,12 @@ export const exampleParts: ExamplePart[] = [
               "Find columns by their header, read empty cells, and keep only some rows.",
             program: "data/headers/program.rls",
             inputs: ["data/headers/staff.csv"],
+          },
+          {
+            name: "Writing results to a file",
+            summary:
+              "Say with @export how the facts of a predicate are written, and download the file.",
+            program: "data/export.rls",
           },
         ],
       },

@@ -1,0 +1,55 @@
+%! Writing results to a file.
+%!
+%! A program can also say how its results are written to files. An
+%! export names a predicate and a file format. In a CSV file, each fact
+%! of the predicate becomes a row. On this page, the results of an
+%! exported predicate have a button that downloads its file.
+%!
+%! The example shows:
+%! - how @export writes the facts of a predicate to a CSV file,
+%! - how "resource" names the file and "columns" writes a header,
+%! - how a format says how to write each column,
+%! - how an export writes a JSON file.
+%!
+%! To try: replace csv by tsv in the first export and run the program
+%! again. The button of ancestor now downloads ancestor.tsv, with a tab
+%! between the values of a row.
+
+person(alice, "Alice Lee", 1992) .
+person(bob, "Bob Lee", 1960) .
+person(cho, "Cho Tanaka", 1963) .
+person(daniel, "Daniel Tanaka", 1934) .
+person(eiko, "Eiko Tanaka", 1938) .
+
+parent(alice, bob) .
+parent(alice, cho) .
+parent(cho, daniel) .
+parent(cho, eiko) .
+
+ancestor(?who, ?parent) :- parent(?who, ?parent) .
+ancestor(?who, ?far) :- ancestor(?who, ?near), parent(?near, ?far) .
+
+grandparent(?name, ?grandparentName) :-
+    parent(?who, ?parent), parent(?parent, ?grandparent),
+    person(?who, ?name, _), person(?grandparent, ?grandparentName, _) .
+
+% Each fact of ancestor becomes a row of the file, such as alice,bob.
+% The file is named after the predicate: ancestor.csv. An exported
+% predicate is shown among the results, as if @output named it.
+@export ancestor to csv .
+
+% "resource" gives the file another name. "columns" writes a header: a
+% first row with the names of the columns. The format says how to write
+% each column, as it says for an import how to read one:
+% - any writes a value as it would be written in a program,
+% - string writes a text as it is, without its quotes,
+% - int writes a whole number.
+% So the header is id,name,born, and the row of alice is
+% alice,Alice Lee,1992.
+@export person to csv { resource: "people.csv",
+    columns: ("id", "name", "born"), format: (any, string, int) } .
+
+% An export can write other file formats too. In a JSON file, each
+% fact is a record, and "columns" names its values:
+% {"person": "Alice Lee", "grandparent": "Daniel Tanaka"}
+@export grandparent to json { columns: ("person", "grandparent") } .
