@@ -157,9 +157,10 @@ export function Examples({ onExampleChange }: ExamplesProps) {
       const [program, ...inputs] = files;
       onExampleChange({
         programText: program.text,
-        inputs: inputs.map(({ resource, text }) =>
-          textInputFile(resource, text),
-        ),
+        inputs: inputs.map(({ resource, text }) => ({
+          ...textInputFile(resource, text),
+          isOpenedWhenAdded: true,
+        })),
       });
     });
 

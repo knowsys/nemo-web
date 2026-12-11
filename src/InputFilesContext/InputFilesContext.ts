@@ -18,6 +18,11 @@ export interface InputFile {
    * checks the program against it, any other file's when the editor opens it
    */
   text?: string;
+  /**
+   * Whether the editor opens the file when it is added, as it does a module: so for the files of
+   * an example, which are there to be read
+   */
+  isOpenedWhenAdded?: boolean;
 }
 
 /**

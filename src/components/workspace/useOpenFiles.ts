@@ -33,8 +33,9 @@ function isSameOrder(a: string[], b: string[]) {
 /**
  * Keeps track of the files open in the editor
  *
- * Modules open as they are added: they are the files to edit. Data files open only when the user
- * opens them, so that adding many of them does not flood the tabs. The tab of a removed file closes.
+ * Modules open as they are added: they are the files to edit. So do the files that ask for it,
+ * such as those of an example. Other data files open only when the user opens them, so that adding
+ * many of them does not flood the tabs. The tab of a removed file closes.
  */
 export function useOpenFiles(inputs: InputFile[]): OpenFiles {
   const [state, setState] = useState<OpenFilesState>({
@@ -45,10 +46,11 @@ export function useOpenFiles(inputs: InputFile[]): OpenFiles {
 
   useEffect(() => {
     const ids = new Set(inputs.map((input) => input.id));
-    const addedModules = inputs
+    const addedToOpen = inputs
       .filter(
         (input) =>
-          !knownIdsRef.current.has(input.id) && isModuleFile(input.resource),
+          !knownIdsRef.current.has(input.id) &&
+          (isModuleFile(input.resource) || input.isOpenedWhenAdded),
       )
       .map((input) => input.id);
     knownIdsRef.current = ids;
@@ -57,7 +59,7 @@ export function useOpenFiles(inputs: InputFile[]): OpenFiles {
         (id) => id === PROGRAM_ID || ids.has(id),
       );
       const openIds = kept.concat(
-        addedModules.filter((id) => !kept.includes(id)),
+        addedToOpen.filter((id) => !kept.includes(id)),
       );
       const activeId = openIds.includes(previous.activeId)
         ? previous.activeId
