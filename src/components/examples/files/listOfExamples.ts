@@ -226,7 +226,8 @@ export const exampleParts: ExamplePart[] = [
           },
           {
             name: "Lists",
-            summary: "Tuples as lists: grown with APPEND, read by position.",
+            summary:
+              "Tuples as lists: grown with APPEND, read by position, cut with SUBTUPLE.",
             program: "structures/lists.rls",
           },
           {

@@ -7,7 +7,7 @@
 %!
 %! The example shows:
 %! - how a rule builds a list with APPEND,
-%! - how ?list[1] and LENGTH read a list,
+%! - how ?list[1], LENGTH and SUBTUPLE read a list,
 %! - how rules go through a list, value by value.
 
 % leg(from, to): the direct trains of a small railway.
@@ -26,6 +26,12 @@ trip(?from, ?next, APPEND(?stops, ?next)) :- trip(?from, ?to, ?stops), leg(?to, 
 secondStop(?from, ?stops[1]) :- trip(?from, frankfurt, ?stops) .
 numberOfStops(?from, LENGTH(?stops)) :- trip(?from, frankfurt, ?stops) .
 
+% SUBTUPLE(list, start, length) takes a part of a list: the values from
+% a position on, as many as the length says. Without a length, the part
+% goes on to the end. via(from, towns) gives the towns between the first
+% and the last stop:
+via(?from, SUBTUPLE(?stops, 1, LENGTH(?stops) - 2)) :- trip(?from, frankfurt, ?stops) .
+
 % To go through a list, a rule goes from each position to the next one,
 % up to the last. stop(from, position, town) gives each stop on the way
 % to frankfurt a fact of its own:
@@ -34,4 +40,4 @@ stop(?from, ?next, ?stops[?next]) :-
     stop(?from, ?position, _), trip(?from, frankfurt, ?stops),
     ?position < LENGTH(?stops) - 1, ?next = ?position + 1 .
 
-@output trip, secondStop, numberOfStops, stop .
+@output trip, secondStop, numberOfStops, via, stop .
