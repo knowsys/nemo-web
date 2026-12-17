@@ -53,7 +53,7 @@ next(?event, ?next) :-
 sameWinnerAsPrevious(?event) :- next(?previous, ?event), winner(?event, ?winner), winner(?previous, ?winner) .
 %%% A streak starts at an event if it does not have the same winner as
 %%% the previous one:
-streakStart(?event) :- sportsEvent(?event), ~sameWinnerAsPrevious(?event) .
+streakStart(?event) :- sportsEvent(?event), not sameWinnerAsPrevious(?event) .
 
 %%% The start of a streak is on the streak:
 onStreak(?start, ?start) :- streakStart(?start) .

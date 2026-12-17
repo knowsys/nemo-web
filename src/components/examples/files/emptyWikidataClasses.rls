@@ -64,7 +64,7 @@ subclassOfOrEqual(?class1, ?class2) :- subclassOfPlus(?class1, ?class2) .
 % because they are their own superclass:
    empty(?emptyClass, ?class1, ?class2) :- subclassOfOrEqual(?emptyClass, ?class1), subclassOfOrEqual(?emptyClass, ?class2), disjointClasses(?class1, ?class2).
         hasEmptySuperClass(?emptyClass) :- subclassOfPlus(?emptyClass, ?superClass), empty(?superClass, _, _) .
-emptyMax(?emptyClass, ?class1, ?class2) :- empty(?emptyClass, ?class1, ?class2), ~hasEmptySuperClass(?emptyClass) .
+emptyMax(?emptyClass, ?class1, ?class2) :- empty(?emptyClass, ?class1, ?class2), not hasEmptySuperClass(?emptyClass) .
  emptyOnCycle(?class, ?class1, ?class2) :- empty(?class, ?class1, ?class2), subclassOfPlus(?class, ?class) .
 
 % The English names of the classes, and the results with these names:

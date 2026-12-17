@@ -28,7 +28,7 @@ mother(?who, !mother), woman(!mother) :- person(?who) .
 grandmother(?who, ?grandmother) :- mother(?who, ?mother), mother(?mother, ?grandmother) .
 
 % isNull is true for a null:
-namedMother(?who, ?mother) :- mother(?who, ?mother), NOT(isNull(?mother)) .
+namedMother(?who, ?mother) :- mother(?who, ?mother), not isNull(?mother) .
 unnamedMother(?who) :- mother(?who, ?mother), isNull(?mother) .
 
 @output mother, woman, grandmother, namedMother, unnamedMother .

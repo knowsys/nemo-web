@@ -7,7 +7,7 @@
 %! The example shows:
 %! - how "not" asks that there is no such fact,
 %! - how a rule finds the closest of several ancestors,
-%! - how NOT(...) turns a comparison or a function around,
+%! - how "not" turns a comparison or a function around,
 %! - which rules with "not" Nemo refuses.
 %!
 %! To try: remove the % before the last two rules.
@@ -25,10 +25,6 @@ parent(finley, eiko) . parent(eiko, hana) .
 % for them, whatever its second argument.
 noKnownParent(?who) :- person(?who, _), not parent(?who, _) .
 
-% ~ is a short way to write "not". The complete programs among the
-% examples use it:
-sameWithTilde(?who) :- person(?who, _), ~parent(?who, _) .
-
 sibling(?a, ?b) :- parent(?a, ?parent), parent(?b, ?parent), ?a != ?b .
 onlyChild(?who) :- parent(?who, _), not sibling(?who, _) .
 
@@ -41,11 +37,9 @@ ancestorOfBoth(?ancestor) :- ancestor(alice, ?ancestor), ancestor(finley, ?ances
 beyondAnother(?far) :- ancestorOfBoth(?near), ancestor(?near, ?far) .
 closestAncestorOfBoth(?ancestor) :- ancestorOfBoth(?ancestor), not beyondAnother(?ancestor) .
 
-% "not" stands in front of an atom: a predicate with its arguments, as
-% in parent(?who, _). To turn around a comparison or a function, write
-% NOT(...) around it. CONTAINS is true if a text has another text in
-% it:
-notATanaka(?who) :- person(?who, ?name), NOT(CONTAINS(?name, "Tanaka")) .
+% "not" also turns around a comparison or a function that is true or
+% false. CONTAINS is true if a text has another text in it:
+notATanaka(?who) :- person(?who, ?name), not CONTAINS(?name, "Tanaka") .
 
 % A rule cannot ask that a fact is missing if this fact depends on what
 % the rule itself adds. Here, each rule asks about the facts of the
@@ -53,4 +47,4 @@ notATanaka(?who) :- person(?who, ?name), NOT(CONTAINS(?name, "Tanaka")) .
 % underage(?who) :- person(?who, _), not adult(?who) .
 % adult(?who) :- person(?who, _), not underage(?who) .
 
-@output noKnownParent, sameWithTilde, onlyChild, ancestorOfBoth, closestAncestorOfBoth, notATanaka .
+@output noKnownParent, onlyChild, ancestorOfBoth, closestAncestorOfBoth, notATanaka .

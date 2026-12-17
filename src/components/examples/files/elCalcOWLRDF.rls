@@ -76,8 +76,8 @@ synIntersection(?L1,?C1,?L2), auxClass(?L1) :-
 synIntersection(?L1,?C1,?C2), auxClass(?L1) :-
 	nonfirst(?L1), next(?L1,?L2), last(?L2), in(?L1,?C1), in(?L2,?C2) .
 
-% All other classes are named classes (~ means "not"):
-namedClass(?X) :- class(?X), ~auxClass(?X) .
+% All other classes are named classes:
+namedClass(?X) :- class(?X), not auxClass(?X) .
 
 % The same class expression can appear in many places, each time as a
 % different helper node. So that the reasoning handles it only once, each

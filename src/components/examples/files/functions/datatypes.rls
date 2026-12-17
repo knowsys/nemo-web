@@ -27,7 +27,7 @@ kind(?value, "name") :- value(?value), isIri(?value) .
 
 % DATATYPE gives the datatype of a value. A name has none, so the rule
 % leaves the names out:
-datatype(?value, DATATYPE(?value)) :- value(?value), NOT(isIri(?value)) .
+datatype(?value, DATATYPE(?value)) :- value(?value), not isIri(?value) .
 
 % A language tag can have a second part for a country. langMatches
 % tests whether a tag belongs to a language, with or without this part:

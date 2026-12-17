@@ -10,7 +10,7 @@
 %! - how to import data with SPARQL queries,
 %! - how to use parameters to define values that matter to a program,
 %! - how to count generations to keep a search small,
-%! - how to use negation (~) to leave out some of the facts a rule finds,
+%! - how to use negation (not) to leave out some of the facts a rule finds,
 %! - how to choose the predicates that the output shows.
 
 % Wikidata names things by IRIs, which look like web addresses. A prefix
@@ -65,9 +65,9 @@ ancestorOfBoth(?qid, ?name) :-
   wdLabel(?qid, ?name) .
 
 % Most common ancestors are parents of other common ancestors. To keep
-% only the most recent ones, leave those out. ~ means "not":
+% only the most recent ones, leave those out:
 ancestorOfAncestorOfBoth(?parent) :- ancestorOfBoth(?child, _), wdParent(?child, ?parent) .
-mostRecentAncestorOfBoth(?qid, ?name) :- ancestorOfBoth(?qid, ?name), ~ancestorOfAncestorOfBoth(?qid) .
+mostRecentAncestorOfBoth(?qid, ?name) :- ancestorOfBoth(?qid, ?name), not ancestorOfAncestorOfBoth(?qid) .
 
 % Show only these predicates in the output:
 @output ancestorOfBoth .

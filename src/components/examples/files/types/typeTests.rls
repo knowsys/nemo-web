@@ -29,7 +29,7 @@ raw((3, "three")) .
 
 % Only the lists of whole numbers pass the test:
 lists(?value) :- raw(?value), isType(?value, numbers) .
-others(?value) :- raw(?value), NOT(isType(?value, numbers)) .
+others(?value) :- raw(?value), not isType(?value, numbers) .
 
 % Without the test, a value of raw might be no list of whole numbers,
 % so Nemo refuses this rule:

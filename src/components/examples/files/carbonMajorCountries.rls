@@ -82,10 +82,10 @@ orgIdFromLEI(?org,?id) :- cmData(_,?org,_,?lei,_), ?lei!="", wdLegalEntityId(?id
 
 % 2. Find the other organisations by their English name. A name that
 %    matches more than one Wikidata item is ambiguous and is not used:
-   businessId(?org,?id) :- cmData(_,?org,_,?lei,_), ~orgIdFromLEI(?org,_),
+   businessId(?org,?id) :- cmData(_,?org,_,?lei,_), not orgIdFromLEI(?org,_),
                            wdBusiness(?id, STRLANG(?org,"en")) .
     ambiguousName(?org) :- businessId(?org,?id1), businessId(?org,?id2), ?id1!=?id2 .
-orgIdFromName(?org,?id) :- businessId(?org,?id), ~ambiguousName(?org) .
+orgIdFromName(?org,?id) :- businessId(?org,?id), not ambiguousName(?org) .
 
 % 3. The country of every organisation found on Wikidata:
 orgId(?org,?qid) :- orgIdFromLEI(?org,?qid) .
@@ -99,7 +99,7 @@ orgCountry(?org,?countryId) :- orgId(?org,?qid), wdCountry(?qid,?countryId) .
 countryEmissionsPerYear(#sum(?Mtco2eq per ?org),STR(?countryLabel)) :-
     cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), orgCountry(?org,?countryId), wdLabel(?countryId,?countryLabel) . 
 countryEmissionsPerYear(#sum(?Mtco2eq per ?org),"MISSING COUNTRY") :-
-    cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), ~orgCountry(?org,_) . 
+    cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), not orgCountry(?org,_) . 
 
 % 5. Lists of the organisations by how they were matched, to see where
 %    the matching failed or only partly worked. REGEX checks that a
@@ -114,16 +114,16 @@ matchedOrgsWithUnmatchingLEI(?Mtco2eq,?org,?lei,?type,STR(?countryLabel),?qid) :
     orgCountry(?org,?countryId), wdLabel(?countryId,?countryLabel) .
 matchedOrgsWithoutLEI(?Mtco2eq,?org,?lei,?type,STR(?countryLabel),?qid) :-
     cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), orgIdFromName(?org,?qid),
-    ~matchedOrgsWithUnmatchingLEI(?Mtco2eq,?org,?lei,?type,_,_),
+    not matchedOrgsWithUnmatchingLEI(?Mtco2eq,?org,?lei,?type,_,_),
     orgCountry(?org,?countryId), wdLabel(?countryId,?countryLabel) .
 missingCountryOrgs(?Mtco2eq,?org,?lei,?type,?qid) :-
-    cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), orgId(?org,?qid), ~orgCountry(?org,_) .
+    cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), orgId(?org,?qid), not orgCountry(?org,_) .
 unmatchedOrgsWithLEI(?Mtco2eq,?org,?lei,?type) :-
-    cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), ~orgId(?org,_),
+    cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), not orgId(?org,_),
     REGEX(?lei,"[0-9A-Z]{18}[0-9]{2}") . 
 unmatchedOrgsWithoutLEI(?Mtco2eq,?org,?lei,?type) :-
-    cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), ~orgId(?org,_),
-    ~unmatchedOrgsWithLEI(?Mtco2eq,?org,?lei,?type) .
+    cmData($yearOfInterest,?org,?type,?lei,?Mtco2eq), not orgId(?org,_),
+    not unmatchedOrgsWithLEI(?Mtco2eq,?org,?lei,?type) .
 
 
 @output countryEmissionsPerYear .
