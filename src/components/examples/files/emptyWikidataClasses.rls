@@ -24,10 +24,13 @@
 @prefix p: <http://www.wikidata.org/prop/> .
 @prefix wikibase: <http://wikiba.se/ontology#> .
 
-%%% The SPARQL service for Wikidata. To use QLever's copy of Wikidata,
-%%% put a % before the first line and remove the % before the second:
-@parameter $sparqlService = <https://query.wikidata.org/sparql> .
-% @parameter $sparqlService = <https://qlever.dev/api/wikidata> .
+%%% The SPARQL service for Wikidata: query-next.wikidata.org, the next
+%%% version of Wikidata's query service, which answers faster than the
+%%% current one. To use another, put a % before the first line and
+%%% remove the % before another:
+@parameter $sparqlService = <https://query-next.wikidata.org/sparql> .
+% @parameter $sparqlService = <https://query.wikidata.org/sparql> . % the current service
+% @parameter $sparqlService = <https://qlever.dev/api/wikidata> . % QLever's copy of Wikidata
 
 %%% wdTriple(subject, property, value) gives access to every triple of
 %%% Wikidata. Nemo asks only for the triples that the rules look for:

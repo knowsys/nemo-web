@@ -159,7 +159,7 @@ export const exampleParts: ExamplePart[] = [
           {
             name: "Common ancestors from Wikidata",
             summary:
-              "Ask Wikidata for the parents of Charles and Emma Darwin, with SPARQL queries.",
+              "Ask Wikidata for the parents of Ada Lovelace and Moby, with SPARQL queries.",
             program: "findCommonAncestorsWikidata.rls",
             online: true,
           },

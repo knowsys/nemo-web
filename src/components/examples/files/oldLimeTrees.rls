@@ -15,7 +15,7 @@
 %! - how to take apart a text with a language tag (STR and LANG).
 
 % Prefixes shorten long IRIs:
-@prefix wdqs: <https://query.wikidata.org/> .
+@prefix wdqs: <https://query-next.wikidata.org/> .
 @prefix wdt: <http://www.wikidata.org/prop/direct/> .
 @prefix wd: <http://www.wikidata.org/entity/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -33,7 +33,9 @@
 %%% reads the species as text, and the age and height as whole numbers:
 @import tree from csv{format: (any, string, int, int), resource: "https://raw.githubusercontent.com/knowsys/nemo-examples/main/examples/lime-trees/dresden-trees-ages-heights.csv"} . 
 %%% wdTriple(subject, property, value) gives access to every triple of
-%%% Wikidata. Nemo asks only for the triples that the rules look for:
+%%% Wikidata, through query-next.wikidata.org, the next version of
+%%% Wikidata's query service. Nemo asks only for the triples that the
+%%% rules look for:
 @import wdTriple from sparql{ endpoint: wdqs:sparql } .
 
 %%% Start from the genus given in the parameter:

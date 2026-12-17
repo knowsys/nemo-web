@@ -18,8 +18,10 @@
 @parameter $nobelPrize = wd:Q7191 .
 
 %%% triple(subject, property, value) gives access to every triple of
-%%% Wikidata. Nemo asks only for the triples that the rule looks for:
-@import triple from sparql{endpoint: <https://query.wikidata.org/sparql>} .
+%%% Wikidata, through query-next.wikidata.org, the next version of
+%%% Wikidata's query service. Nemo asks only for the triples that the
+%%% rule looks for:
+@import triple from sparql{endpoint: <https://query-next.wikidata.org/sparql>} .
 
 %%% To try this offline, put a % before the import above and remove the %
 %%% at the start of each fact below. The facts describe Marie Curie's two

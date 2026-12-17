@@ -16,7 +16,7 @@
 %! another in a single line. Finding the longest path in a network of
 %! arbitrary one-way connections is harder.
 
-@prefix wdqs: <https://query.wikidata.org/> .
+@prefix wdqs: <https://query-next.wikidata.org/> .
 @prefix wdt: <http://www.wikidata.org/prop/direct/> .
 @prefix wd: <http://www.wikidata.org/entity/> .
 @prefix p: <http://www.wikidata.org/prop/> .
@@ -34,7 +34,9 @@
 % @parameter $eventType = wd:Q739479 . % Faroe Islands Premier League
 
 %%% wdTriple(subject, property, value) gives access to every triple of
-%%% Wikidata. Nemo asks only for the triples that the rules look for:
+%%% Wikidata, through query-next.wikidata.org, the next version of
+%%% Wikidata's query service. Nemo asks only for the triples that the
+%%% rules look for:
 @import wdTriple from sparql{ endpoint: wdqs:sparql } .
 
 %%% Which events belong to the series?

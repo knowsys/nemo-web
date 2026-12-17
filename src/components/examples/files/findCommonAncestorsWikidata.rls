@@ -1,35 +1,34 @@
-%! Find the common ancestors of Charles Darwin and his wife Emma.
+%! Find the common ancestors of Ada Lovelace and Moby.
 %!
-%! Charles Darwin married his cousin Emma Wedgwood. This example finds
-%! their common ancestors in Wikidata, which it reads live with SPARQL,
-%! the query language of Wikidata's online query service. It searches
-%! five generations back, which is enough to find the grandparents that
-%! the two share.
+%! The mathematician Ada Lovelace and the musician Moby both have family
+%! trees in Wikidata that go back many centuries. This example finds
+%! the ancestors that the two have in common. It reads Wikidata live
+%! with SPARQL, the query language of Wikidata's online query service.
+%! It follows the family trees one generation at a time and asks
+%! Wikidata once per generation, so it takes about a minute.
 %!
 %! The example shows:
 %! - how to import data with SPARQL queries,
 %! - how to use parameters to define values that matter to a program,
-%! - how to count generations to keep a search small,
 %! - how to use negation (not) to leave out some of the facts a rule finds,
 %! - how to choose the predicates that the output shows.
 
 % Wikidata names things by IRIs, which look like web addresses. A prefix
-% shortens them: wd:Q1035 stands for <http://www.wikidata.org/entity/Q1035>.
+% shortens them: wd:Q7259 stands for <http://www.wikidata.org/entity/Q7259>.
 @prefix wd: <http://www.wikidata.org/entity/> .
 
-% A parameter gives a name to a value. Try other people too. Some
-% families are known far back in Wikidata, such as those of Ada Lovelace
-% (Q7259) and the musician Moby (Q14045): they have thousands of
-% ancestors, and a search of many generations takes several minutes.
-@parameter $personId1 = wd:Q1035 . % Charles Darwin
-@parameter $personId2 = wd:Q242147 . % Emma Darwin, born Wedgwood
-@parameter $generations = 5 .
+% A parameter gives a name to a value. Try other people too, such as
+% Charles Darwin (Q1035) and his wife Emma (Q242147), who were cousins:
+@parameter $personId1 = wd:Q7259 . % Ada Lovelace
+@parameter $personId2 = wd:Q14045 . % Moby
 
 % An import reads facts from outside the program. Here, each answer to
 % the SPARQL query becomes a fact wdParent(child, parent), for the
-% fathers (P22) and mothers (P25) in Wikidata:
+% fathers (P22) and mothers (P25) in Wikidata. The queries go to
+% query-next.wikidata.org, the next version of Wikidata's query service,
+% which answers faster than the current one at query.wikidata.org:
 @import wdParent from sparql{
-  endpoint: <https://query.wikidata.org/sparql>,
+  endpoint: <https://query-next.wikidata.org/sparql>,
   query: """
     PREFIX wdt: <http://www.wikidata.org/prop/direct/>
     SELECT ?child ?parent WHERE { ?child (wdt:P22|wdt:P25) ?parent }
@@ -38,7 +37,7 @@
 % wdLabel(item, name): the label that an item has in every language
 % ("mul"), or else its English label:
 @import wdLabel from sparql{
-  endpoint: <https://query.wikidata.org/sparql>,
+  endpoint: <https://query-next.wikidata.org/sparql>,
   query: """
     PREFIX wikibase: <http://wikiba.se/ontology#>
     SELECT ?qid ?qidLabel WHERE {
@@ -47,21 +46,16 @@
   """
 } .
 
-% The ancestors of the two people, with the generation they belong to:
-% the parents are generation 1, the grandparents generation 2, and so on.
-% The search stops at generation $generations:
-ancestor($personId1, ?parent, 1) :- wdParent($personId1, ?parent) .
-ancestor($personId2, ?parent, 1) :- wdParent($personId2, ?parent) .
-ancestor(?person, ?ancestor, ?generation + 1) :-
-  ancestor(?person, ?child, ?generation),
-  ?generation < $generations,
-  wdParent(?child, ?ancestor) .
+% The ancestors of the two people: their parents, and the parents of
+% their ancestors:
+ancestor($personId1, ?parent) :- wdParent($personId1, ?parent) .
+ancestor($personId2, ?parent) :- wdParent($personId2, ?parent) .
+ancestor(?person, ?ancestor) :- ancestor(?person, ?child), wdParent(?child, ?ancestor) .
 
-% The ancestors of both, with their names. _ stands for a value that the
-% rule does not use, here the generation:
+% The ancestors of both, with their names:
 ancestorOfBoth(?qid, ?name) :-
-  ancestor($personId1, ?qid, _),
-  ancestor($personId2, ?qid, _),
+  ancestor($personId1, ?qid),
+  ancestor($personId2, ?qid),
   wdLabel(?qid, ?name) .
 
 % Most common ancestors are parents of other common ancestors. To keep

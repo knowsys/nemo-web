@@ -22,9 +22,11 @@ item(wd:Q937) .   % Albert Einstein
 item(wd:Q7186) .  % Marie Curie
 
 % influence(person, other): the person was influenced by (P737) the
-% other. Nemo asks only about the people reached so far:
+% other. The query goes to query-next.wikidata.org, the next version of
+% Wikidata's query service. Nemo asks only about the people reached so
+% far:
 @import influence(?person, ?other) from sparql {
-    endpoint: <https://query.wikidata.org/sparql>,
+    endpoint: <https://query-next.wikidata.org/sparql>,
     query: "SELECT ?person ?other WHERE { ?person <http://www.wikidata.org/prop/direct/P737> ?other }"
 } where reached(?person) .
 
@@ -35,7 +37,7 @@ reached(?other) :- influence(?person, ?other), ?person != ?other .
 
 % English names, only for the people reached:
 @import caption(?item, ?text) from sparql {
-    endpoint: <https://query.wikidata.org/sparql>,
+    endpoint: <https://query-next.wikidata.org/sparql>,
     query: """
         SELECT ?item ?text WHERE {
             ?item rdfs:label ?text .

@@ -21,10 +21,13 @@
 
 %%% The year to look at (the CSV file has data up to 2023):
 @parameter $yearOfInterest = 2023 .
-%%% The SPARQL service for Wikidata. To use QLever's copy of Wikidata,
-%%% put a % before the first line and remove the % before the second:
-@parameter $sparqlService = <https://query.wikidata.org/sparql> .
-% @parameter $sparqlService = <https://qlever.dev/api/wikidata> .
+%%% The SPARQL service for Wikidata: query-next.wikidata.org, the next
+%%% version of Wikidata's query service, which answers faster than the
+%%% current one. To use another, put a % before the first line and
+%%% remove the % before another:
+@parameter $sparqlService = <https://query-next.wikidata.org/sparql> .
+% @parameter $sparqlService = <https://query.wikidata.org/sparql> . % the current service
+% @parameter $sparqlService = <https://qlever.dev/api/wikidata> . % QLever's copy of Wikidata
 
 %%% cmData(year, organisation, type of organisation, LEI, Mt CO2
 %%% equivalent): the Carbon Majors data. The LEI (legal entity
@@ -67,7 +70,7 @@
 %%% the label of a given item, so unlike wdBusiness, this import cannot
 %%% find an item by its label.
 @import wdLabel from sparql {
-    endpoint: <https://query.wikidata.org/sparql>, % the label service is Wikidata's own, so always ask Wikidata
+    endpoint: <https://query-next.wikidata.org/sparql>, % the label service is Wikidata's own, so always ask Wikidata
     query: """
       PREFIX wikibase: <http://wikiba.se/ontology#>
       SELECT ?x ?xLabel WHERE {
