@@ -226,7 +226,7 @@ export const exampleParts: ExamplePart[] = [
           },
           {
             name: "Lists",
-            summary: "Lists of any length, built and taken apart step by step.",
+            summary: "Tuples as lists: grown with APPEND, read by position.",
             program: "structures/lists.rls",
           },
           {
@@ -280,7 +280,7 @@ export const exampleParts: ExamplePart[] = [
           },
           {
             name: "Types that contain themselves",
-            summary: "The type of a list of any length.",
+            summary: "The type of formulas nested to any depth.",
             program: "types/recursiveTypes.rls",
           },
           {

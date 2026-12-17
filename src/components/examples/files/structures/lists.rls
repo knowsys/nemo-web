@@ -1,36 +1,37 @@
 %! Lists.
 %!
-%! A tuple has as many parts as its rule gives it. A list that grows
-%! step by step is built from tuples inside tuples: nil() is the empty
-%! list, and cons(first, rest) is the list with one value in front of
-%! another list. So cons(a, cons(b, nil())) is the list of a and b. The
-%! labels nil and cons are a custom. Any two labels would do.
+%! A list is a tuple: (dresden, leipzig, erfurt) is the list of three
+%! towns. APPEND(list, value) is the list with one more value at the
+%! end. A rule that appends a value in each step builds lists of any
+%! length.
 %!
 %! The example shows:
-%! - how a rule puts a value in front of a list,
-%! - how a condition reads the first values of a list,
+%! - how a rule builds a list with APPEND,
+%! - how ?list[1] and LENGTH read a list,
 %! - how rules go through a list, value by value.
 
-% leg(from, to, minutes): the direct trains of a small railway.
-leg(dresden, leipzig, 70) . leg(leipzig, erfurt, 45) .
-leg(erfurt, frankfurt, 130) . leg(berlin, leipzig, 75) .
+% leg(from, to): the direct trains of a small railway.
+leg(dresden, leipzig) . leg(leipzig, erfurt) .
+leg(erfurt, frankfurt) . leg(berlin, leipzig) .
 
-% route(from, stops): the stops on the way from a town to frankfurt.
-% The first rule starts with the list of frankfurt alone. The second
-% one puts a town in front of the route of the town after it:
-route(frankfurt, cons(frankfurt, nil())) .
-route(?from, cons(?from, ?stops)) :- leg(?from, ?next, _), route(?next, ?stops) .
+% trip(from, to, stops): the stops on the way from one town to another.
+% The first rule starts a trip with the list of its first town alone.
+% The comma in (?from,) makes it a list and not a town in parentheses.
+% The second rule takes a trip one leg further:
+trip(?from, ?from, (?from,)) :- leg(?from, _) .
+trip(?from, ?next, APPEND(?stops, ?next)) :- trip(?from, ?to, ?stops), leg(?to, ?next) .
 
-% A condition takes a list apart like any tuple. This one reads the
-% second stop:
-secondStop(?from, ?second) :- route(?from, cons(_, cons(?second, _))) .
+% ?stops[1] reads the second stop, since positions start at 0. LENGTH
+% gives the number of stops:
+secondStop(?from, ?stops[1]) :- trip(?from, frankfurt, ?stops) .
+numberOfStops(?from, LENGTH(?stops)) :- trip(?from, frankfurt, ?stops) .
 
-% To go through a list, a rule handles the first value and leaves the
-% rest to the fact for the rest. stops(list, number) counts the values
-% of each route:
-stops(nil(), 0) .
-stops(cons(?first, ?rest), ?number + 1) :- route(_, cons(?first, ?rest)), stops(?rest, ?number) .
+% To go through a list, a rule goes from each position to the next one,
+% up to the last. stop(from, position, town) gives each stop on the way
+% to frankfurt a fact of its own:
+stop(?from, 0, ?stops[0]) :- trip(?from, frankfurt, ?stops) .
+stop(?from, ?next, ?stops[?next]) :-
+    stop(?from, ?position, _), trip(?from, frankfurt, ?stops),
+    ?position < LENGTH(?stops) - 1, ?next = ?position + 1 .
 
-numberOfStops(?from, ?number) :- route(?from, ?stops), stops(?stops, ?number) .
-
-@output route, secondStop, numberOfStops .
+@output trip, secondStop, numberOfStops, stop .

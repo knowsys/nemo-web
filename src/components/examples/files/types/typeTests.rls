@@ -15,25 +15,26 @@
 %!
 %! To try: remove the % before one of the two refused rules.
 
-@type numbers = nil() | cons(int, numbers) .
-@declare lists(numbers) .
+@type formula = num(int) | plus(formula, formula) | times(formula, formula) .
+@declare formulas(formula) .
 
 % Values of many kinds, as a file may have them:
-raw(nil()) .
-raw(cons(1, cons(2, cons(3, nil())))) .
-raw(cons(1, cons(2, cons("three", nil())))) .
-raw(cons(1, 2)) .
+raw(num(1)) .
+raw(plus(num(1), times(num(2), num(3)))) .
+raw(plus(num(1), times(num(2), num("three")))) .
+raw(plus(num(1), 2)) .
 raw(42) .
 raw("text") .
 raw((3, "three")) .
 
-% Only the lists of whole numbers pass the test:
-lists(?value) :- raw(?value), isType(?value, numbers) .
-others(?value) :- raw(?value), not isType(?value, numbers) .
+% Only the formulas pass the test. plus(num(1), 2) is no formula, since
+% a number in a formula is written num(2):
+formulas(?value) :- raw(?value), isType(?value, formula) .
+others(?value) :- raw(?value), not isType(?value, formula) .
 
-% Without the test, a value of raw might be no list of whole numbers,
-% so Nemo refuses this rule:
-% lists(?value) :- raw(?value) .
+% Without the test, a value of raw might be no formula, so Nemo refuses
+% this rule:
+% formulas(?value) :- raw(?value) .
 
 % A type can be written out: (int, string) is a tuple of a whole number
 % and a text, and int | string is a whole number or a text:
@@ -43,6 +44,6 @@ plain(?value) :- raw(?value), isType(?value, int | string) .
 % asType, from the example "Type names", tests nothing. It is only for
 % a value that Nemo knows to fit the type. A value of raw might not fit,
 % so Nemo refuses this rule:
-% lists(asType(?value, numbers)) :- raw(?value) .
+% formulas(asType(?value, formula)) :- raw(?value) .
 
-@output lists, others, pairs, plain .
+@output formulas, others, pairs, plain .

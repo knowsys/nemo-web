@@ -1,40 +1,45 @@
 %! Types that contain themselves.
 %!
-%! The lists of the example "Lists" can have any length, so a type
-%! cannot name all their parts. A definition can use its own name in
-%! their place. "@type stops = nil() | cons(iri, stops) ." says that a
-%! list of stops is the empty list, or a name in front of a list of
-%! stops.
+%! In the formula (2 + 3) * 4, both parts of the product are formulas
+%! as well, and formulas can be nested to any depth. A type can use its
+%! own name for such a part. The declaration of formula below says that
+%! a formula is a whole number in num(...), or the sum or the product of
+%! two formulas.
 %!
 %! The example shows:
 %! - how to define a type that contains itself,
-%! - that Nemo checks the lists that rules build against it,
+%! - that Nemo checks the formulas that rules build against it,
 %! - that Nemo works out such a type where none is declared.
 %!
 %! To try: remove the % before the refused fact or the refused rule.
 
-@type stops = nil() | cons(iri, stops) .
-@declare route(from: iri, stops: stops) .
+@type formula = num(int) | plus(formula, formula) | times(formula, formula) .
+@declare computes(cell: iri, formula: formula) .
 
-% leg(from, to, minutes): the direct trains of a small railway.
-leg(dresden, leipzig, 70) . leg(leipzig, erfurt, 45) .
-leg(erfurt, frankfurt, 130) . leg(berlin, leipzig, 75) .
+% number(cell, value), add(cell, a, b), multiply(cell, a, b): the
+% cells of a small spreadsheet. A cell holds a number, or the sum or
+% the product of the cells a and b:
+number(a1, 2) . number(a2, 3) . number(a3, 4) .
+add(b1, a1, a2) . multiply(c1, b1, a3) . add(c2, c1, a1) .
 
-% route(from, stops): the stops on the way from a town to frankfurt.
-% Every list that this rule builds is a list of stops:
-route(frankfurt, cons(frankfurt, nil())) .
-route(?from, cons(?from, ?stops)) :- leg(?from, ?next, _), route(?next, ?stops) .
+% computes(cell, formula): the whole formula behind each cell. Every
+% formula that these rules build is a formula of the declared type:
+computes(?cell, num(?number)) :- number(?cell, ?number) .
+computes(?cell, plus(?x, ?y)) :- add(?cell, ?a, ?b), computes(?a, ?x), computes(?b, ?y) .
+computes(?cell, times(?x, ?y)) :- multiply(?cell, ?a, ?b), computes(?a, ?x), computes(?b, ?y) .
 
-% This list has a number among its stops, so Nemo refuses the fact:
-% route(berlin, cons(berlin, cons(75, nil()))) .
+% This formula has a text deep inside, so Nemo refuses the fact:
+% computes(d1, plus(num(1), times(num(2), num("three")))) .
 
-% times(from, minutes): the minutes of each leg on the way. times has
-% no declaration. Nemo works out the type of its lists. Hover over
-% times to see it, written as "T where T = nil() | cons(int, T)":
-times(frankfurt, nil()) .
-times(?from, cons(?minutes, ?rest)) :- leg(?from, ?next, ?minutes), times(?next, ?rest) .
+% fromCells(cell, formula): the same formulas, with the names of the
+% cells in place of their numbers. fromCells has no declaration. Nemo
+% works out the type of its formulas. Hover over fromCells to see it,
+% written as "T where T = iri | plus(T, T) | times(T, T)":
+fromCells(?cell, ?cell) :- number(?cell, _) .
+fromCells(?cell, plus(?x, ?y)) :- add(?cell, ?a, ?b), fromCells(?a, ?x), fromCells(?b, ?y) .
+fromCells(?cell, times(?x, ?y)) :- multiply(?cell, ?a, ?b), fromCells(?a, ?x), fromCells(?b, ?y) .
 
-% A list of numbers is no list of stops, so Nemo refuses this rule:
-% route(?from, ?minutes) :- times(?from, ?minutes) .
+% The name of a cell is no formula, so Nemo refuses this rule:
+% computes(?cell, ?formula) :- fromCells(?cell, ?formula) .
 
-@output route, times .
+@output computes, fromCells .
