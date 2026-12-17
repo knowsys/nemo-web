@@ -19,7 +19,7 @@ The web app needs three build products that are not part of this repository:
 - `nemoWASMBundler/`: the Nemo WebAssembly library. In a checkout of [Nemo](https://github.com/knowsys/nemo), run
   `wasm-pack build --release --target bundler --out-dir $PATH_TO_NEMO_WEB/nemoWASMBundler nemo-wasm`.
 - `nemoVSIX/nemo.vsix`: the Nemo editor extension, which provides the language features of the editor.
-  Package it in Nemo's `nemo-vscode` directory (see its README) and copy the `.vsix` to `nemoVSIX/nemo.vsix`.
+  Package it in a checkout of [nemo-vscode-extension](https://github.com/knowsys/nemo-vscode-extension) (see its README) and copy the `.vsix` to `nemoVSIX/nemo.vsix`.
 - `public/ev/`: the proof explorer [nev](https://github.com/imldresden/nev).
   In a checkout of nev at the revision pinned in `flake.lock`, run `npm ci && npm run build` and copy `dist/` to `public/ev`.
 
