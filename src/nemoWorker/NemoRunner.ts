@@ -66,8 +66,6 @@ export class NemoRunner {
 
     if (this.engine === undefined) {
       this.engine = new NemoEngine();
-      // A trace shows the imported facts it uses with all their arguments
-      this.engine.keepImportColumns();
     }
     const engine = this.engine;
 
