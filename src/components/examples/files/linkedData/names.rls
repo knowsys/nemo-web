@@ -1,16 +1,17 @@
-%! Names and prefixes.
+%! Constants and prefixes.
 %!
-%! A name such as alice means what one program says about it. Data that
-%! is shared on the web needs names that mean the same thing in every
-%! file. For this, it uses IRIs: web addresses used as names. The next
-%! examples read data that is full of them. This one shows how to write
-%! them.
+%! A plain constant such as alice is convenient within one program.
+%! To combine data from different sources, we need identifiers that
+%! those sources can share. IRIs (Internationalized Resource
+%! Identifiers), such as web addresses, serve this purpose. Nemo
+%! represents constants as IRIs. This example shows how to write a
+%! full IRI and give it a shorter form using a prefix.
 %!
 %! The example shows:
 %! - how to write an IRI between < and >,
 %! - how @prefix gives a short form to long IRIs,
 %! - that the short form and the full IRI are the same value,
-%! - that a plain name such as alice is another value.
+%! - that the plain constant alice is a different value from fam:alice.
 
 % An IRI is written between < and >:
 fullName(<https://example.org/family/alice>, "Alice Lee") .
@@ -27,8 +28,8 @@ parent(fam:ann-marie, fam:gus) .
 % finds the full names of both children:
 childName(?name, ?parent) :- parent(?child, ?parent), fullName(?child, ?name) .
 
-% A plain alice is another value. For this fact, the rule above finds
-% no full name:
+% The plain constant alice differs from fam:alice. There is no fullName
+% fact for alice, so the rule derives nothing from this parent fact:
 parent(alice, bob) .
 
 @output childName .

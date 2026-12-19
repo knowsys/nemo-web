@@ -1,20 +1,17 @@
 %! Type names.
 %!
-%! To Nemo, alice and dresden are values of one type: both are names. A
-%! program means more by them: one is a person, the other a town. @type
-%! gives a type a name of its own. "@type person = iri ." says that the
-%! names in a column of type person stand for persons. Nemo then checks
-%! that no rule takes a town for a person. The values stay what they
-%! are: a type name is only there for this check.
+%! The constants alice and dresden both have type iri, but play different
+%! roles: one represents a person, the other a town. @type gives these
+%! roles distinct type names. With "@type person = iri .", an argument
+%! declared as person holds constants that represent people. Nemo checks
+%! that rules keep people and towns separate. These checks do not change
+%! the values themselves.
 %!
 %! The example shows:
 %! - how to define type names and use them in declarations,
 %! - which rules Nemo refuses,
-%! - that a predicate without a declaration gets type names from its
-%!   rules,
+%! - how Nemo carries type names through rules to derived predicates,
 %! - how asType lets a rule compare a person with a town after all.
-%!
-%! To try: remove the % before one of the two refused rules.
 
 @type person = iri .
 @type town = iri .
@@ -22,31 +19,32 @@
 @declare livesIn(who: person, where: town) .
 @declare mayor(of: town, who: person) .
 
-% paris is a person in the third fact and a town in the last one. A
-% value that is written in a fact has no type name yet, so it can stand
-% in either column:
+% paris represents a person in the third fact and a town in the last.
+% A constant written in a fact has no type name attached to it, so it
+% can be used in either argument:
 livesIn(alice, dresden) .
 livesIn(bob, leipzig) .
 livesIn(paris, dresden) .
 mayor(dresden, cho) .
 mayor(paris, daniel) .
 
-% ?where is a town in both conditions, so this rule is fine. Hover over
-% a variable or a predicate to see its type:
+% ?where has type town in both atoms, so the rule is accepted. Hover
+% over a variable or predicate in the editor to see its type:
 governedBy(?who, ?mayor) :- livesIn(?who, ?where), mayor(?where, ?mayor) .
 
-% resident has no declaration. Its column still holds persons, since
-% its rule takes them from a column of persons:
+% resident has no declaration. Nemo infers type person for its argument
+% because the rule derives its values from the person argument of livesIn:
 resident(?who) :- livesIn(?who, _) .
 
 % Nemo refuses this rule: ?who would be a person and a town at once.
 % confused(?who) :- resident(?who), mayor(?who, _) .
 
-% And this one, which puts a town into a column of persons:
+% This rule is also refused: it puts a town in a person argument.
 % livesIn(?town, ?town) :- mayor(?town, _) .
 
-% asType gives a value another type. Here, a person and a town are both
-% taken as plain names, to find the people who are called like a town:
+% asType changes the type used for checking, without changing the value.
+% Here, both arguments are treated as iri so the rule can compare their
+% constants. It finds paris, used for both a person and a town:
 calledLikeATown(?who) :-
     resident(?who), mayor(?town, _), asType(?who, iri) = asType(?town, iri) .
 

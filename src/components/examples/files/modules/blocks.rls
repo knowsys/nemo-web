@@ -1,19 +1,18 @@
 %! A module inside a program.
 %!
-%! A module is a group of rules with a name. Its rules are written once
-%! and used on several predicates. The @input lines of a module name
-%! the predicates that it is given, and its @output lines the
-%! predicates that it gives back. @use gives a module its inputs, and a
-%! name under which the program reads its outputs.
+%! A module groups rules that can be reused with different inputs.
+%! @input declares the predicates it needs, and @output selects the
+%! predicates it makes available. Each @use creates a separate copy
+%! and connects its inputs to predicates in the surrounding program.
 %!
 %! The example shows:
-%! - how to write a module between { and },
-%! - how @use gives a module its input,
-%! - how to read an output of a module as name::predicate,
-%! - how to use one module twice.
+%! - how to define an inline module with @module,
+%! - how @use supplies its inputs,
+%! - how to refer to its outputs as alias::predicate,
+%! - how to use the same module twice with different inputs.
 
-% The rules for ancestors, written once. They work on any predicate
-% that a program gives as parent:
+% These rules find ancestors for any predicate supplied as parent.
+% An inline module has no full stop after its closing brace:
 @module ancestry {
     @input parent .
 
@@ -26,12 +25,13 @@
 mother(alice, cho) . mother(cho, eiko) . mother(finley, eiko) . mother(eiko, hana) .
 father(alice, bob) . father(cho, daniel) . father(bob, gus) .
 
-% The module is used twice: once with mother as its parent, and once
-% with father. Each use has its own facts:
+% Use ancestry twice: once with mother as its parent input, and once
+% with father. The names after "as" are aliases for the two copies:
 @use ancestry { parent: mother } as mothers .
 @use ancestry { parent: father } as fathers .
 
-% mothers::ancestor is the output ancestor of the first use:
+% Each copy has its own results. mothers::ancestor is the ancestor
+% output of the copy whose alias is mothers:
 mothersLine(?who, ?ancestor) :- mothers::ancestor(?who, ?ancestor) .
 fathersLine(?who, ?ancestor) :- fathers::ancestor(?who, ?ancestor) .
 

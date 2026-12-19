@@ -4,17 +4,18 @@
 %! trees in Wikidata that go back many centuries. This example finds
 %! the ancestors that the two have in common. It reads Wikidata live
 %! with SPARQL, the query language of Wikidata's online query service.
-%! It follows the family trees one generation at a time and asks
-%! Wikidata once per generation, so it takes about a minute.
+%! It follows the family trees one generation at a time, sending more
+%! queries as it discovers ancestors. Runtime depends on the family
+%! trees and the query service.
 %!
 %! The example shows:
 %! - how to import data with SPARQL queries,
-%! - how to use parameters to define values that matter to a program,
-%! - how to use negation (not) to leave out some of the facts a rule finds,
-%! - how to choose the predicates that the output shows.
+%! - how to use parameters to configure a program,
+%! - how to use negation (not) to exclude earlier common ancestors,
+%! - how to select output predicates with @output.
 
-% Wikidata names things by IRIs, which look like web addresses. A prefix
-% shortens them: wd:Q7259 stands for <http://www.wikidata.org/entity/Q7259>.
+% Wikidata identifies items with IRIs, used as constants in Nemo.
+% A prefix abbreviates them: wd:Q7259 is <http://www.wikidata.org/entity/Q7259>.
 @prefix wd: <http://www.wikidata.org/entity/> .
 
 % A parameter gives a name to a value. Try other people too, such as
@@ -24,9 +25,8 @@
 
 % An import reads facts from outside the program. Here, each answer to
 % the SPARQL query becomes a fact wdParent(child, parent), for the
-% fathers (P22) and mothers (P25) in Wikidata. The queries go to
-% query-next.wikidata.org, the next version of Wikidata's query service,
-% which answers faster than the current one at query.wikidata.org:
+% fathers (P22) and mothers (P25) in Wikidata. Nemo queries parents only
+% for the people needed by the rules:
 @import wdParent from sparql{
   endpoint: <https://query-next.wikidata.org/sparql>,
   query: """
@@ -34,8 +34,7 @@
     SELECT ?child ?parent WHERE { ?child (wdt:P22|wdt:P25) ?parent }
   """
 } .
-% wdLabel(item, name): the label that an item has in every language
-% ("mul"), or else its English label:
+% wdLabel(item, name): the default label ("mul"), falling back to English:
 @import wdLabel from sparql{
   endpoint: <https://query-next.wikidata.org/sparql>,
   query: """

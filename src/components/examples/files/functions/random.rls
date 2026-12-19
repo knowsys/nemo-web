@@ -1,15 +1,14 @@
 %! Random values and the current time.
 %!
-%! RAND gives a random double between 0 and 1. UUID gives a new name
-%! that no one else has: a long random identifier of the form
-%! urn:uuid:..., and STRUUID gives one as a text. Each of them gives a
-%! new value for every fact that a rule adds, so the results differ
-%! from run to run. NOW gives the time at which the program started. It
-%! is the same everywhere in one run.
+%! RAND returns a random double between 0 and 1. UUID generates a
+%! random identifier as an IRI of the form urn:uuid:..., while STRUUID
+%! generates one as a string. Their results can differ between rule
+%! matches and between runs. NOW returns the time at which the program
+%! started and has the same value throughout one run.
 %!
 %! The example shows:
-%! - how to give each thing a random number and a name of its own,
-%! - how to choose some things at random,
+%! - how to assign each item a random number and identifiers,
+%! - how to select items at random,
 %! - how to compute with the current time.
 
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -19,16 +18,17 @@ item(apple) . item(banana) . item(cherry) . item(plum) .
 score(?item, RAND()) :- item(?item) .
 ticket(?item, UUID(), STRUUID()) :- item(?item) .
 
-% About half of the items, other ones in every run:
+% Each item has a 50% chance of being selected:
 chosen(?item) :- item(?item), RAND() < 0.5 .
 
 started(NOW()) .
 
-% YEAR reads the year of a date, and of the current time:
+% YEAR extracts the year from a date or dateTime. The difference here
+% counts calendar years, without checking whether the anniversary passed:
 event(moonLanding, "1969-07-20"^^xsd:date) .
 yearsAgo(?event, YEAR(NOW()) - YEAR(?date)) :- event(?event, ?date) .
 
-% NOW gives here the same value as in the fact started:
+% NOW returns the same value here as in the started fact:
 sameTime(yes) :- started(?time), NOW() = ?time .
 
 @output score, ticket, chosen, started, yearsAgo, sameTime .

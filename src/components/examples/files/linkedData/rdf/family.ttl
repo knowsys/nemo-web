@@ -1,4 +1,4 @@
-# Each line is a triple: a thing, a relation, and a value or another thing.
+# Each statement below the prefix is a triple: subject, predicate, object.
 @prefix fam: <https://example.org/family/> .
 
 fam:alice fam:fullName "Alice Lee" .

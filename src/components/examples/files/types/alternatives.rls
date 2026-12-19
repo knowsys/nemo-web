@@ -1,16 +1,14 @@
 %! One type or another.
 %!
-%! A definition can list several types, with | between them.
-%! "@type place = city | village ." says that every city and every
-%! village is a place. A city can go into a column of places. A place
-%! cannot go into a column of cities, since it might be a village.
+%! A type can combine alternatives with |, meaning "or".
+%! "@type place = city | village ." accepts every city and village as
+%! a place. A rule can use a city in an argument of type place. The
+%! reverse is refused, since a place might be a village.
 %!
 %! The example shows:
-%! - how a type name takes in other type names,
-%! - how a condition on a column of cities shows that a place is a city,
+%! - how to combine named types,
+%! - how a condition narrows a place to a city,
 %! - which rules Nemo refuses.
-%!
-%! To try: remove the % before one of the two refused rules.
 
 @type city = iri .
 @type village = iri .
@@ -27,14 +25,15 @@ villages(moritzburg) .
 places(?place) :- cities(?place) .
 places(?place) :- villages(?place) .
 
-% A place that is also in cities is a city. Hover over ?place to see
-% that it is a city in this rule:
+% Matching cities narrows ?place from place to city. Hover over the
+% variable in the editor to see its type:
 cityAgain(?place) :- places(?place), cities(?place) .
 
-% A place might be a village, so Nemo refuses to put it into cities:
+% A place might be a village, so this rule fails the type check:
 % cities(?place) :- places(?place) .
 
-% And a city is never a village, so Nemo refuses this rule too:
+% The type names city and village are distinct. Using the same variable
+% for both fails the type check, even though both types contain IRIs:
 % both(?place) :- cities(?place), villages(?place) .
 
 @output places, cityAgain .

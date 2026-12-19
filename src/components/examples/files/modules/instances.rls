@@ -1,33 +1,31 @@
 %! A module in its own file.
 %!
-%! Any program can be the module of another program. "@use hops" reads
-%! the file hops.rls, which is the input file of this example. You can
-%! open it in the Files list beside the editor. Its @input and
-%! @parameter lines say what a program gives to it, and its @output
-%! line says what it gives back.
+%! Any program file can be used as a module. "@use hops" reads
+%! hops.rls, included with this example. Open it in the Files list
+%! beside the editor to see its input, parameter and output declarations.
 %!
 %! The example shows:
 %! - how @use reads a module from a file,
-%! - how @use sets a parameter of a module, or leaves it as it is,
-%! - how one module is used twice, with two values of a parameter,
-%! - that the other predicates of a module are its own.
+%! - how to override a parameter or keep its default value,
+%! - how to use one module with two different parameter values,
+%! - how a module keeps its internal predicates private.
 
 flight(berlin, dresden) . flight(dresden, prague) .
 flight(prague, vienna) . flight(vienna, budapest) .
 
-% hops.rls finds the towns that are within $limit steps of each other.
-% The module sets $limit to 3, and this use leaves it so:
+% hops.rls finds pairs connected by at most $limit edges. Here, edges
+% are flights between cities. Keep the default limit of 3:
 @use hops { edge: flight } as short .
 
-% This use sets $limit to 1:
+% A separate copy uses a limit of 1, so it finds only direct flights:
 @use hops { edge: flight, $limit: 1 } as direct .
 
 trip(?from, ?to) :- short::within(?from, ?to) .
 nonstop(?from, ?to) :- direct::within(?from, ?to) .
 
-% The module has a predicate hops that is no output. This hops is
-% another predicate. The module does not see its fact, so nonstop has
-% no fact for berlin and budapest:
+% The module's internal hops predicate is separate from this one.
+% It cannot see the fact below, so this does not add a direct flight
+% from Berlin to Budapest to nonstop:
 hops(berlin, budapest, 1) .
 
 @output trip, nonstop .

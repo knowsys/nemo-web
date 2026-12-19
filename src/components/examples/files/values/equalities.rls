@@ -1,29 +1,29 @@
 %! Same value or same number.
 %!
-%! = and != ask whether two values are the same value. The whole number
-%! 20 and the double 20.0d are two values, but they stand for the same
-%! number. == and !== compare the numbers that the values stand for.
+%! = and != test whether two values are identical. The integer 20 and
+%! the double 20.0d are different values, but represent the same number.
+%! == and !== compare numbers across numeric types.
 %!
 %! The example shows:
-%! - that = tells a whole number from a double,
-%! - that a variable used twice in a rule matches like =,
-%! - how == finds equal numbers of different kinds,
+%! - how = distinguishes an integer from a double,
+%! - how a repeated variable requires identical values,
+%! - how == finds equal numbers of different types,
 %! - what == does with values that are not numbers.
 
-% Two lists of the same stock. One has whole numbers and a text, the
-% other one has doubles and one whole number:
+% Two records of the same stock. One uses integers and a string;
+% the other uses doubles and one integer:
 counted(pens, 20) . counted(pads, 5) . counted(tape, 3) . counted(clips, "many") .
 listed(pens, 20.0d) . listed(pads, 6.0d) . listed(tape, 3) . listed(clips, 100.0d) .
 
-% ?count is used twice, so both facts must have the same value there.
+% ?count occurs twice, so both facts must have the same count value.
 % 20 and 20.0d are not the same value, so this rule finds only tape:
 sameValue(?item) :- counted(?item, ?count), listed(?item, ?count) .
 
 % == compares the numbers, so it finds pens too:
 sameNumber(?item) :- counted(?item, ?count), listed(?item, ?other), ?count == ?other .
 
-% !== is the opposite of ==. A text is not a number, so "many" is not
-% equal to 100.0d, and the rule finds clips beside pads:
+% !== is the opposite of ==. The string "many" is unequal to the
+% number 100.0d, so the rule finds clips as well as pads:
 otherNumber(?item) :- counted(?item, ?count), listed(?item, ?other), ?count !== ?other .
 
 @output sameValue, sameNumber, otherNumber .

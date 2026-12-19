@@ -1,48 +1,48 @@
-%! Text.
+%! Strings.
 %!
-%! A text is written in quotes. Functions tidy texts, take them apart,
-%! put them together and test what they contain. A text can also carry
-%! a language tag, as in "Tee"@de, which says what language it is in.
+%! A string is written in quotes. Functions can trim whitespace, extract
+%! parts of a string, join strings and test their contents. A string
+%! can also carry a language tag: "Tee"@de is a German-language string.
 %!
 %! The example shows:
-%! - how to tidy a text,
-%! - how to take a text apart and put texts together,
-%! - how to test what a text contains,
-%! - how to choose texts by their language.
+%! - how to trim whitespace and change letter case,
+%! - how to extract and join strings,
+%! - how to test what a string contains,
+%! - how to select strings by language.
 
-% contact(name, mail address), as someone typed them:
+% contact(name, email address), before cleaning up the input:
 contact("  Alice Lee", "Alice@Example.org") .
 contact("Bob Lee ", "bob@example.org") .
 contact("Cho Tanaka", "cho.tanaka@example.com") .
 
-% STRTRIM removes the spaces at both ends. LCASE turns capital letters
-% into small ones, and UCASE small ones into capitals:
+% STRTRIM removes whitespace at both ends. LCASE converts letters to
+% lowercase; UCASE converts them to uppercase:
 tidy(STRTRIM(?name), LCASE(?mail)) :- contact(?name, ?mail) .
 
-% STRBEFORE gives the text before the first place where another text
-% occurs, and STRAFTER the text after it:
+% STRBEFORE and STRAFTER extract the parts before and after the first
+% occurrence of a separator:
 names(?name, STRBEFORE(?name, " "), STRAFTER(?name, " ")) :- tidy(?name, _) .
 domain(?name, STRAFTER(?mail, "@")) :- tidy(?name, ?mail) .
 
-% SUBSTR gives a part of a text: here 1 letter, from position 1 on.
-% Positions start at 1. CONCAT puts texts together:
+% SUBSTR extracts a substring: here, one character from position 1.
+% String positions start at 1. CONCAT joins strings:
 initials(?name, CONCAT(SUBSTR(?first, 1, 1), SUBSTR(?last, 1, 1))) :-
     names(?name, ?first, ?last) .
 
-% A text that starts with f has values in the places marked by { and }:
+% A format string starts with f. Expressions in braces are replaced
+% by their values, converted to strings:
 greeting(f"Dear {?first}, we will write to {?mail}.") :-
     names(?name, ?first, _), tidy(?name, ?mail) .
 
-% STRSTARTS, STRENDS and CONTAINS test a text:
+% STRSTARTS, STRENDS and CONTAINS test the contents of a string:
 atExampleOrg(?name) :- tidy(?name, ?mail), STRENDS(?mail, "@example.org") .
 dotBeforeAt(?name) :- tidy(?name, ?mail), CONTAINS(STRBEFORE(?mail, "@"), ".") .
 
-% A text can carry a language tag. Wikidata, for one, has a name in
-% many languages for each of its things:
+% Language tags distinguish labels in different languages:
 label(tea, "tea"@en) . label(tea, "Tee"@de) . label(tea, "thé"@fr) .
 label(milk, "milk"@en) . label(milk, "Milch"@de) .
 
-% LANG gives the tag, and STR the text without it:
+% LANG returns the language tag; STR returns the string without it:
 german(?thing, STR(?label)) :- label(?thing, ?label), LANG(?label) = "de" .
 
 @output tidy, names, domain, initials, greeting, atExampleOrg, dotBeforeAt, german .

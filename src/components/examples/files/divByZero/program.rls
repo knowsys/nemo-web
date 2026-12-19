@@ -1,0 +1,109 @@
+%! Program analysis: division by zero in Java.
+%!
+%! This example finds a division by zero in a Java program with a
+%! data-flow analysis: rules follow how values pass through the program,
+%! in the style made popular by the tools CodeQuest and DOOP. The input
+%! tables describe the program: its abstract syntax tree (AST), and, in
+%! Def and DefUse, where a variable gets a value and where that value is
+%! used.
+%!
+%! The example shows:
+%! - how to read TSV files, skipping some columns,
+%! - how rules compute the values of expressions in a syntax tree,
+%! - how formatted strings include computed values in a message.
+%!
+%! The input is based on the following Java program:
+%!
+%! class Div {
+%!   void byZero() {
+%!     int a = 42;
+%!     int b = 21;
+%!     a = a - b * 2;
+%!     if (a != 0) {
+%!       int c = 0;
+%!       return;
+%!     }
+%!     int d = 10 / a;
+%!   }
+%! }
+
+% The first column of each file names the analysed project, so the
+% imports skip it. AST.tsv has a row for each node of the syntax tree:
+% its number, its parent's number, its kind, its name and its value.
+@import AST from tsv { resource: "AST.tsv",
+    format: (skip, int, int, string, string, string) } .
+% Def.tsv has the node of each assignment or declaration, and the node
+% of the variable that gets the value:
+@import Def from tsv { resource: "Def.tsv",
+    format: (skip, int, int, skip) } .
+% DefUse.tsv has the node of such a variable, and a node that uses its
+% value:
+@import DefUse from tsv { resource: "DefUse.tsv",
+    format: (skip, int, int, skip, skip, skip) } .
+
+
+% Part 1: Extract the syntax tree nodes needed for the analysis.
+
+% The parent of each node:
+parent(?node, ?parentNode) :- AST(?node, ?parentNode, _, _, _) .
+
+% The nodes of kind "Opt", which hold an optional part of the code:
+optExpr(?node) :- AST(?node, _, "Opt", _, _) .
+
+% The arithmetic operations the analysis looks at, named as in the AST:
+binOp("AddExpr") . binOp("SubExpr") . binOp("MulExpr") . binOp("DivExpr") .
+
+% Each such operation with its two child nodes, the one with the smaller
+% number first:
+binExpr(?node, ?operation, ?childNode1, ?childNode2) :-
+    AST(?node, _, ?operation, _, _),
+    binOp(?operation),
+    parent(?childNode1, ?node),
+    parent(?childNode2, ?node),
+    ?childNode1 < ?childNode2 .
+
+% Convert the strings representing integer literals with INT:
+intLiteral(?node, INT(?val)) :- AST(?node, _, "IntegerLiteral", _, ?val) .
+
+
+% Part 2: Compute the values of expressions, from the literals upward.
+
+exprResult(?node, ?val) :- intLiteral(?node, ?val) .
+exprResult(?node, ?v1 + ?v2) :-
+    binExpr(?node, "AddExpr", ?c1, ?c2), exprResult(?c1, ?v1), exprResult(?c2, ?v2) .
+exprResult(?node, ?v1 - ?v2) :-
+    binExpr(?node, "SubExpr", ?c1, ?c2), exprResult(?c1, ?v1), exprResult(?c2, ?v2) .
+exprResult(?node, ?v1 * ?v2) :-
+    binExpr(?node, "MulExpr", ?c1, ?c2), exprResult(?c1, ?v1), exprResult(?c2, ?v2) .
+
+% INT truncates the quotient toward zero, as Java integer division does.
+% Skip zero divisors here; the message rule below reports them:
+exprResult(?node, INT(?v1 / ?v2)) :-
+    binExpr(?node, "DivExpr", ?c1, ?c2), exprResult(?c1, ?v1), exprResult(?c2, ?v2),
+    ?v2 != 0 .
+
+% A variable that is assigned an expression with a known value has that
+% value. The second rule finds the expression one level lower, below an
+% "Opt" node.
+constantVar(?defNode, ?val) :-
+    Def(?assignmentNode, ?defNode),
+    parent(?exprNode, ?assignmentNode),
+    exprResult(?exprNode, ?val) .
+constantVar(?defNode, ?val) :-
+    Def(?assignmentNode, ?defNode),
+    parent(?exprNode, ?intermediate),
+    optExpr(?intermediate),
+    parent(?intermediate, ?assignmentNode),
+    exprResult(?exprNode, ?val) .
+
+% Propagate each known value to the uses of that variable:
+exprResult(?useNr, ?val) :- DefUse(?defNr, ?useNr), constantVar(?defNr, ?val) .
+
+
+% Part 3: Report the divisions by zero.
+
+% A division whose second operand has the value 0 is a division by zero:
+message(f"Detected division by zero in node {STR(?node)} of the syntax tree!") :-
+    binExpr(?node, "DivExpr", _, ?c2), exprResult(?c2, 0) .
+
+@output message .

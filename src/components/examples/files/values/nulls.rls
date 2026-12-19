@@ -1,30 +1,32 @@
-%! Values without a name.
+%! Existential rules and nulls.
 %!
-%! Sometimes a program knows that a thing exists, but not which one it
-%! is: every person has a mother, even where no fact names her. A rule
-%! can add a fact about such a thing. A variable written with !, as in
-%! !mother, stands for a new null: a value that stands for something
-%! unknown. The results show a null as _: and a number.
+%! An existential rule states that something exists without identifying
+%! it. Here, each person has a mother, even if the facts do not say who
+%! she is. A variable with !, such as !mother, is an existential
+%! variable. If no known value satisfies the rule's head, Nemo creates
+%! a placeholder called a null. Results display it as _: followed by a
+%! number that distinguishes it from other nulls.
 %!
 %! The example shows:
-%! - how a rule with ! adds facts about things without a name,
-%! - that such a rule adds a null only where no value is known,
+%! - how an existential rule derives facts about an unknown value,
+%! - how existing facts can satisfy the rule without a new null,
 %! - how a rule adds two facts at once,
 %! - how isNull tells nulls from other values.
 
 person(alice) . person(bob) . person(cho) .
 mother(alice, cho) . woman(cho) .
 
-% Every person has a mother, who is a woman. The rule adds two facts,
-% with a comma between them. For alice, the facts above say this
-% already. For bob and for cho, the rule adds a new null each:
+% The head contains two atoms: the mother exists and is a woman.
+% Both must hold for the same value of !mother. The facts about cho
+% already satisfy the rule for alice. For bob and cho, Nemo creates
+% a new null for each mother:
 mother(?who, !mother), woman(!mother) :- person(?who) .
 
-% If the rule also added person(!mother), it would never come to an
-% end: each new mother would be a person, who needs a mother too.
+% If the head also contained person(!mother), this program would not
+% finish: each new mother would be a person who also needs a mother.
 
-% A null works in rules like any other value. The mother of cho has no
-% name, but she is the grandmother of alice:
+% A null works in rules like any other value. Cho's mother is unknown,
+% but the rule can still identify her as Alice's grandmother:
 grandmother(?who, ?grandmother) :- mother(?who, ?mother), mother(?mother, ?grandmother) .
 
 % isNull is true for a null:

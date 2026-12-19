@@ -7,14 +7,14 @@
 %!
 %! The example shows:
 %! - how to load data from an RDF file on the web (here in Turtle format),
-%! - how to use parameters to define values that matter to a program,
+%! - how to use parameters to configure a program,
 %! - how to use formatted strings (f"string") to build strings with
 %!   variable parts,
 %! - how to use simple rules to match and select data,
-%! - how to choose the predicates that the output shows.
+%! - how to select output predicates with @output.
 
-%%% The Wikidata item to look at. To try another one, put a % before the
-%%% first line and remove the % before another:
+% The Wikidata item to look at. To try another one, put a % before the
+% first line and remove the % before another:
 @parameter $qid = "Q161531". % War and Peace
 % @parameter $qid = "Q629". % Oxygen
 % @parameter $qid = "Q1731" . % Dresden
@@ -26,26 +26,26 @@
 @prefix wikibase: <http://wikiba.se/ontology#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-%%% What Wikidata says about the item, as an RDF file. Each triple
-%%% (subject, property, value) in it becomes a fact of wdTriples:
+% What Wikidata says about the item, as an RDF file. Each triple
+% (subject, property, value) in it becomes a fact of wdTriples:
 @import wdTriples from rdf{resource: f"https://www.wikidata.org/wiki/Special:EntityData/{$qid}.ttl"} .
 
-%%% The full IRI of the item, built from $qid:
+% The full IRI of the item, built from $qid:
 @parameter $qidIri = IRI(f"http://www.wikidata.org/entity/{$qid}") .
 
-%%% The Wikipedia articles about the item (not those of Wikiquote and
-%%% other sites): the URL, the title without its language tag (STR),
-%%% and the language (LANG):
+% The Wikipedia articles about the item (not those of Wikiquote and
+% other sites): the URL, the title without its language tag (STR),
+% and the language (LANG):
 wikipediaPage(?url, STR(?pageTitle), LANG(?pageTitle)) :-
   wdTriples(?url, schema:about, $qidIri),
   wdTriples(?url, schema:name, ?pageTitle),
   wdTriples(?url, schema:isPartOf, ?site),
   wdTriples(?site, wikibase:wikiGroup, "wikipedia") .
 
-%%% The labels of the item, each with its language:
+% The labels of the item, each with its language:
 wikidataLabel(STR(?label), LANG(?label)) :- wdTriples($qidIri, rdfs:label, ?label).
 
-%%% The languages in which the label and the title differ:
+% The languages in which the label and the title differ:
 labelTitleDifferent(?language, ?label, ?pageTitle, ?url) :-
   wikipediaPage(?url, ?pageTitle, ?language),
   wikidataLabel(?label, ?language),
@@ -56,11 +56,10 @@ labelTitleDifferent(?language, ?label, ?pageTitle, ?url) :-
 %   would not,
 % - a title may end with a note in parentheses that tells articles of
 %   the same name apart, as in "Mercury (planet)".
-% The following rule changes the texts so that it ignores these.
+% The following rule normalizes both strings before comparing them.
 
-%%% The languages in which label and title still differ after removing
-%%% the part in parentheses from the title, and making the first letter
-%%% of both upper case:
+% Compare after removing everything from the title's first " ("
+% onwards and uppercasing the first letter of both strings:
 labelTitleDifferentAfterNormalization(?language, ?ucFirstLabel, ?ucFirstInitialPageTitle, ?pageTitle, ?url) :-
   wikipediaPage(?url, ?pageTitle, ?language),
   wikidataLabel(?label, ?language),
@@ -72,4 +71,3 @@ labelTitleDifferentAfterNormalization(?language, ?ucFirstLabel, ?ucFirstInitialP
 % Show only the two results in the output:
 @output labelTitleDifferent .
 @output labelTitleDifferentAfterNormalization .
-

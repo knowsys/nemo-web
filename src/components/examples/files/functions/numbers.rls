@@ -1,43 +1,42 @@
 %! Number functions.
 %!
-%! Functions round numbers, divide them with a remainder, read them from
-%! texts and compare them. A function stands where a value can stand:
-%! in the fact that a rule adds, and in a condition.
+%! Numeric functions round numbers, compute remainders, parse strings
+%! and compare values. A function can compute an argument in a rule's
+%! head or be used in a condition in its body.
 %!
 %! The example shows:
 %! - how to round a number,
-%! - how to divide with a whole result and a remainder,
-%! - how to read a number from a text,
-%! - how to take the larger of two numbers, a power and a root.
+%! - how to compute an integer quotient and a remainder,
+%! - how to parse a number from a string,
+%! - how to find a maximum and compute powers and roots.
 
 price(soup, 4.25) . price(pasta, 9.5) . price(cake, 3.75) .
 
-% ROUND gives the nearest whole number, FLOOR the next whole number
-% down, and CEIL the next one up:
+% ROUND rounds to the nearest integer; FLOOR rounds down and CEIL up:
 rounded(?item, ROUND(?price), FLOOR(?price), CEIL(?price)) :- price(?item, ?price) .
 
-% To round to two digits after the point, round the hundredths. Here
-% the price grows by a tenth:
+% Add a 10% tip and round the total to two decimal places. Multiplying
+% by 110 gives the total in cents, which ROUND turns into whole cents:
 withTip(?item, ROUND(?price * 110) / 100) :- price(?item, ?price) .
 
-% 50 / 12 is 4.1666... INT drops what stands after the point, and REM
-% gives the remainder. So 50 eggs fill 4 boxes of 12, and 2 are left:
+% INT truncates the quotient toward zero, and REM gives the remainder.
+% For example, 50 eggs fill 4 boxes of 12, with 2 eggs left over:
 eggs(50) . eggs(36) .
 boxes(?eggs, INT(?eggs / 12), REM(?eggs, 12)) :- eggs(?eggs) .
 
-% INT also reads a whole number from a text, and DOUBLE reads a double.
-% "a dozen" is no number, so the rule adds no fact for it, and Nemo
-% warns "dropped 1 derivation of ordered: an argument is not valid":
+% INT can also parse an integer from a string; DOUBLE parses a double.
+% "a dozen" cannot be parsed, so the rule derives no fact for it and
+% Nemo warns that it dropped a derivation of ordered:
 order("12") . order("36") . order("a dozen") .
 ordered(?text, INT(?text) + 1) :- order(?text) .
 
-% MAX and MIN give the largest and the smallest of their arguments,
-% and ABS drops the minus sign of a number:
+% MAX and MIN return the largest and smallest of their arguments.
+% ABS gives the absolute value:
 temperature(monday, -3, 4) . temperature(tuesday, 2, 1) .
 warmest(?day, MAX(?morning, ?noon)) :- temperature(?day, ?morning, ?noon) .
 change(?day, ABS(?noon - ?morning)) :- temperature(?day, ?morning, ?noon) .
 
-% POW is a power and SQRT a square root. A root is a double:
+% POW computes a power; SQRT returns a square root as a double:
 power(POW(2, 10)) .
 diagonal(SQRT(POW(3, 2) + POW(4, 2))) .
 

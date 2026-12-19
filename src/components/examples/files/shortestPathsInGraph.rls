@@ -1,31 +1,39 @@
 %! Shortest paths in a graph.
 %!
-%! A graph is a set of points (nodes) with connections (edges) between
-%! them. Here, each fact e(from, to, cost) is a one-way edge between two
-%! of the nodes 1 to 10, with the cost of taking it. The program finds
-%! the lowest cost of getting from node 1 to each other node.
+%! A graph consists of nodes and edges connecting them. Each fact
+%! edge(from, to, cost) describes a directed edge with a positive cost.
+%! The program finds the lowest cost of reaching each other node from
+%! node 1.
 %!
 %! The example shows:
 %! - how to compute with numbers in rules,
 %! - how to use aggregates such as #sum and #min, which combine many
 %!   values into one,
-%! - how to keep a rule from finding longer and longer paths without end.
+%! - how to bound path costs so recursion terminates even with cycles.
 
-e(1,2,7).e(1,4,2).e(1,7,15).e(2,3,17).e(2,9,3).e(3,5,9).e(3,8,14).e(4,2,6).e(4,6,1).
-e(5,1,8).e(5,10,2).e(6,3,13).e(6,9,3).e(7,5,5).e(8,2,4).e(9,7,2).e(9,10,9).
+edge(1, 2, 7) . edge(1, 4, 2) . edge(1, 7, 15) .
+edge(2, 3, 17) . edge(2, 9, 3) .
+edge(3, 5, 9) . edge(3, 8, 14) .
+edge(4, 2, 6) . edge(4, 6, 1) .
+edge(5, 1, 8) . edge(5, 10, 2) .
+edge(6, 3, 13) . edge(6, 9, 3) .
+edge(7, 5, 5) . edge(8, 2, 4) .
+edge(9, 7, 2) . edge(9, 10, 9) .
 
-% The cost of all edges together. "per ?from, ?to" counts the cost of
-% each edge once, even when two edges cost the same:
-totalCost(#sum(?cost per ?from, ?to)) :- e(?from, ?to, ?cost).
+% Sum the costs of all edges. "per ?from, ?to" counts equal costs
+% separately when they belong to different edges:
+totalCost(#sum(?cost per ?from, ?to)) :- edge(?from, ?to, ?cost) .
 
-% Paths and their costs: each edge is a path, and a path from node 1
-% followed by one more edge is a path from node 1 too. The graph has
-% cycles, so paths could grow forever. The second rule keeps only paths
-% that cost less than all edges together, which is enough: a cheapest
-% path uses no edge twice.
-reachableIn(?from, ?to, ?cost) :- e(?from, ?to, ?cost).
-reachableIn(1, ?to, ?cost1+?cost2) :- reachableIn(1, ?mid, ?cost1), e(?mid, ?to, ?cost2), totalCost(?totalCost), ?cost1 + ?cost2 < ?totalCost.
+% Start with edges leaving node 1, then extend each path by one edge.
+% Cycles could produce paths of ever-increasing cost. With positive
+% edge costs, a cheapest path never needs a cycle, so its cost is at
+% most the sum of all edge costs. This bound makes recursion terminate:
+reachableIn(1, ?to, ?cost) :- edge(1, ?to, ?cost) .
+reachableIn(1, ?to, ?cost1 + ?cost2) :-
+    reachableIn(1, ?mid, ?cost1), edge(?mid, ?to, ?cost2),
+    totalCost(?totalCost), ?cost1 + ?cost2 <= ?totalCost .
 
-% The lowest cost of getting from node 1 to each other node:
-minDistancesFromNode1(?to, #min(?cost)) :- reachableIn(1, ?to, ?cost), ?to != 1.
+% Group paths by destination and select their lowest cost:
+minDistancesFromNode1(?to, #min(?cost)) :- reachableIn(1, ?to, ?cost), ?to != 1 .
 
+@output minDistancesFromNode1 .

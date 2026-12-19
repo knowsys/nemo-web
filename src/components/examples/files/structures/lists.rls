@@ -1,40 +1,43 @@
 %! Lists.
 %!
-%! A list is a tuple: (dresden, leipzig, erfurt) is the list of three
-%! towns. APPEND(list, value) is the list with one more value at the
-%! end. A rule that appends a value in each step builds lists of any
-%! length.
+%! A tuple can be used as a list: (dresden, leipzig, erfurt) lists three
+%! towns. APPEND(list, value) returns a list with the value added at the
+%! end. A rule can build a journey's list of stops by appending one
+%! town at each step.
 %!
 %! The example shows:
 %! - how a rule builds a list with APPEND,
 %! - how ?list[1], LENGTH and SUBTUPLE read a list,
-%! - how rules go through a list, value by value.
+%! - how rules visit each position in a list.
 
-% leg(from, to): the direct trains of a small railway.
+% leg(from, to): direct train connections in a small network.
 leg(dresden, leipzig) . leg(leipzig, erfurt) .
 leg(erfurt, frankfurt) . leg(berlin, leipzig) .
 
-% trip(from, to, stops): the stops on the way from one town to another.
-% The first rule starts a trip with the list of its first town alone.
-% The comma in (?from,) makes it a list and not a town in parentheses.
-% The second rule takes a trip one leg further:
+% trip(from, to, stops): a journey and its list of stops.
+% The first rule starts with just the departure town. The trailing
+% comma in (?from,) makes it a tuple containing one value.
+% The second rule extends the journey by one connection:
 trip(?from, ?from, (?from,)) :- leg(?from, _) .
 trip(?from, ?next, APPEND(?stops, ?next)) :- trip(?from, ?to, ?stops), leg(?to, ?next) .
+
+% This network has no cycles. With a cycle, journeys could keep
+% revisiting towns, creating longer lists without end. A condition
+% limiting the number of stops would make the program finish.
 
 % ?stops[1] reads the second stop, since positions start at 0. LENGTH
 % gives the number of stops:
 secondStop(?from, ?stops[1]) :- trip(?from, frankfurt, ?stops) .
 numberOfStops(?from, LENGTH(?stops)) :- trip(?from, frankfurt, ?stops) .
 
-% SUBTUPLE(list, start, length) takes a part of a list: the values from
-% a position on, as many as the length says. Without a length, the part
-% goes on to the end. via(from, towns) gives the towns between the first
-% and the last stop:
+% SUBTUPLE(list, start, length) extracts length values from position
+% start. Without length, it continues to the end. Here, via lists the
+% towns between the departure and final stop:
 via(?from, SUBTUPLE(?stops, 1, LENGTH(?stops) - 2)) :- trip(?from, frankfurt, ?stops) .
 
-% To go through a list, a rule goes from each position to the next one,
-% up to the last. stop(from, position, town) gives each stop on the way
-% to frankfurt a fact of its own:
+% These rules visit each position up to the last. The predicate
+% stop(from, position, town) gives each stop in a journey to frankfurt
+% its own fact:
 stop(?from, 0, ?stops[0]) :- trip(?from, frankfurt, ?stops) .
 stop(?from, ?next, ?stops[?next]) :-
     stop(?from, ?position, _), trip(?from, frankfurt, ?stops),

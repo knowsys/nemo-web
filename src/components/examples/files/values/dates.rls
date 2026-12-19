@@ -1,10 +1,10 @@
 %! Dates and durations.
 %!
-%! Nemo computes with dates, times of day and durations. A date is
-%! written as a text, then ^^ and the kind of value, as in
-%! "2024-03-01"^^xsd:date. Durations are written in the same way: "P14D"
-%! is 14 days, "P3M" is 3 months, and "PT2H40M" is 2 hours and 40
-%! minutes.
+%! Nemo computes with dates, times of day and durations. Write a date
+%! as a quoted string followed by ^^ and its datatype, as in
+%! "2024-03-01"^^xsd:date. Durations use the same notation: the string
+%! "P14D" means 14 days, "P3M" means 3 months, and "PT2H40M" means
+%! 2 hours and 40 minutes.
 %!
 %! The example shows:
 %! - how to write dates, durations, and dates with a time of day,
@@ -14,15 +14,15 @@
 
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-% trip(where, first day, last day):
+% trip(destination, first day, last day):
 trip(lisbon, "2024-03-01"^^xsd:date, "2024-03-15"^^xsd:date) .
 trip(oslo, "2024-07-20"^^xsd:date, "2024-07-24"^^xsd:date) .
 
-% Two dates subtracted give a duration in days:
+% Subtracting two dates gives a duration in days:
 length(?trip, ?last - ?first) :- trip(?trip, ?first, ?last) .
 
-% A date and a duration give a date. A duration in months follows the
-% calendar, so three months after 15 March is 15 June:
+% Adding or subtracting a duration gives another date. Months follow
+% the calendar, so three months after 15 March is 15 June:
 packBy(?trip, ?first - "P2D"^^xsd:dayTimeDuration) :- trip(?trip, ?first, _) .
 photosBy(?trip, ?last + "P3M"^^xsd:yearMonthDuration) :- trip(?trip, _, ?last) .
 
@@ -32,13 +32,13 @@ before(?a, ?b) :- trip(?a, _, ?lastOfA), trip(?b, ?firstOfB, _), ?lastOfA < ?fir
 % YEAR, MONTH and DAY give the parts of a date as numbers:
 month(?trip, MONTH(?first)) :- trip(?trip, ?first, _) .
 
-% A dateTime is a date with a time of day. It can end with a time zone:
-% +01:00 is one hour ahead of Z, the time of Greenwich.
+% A dateTime combines a date and a time of day. It can end with a time
+% zone: Z means UTC, and +01:00 is one hour ahead of UTC.
 flight(lisbon, "2024-03-01T12:30:00+01:00"^^xsd:dateTime, "2024-03-01T14:10:00Z"^^xsd:dateTime) .
 
 flightTime(?trip, ?arrival - ?departure) :- flight(?trip, ?departure, ?arrival) .
 
-% These two dateTimes are the same moment, written for two time zones.
+% These dateTimes represent the same moment in different time zones.
 % == compares the moments. = compares the values, which differ:
 call("2024-03-01T12:00:00Z"^^xsd:dateTime) .
 call("2024-03-01T13:00:00+01:00"^^xsd:dateTime) .

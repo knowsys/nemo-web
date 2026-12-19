@@ -3,8 +3,8 @@
 %! Wikidata sorts things into classes, and a class can be a subclass of
 %! another. Some statements ("disjoint union of", P2738) say that certain
 %! classes have no member in common. A class that is a subclass of two
-%! such classes cannot have any members: it is empty, which points to a
-%! mistake in Wikidata. This example looks for empty classes among the
+%! such classes cannot have any members: it is empty. This can reveal a
+%! modelling error. The example looks for empty classes among the
 %! classes that these statements name.
 %!
 %! The example shows:
@@ -14,8 +14,7 @@
 %! - how to find the topmost empty classes, even if a class is a subclass
 %!   of itself through other classes (a cycle).
 %!
-%! Wikidata may have no such cycles now, but a program that looks for
-%! modelling mistakes should be ready for them.
+%! The rules also handle cycles in the subclass graph.
 
 @prefix wd: <http://www.wikidata.org/entity/> .
 @prefix pq: <http://www.wikidata.org/prop/qualifier/> .
@@ -24,21 +23,19 @@
 @prefix p: <http://www.wikidata.org/prop/> .
 @prefix wikibase: <http://wikiba.se/ontology#> .
 
-%%% The SPARQL service for Wikidata: query-next.wikidata.org, the next
-%%% version of Wikidata's query service, which answers faster than the
-%%% current one. To use another, put a % before the first line and
-%%% remove the % before another:
+% The SPARQL endpoint. To switch services, comment out the active
+% declaration and uncomment one of the alternatives:
 @parameter $sparqlService = <https://query-next.wikidata.org/sparql> .
-% @parameter $sparqlService = <https://query.wikidata.org/sparql> . % the current service
+% @parameter $sparqlService = <https://query.wikidata.org/sparql> . % another Wikidata endpoint
 % @parameter $sparqlService = <https://qlever.dev/api/wikidata> . % QLever's copy of Wikidata
 
-%%% wdTriple(subject, property, value) gives access to every triple of
-%%% Wikidata. Nemo asks only for the triples that the rules look for:
+% wdTriple(subject, property, value) gives access to every triple of
+% Wikidata. Nemo asks only for the triples that the rules look for:
 @import wdTriple from sparql{ endpoint: $sparqlService } .
 
 % The classes that a "disjoint union of" statement lists (P11260), unless
 % the statement is marked as deprecated. Any two of them have no member
-% in common. The second rule concludes three facts at once:
+% in common. The second rule derives three facts at once:
 disjointPart(?qid, ?statement, ?listItem) :- wdTriple(?qid, p:P2738, ?statement), wdTriple(?statement, pq:P11260, ?listItem), wdTriple(?statement, wikibase:rank, ?rank), ?rank != wikibase:DeprecatedRank .
 disjointClasses(?class1, ?class2), disjointClass(?class1), disjointClass(?class2) :-
   disjointPart(?qid, ?statement, ?class1),
@@ -70,7 +67,7 @@ subclassOfOrEqual(?class1, ?class2) :- subclassOfPlus(?class1, ?class2) .
 emptyMax(?emptyClass, ?class1, ?class2) :- empty(?emptyClass, ?class1, ?class2), not hasEmptySuperClass(?emptyClass) .
  emptyOnCycle(?class, ?class1, ?class2) :- empty(?class, ?class1, ?class2), subclassOfPlus(?class, ?class) .
 
-% The English names of the classes, and the results with these names:
+% Fetch English labels for the classes and include them in the results:
 classLabel(?class, ?classLabel) :- disjointClass(?class), wdTriple(?class, rdfs:label, ?classLabel), LANG(?classLabel) = "en" .
 classLabel(?class, ?classLabel) :- empty(?class, _, _), wdTriple(?class, rdfs:label, ?classLabel), LANG(?classLabel) = "en" .
 emptyMaxLabels(?class, ?classLabel, ?class1, ?class1Label, ?class2, ?class2Label) :-

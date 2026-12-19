@@ -1,8 +1,8 @@
-%! Pairs that a chain of edges connects.
+%! Pairs connected by one or more edges.
 %!
-%! This file is a module. It is given the input edge, and gives back
-%! the output path: every pair where one or more edges lead from the
-%! first to the second.
+%! This module takes an edge predicate as input. Its output path
+%! contains every pair connected by a directed path of at least one
+%! edge. This relation is called the transitive closure of edge.
 
 @input edge(from: any, to: any) .
 

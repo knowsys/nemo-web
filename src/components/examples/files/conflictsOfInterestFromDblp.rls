@@ -1,10 +1,10 @@
 %! Find conflicts of interest from DBLP data.
 %!
-%! The members of a program committee review the papers sent to a
-%! conference. A member should not review a paper by someone they have
-%! written papers with. This example asks DBLP, a database of computer
-%! science publications, which authors of a paper have written a
-%! publication together with a committee member.
+%! A conference program committee assigns reviewers to submitted papers.
+%! This example flags authors who have coauthored a publication with a
+%! committee member, using DBLP's computer science bibliography.
+%! It illustrates one possible conflict criterion; it does not implement
+%! a conference's full conflict-of-interest policy.
 %!
 %! The example shows:
 %! - how to import data from a SPARQL service other than Wikidata,
@@ -14,12 +14,12 @@
 %!   online data.
 
 @prefix dblp: <https://dblp.org/rdf/schema#> .
-%%% dblp(subject, property, value) gives access to every triple of DBLP.
-%%% Nemo asks only for the triples that the rules look for:
+% dblp(subject, property, value) gives access to every triple of DBLP.
+% Nemo asks only for the triples that the rules look for:
 @import dblp from sparql{endpoint: <https://sparql.dblp.org/sparql>} .
 
-%%% To try this offline, put a % before the import above and remove the %
-%%% at the start of each fact below.
+% To try this offline, put a % before the import above and remove the %
+% at the start of each fact below.
 % dblp(1, dblp:primaryCreatorName, "Raimund Dachselt").
 % dblp(2, dblp:primaryCreatorName, "Julián Méndez").
 % dblp(3, dblp:primaryCreatorName, "Lukas Gerlach").
@@ -34,7 +34,7 @@
 author("Raimund Dachselt"). author("Julián Méndez"). author("Lukas Gerlach") .
 pcMember("Markus Krötzsch") .
 
-% The DBLP ids of these people, found by their names. One name can
+% The DBLP identifiers of these people, found by their names. One name can
 % belong to several people in DBLP:
 authorId(?name,?id) :- author(?name), dblp(?id, dblp:primaryCreatorName, ?name) .
 pcmembId(?name,?id) :- pcMember(?name), dblp(?id, dblp:primaryCreatorName, ?name) .

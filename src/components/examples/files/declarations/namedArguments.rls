@@ -1,34 +1,32 @@
 %! Declarations and named arguments.
 %!
-%! A declaration gives each column of a predicate a name and a type.
-%! The type says what kind of value the column holds: string is the type
-%! of texts, int the type of whole numbers. Facts and conditions can
-%! then give their arguments by name, in any order, and a condition can
-%! leave out the columns that it does not need. Nemo checks every fact
-%! and every rule against the declaration.
+%! A declaration gives each argument of a predicate a name and a type.
+%! The type specifies which values it accepts: string for strings,
+%! int for integers. You can then give arguments by name, in any order.
+%! In a rule body, arguments that are left out match any value. Nemo
+%! checks facts and rules against the declaration.
 %!
 %! The example shows:
-%! - how @declare gives names and types to the columns of a predicate,
-%! - how to write facts and conditions with named arguments,
-%! - how a condition leaves out columns,
+%! - how @declare gives names and types to a predicate's arguments,
+%! - how to use named arguments in facts and rules,
+%! - how to omit arguments in a rule body,
 %! - that a value of another type is an error.
-%!
-%! To try: remove the % before the last fact.
 
 @declare person(name: string, born: int, town: string) .
 
 person(name: "Alice Lee", born: 1992, town: "Dresden") .
 person(town: "Leipzig", name: "Bob Lee", born: 1960) .
 
-% Without names, the arguments stand in the order of the declaration:
+% Arguments without names follow the order of the declaration:
 person("Cho Tanaka", 1963, "Leipzig") .
 
-% Conditions with names read only the columns that they name:
+% Arguments omitted in the body can have any value. The first rule
+% does not need the town, and the second does not need the birth year:
 bornBefore1970(?name) :- person(name: ?name, born: ?year), ?year < 1970 .
 livesIn(?name, ?town) :- person(town: ?town, name: ?name) .
 
-% The year of this fact is a text. The declaration asks for a whole
-% number, so Nemo refuses the fact:
+% This fact gives the birth year as a string. The declaration requires
+% an integer, so uncommenting it produces an error:
 % person("Daniel Tanaka", "1934", "Erfurt") .
 
 @output bornBefore1970, livesIn .

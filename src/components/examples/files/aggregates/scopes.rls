@@ -1,17 +1,15 @@
-%! Sums: each value once, or once per item.
+%! Adding up repeated values.
 %!
-%! An aggregate works on the different values in a group, and takes each
-%! of them once. For #count, #min and #max this is what one expects. For
-%! a sum it is easy to get wrong: if two items cost the same,
-%! #sum(?price) adds that price only once. To add the price of every
-%! item, write #sum(?price per ?item). The price then counts once for
-%! each different item.
+%! An aggregate uses each distinct value in a group once. If two items
+%! cost the same, #sum(?price) adds their price only once. To include
+%! the price of every item, write #sum(?price per ?item). Equal prices
+%! then count separately when they belong to different items.
 %!
 %! The example shows:
-%! - how #sum and #avg take each different value once,
+%! - how #sum and #avg use each distinct value once,
 %! - how "per" makes a value count once per item, or per item and day,
 %! - how #count() counts the matches of a rule, and #count(per ...) the
-%!   different combinations of some variables.
+%!   distinct combinations of the given variables.
 
 % price(item, kind, price)
 price(apple, fruit, 2) .
@@ -20,7 +18,7 @@ price(cherry, fruit, 5) .
 price(carrot, vegetable, 2) .
 price(leek, vegetable, 3) .
 
-% stocked(item, day, by whom)
+% stocked(item, day, staff member)
 stocked(apple, monday, alice) .
 stocked(apple, monday, bob) .
 stocked(apple, tuesday, alice) .
@@ -35,14 +33,14 @@ differentPrices(?kind, #sum(?price)) :- price(?item, ?kind, ?price) .
 itemTotal(?kind, #sum(?price per ?item)) :- price(?item, ?kind, ?price) .
 itemAverage(?kind, #avg(?price per ?item)) :- price(?item, ?kind, ?price) .
 
-% The price of each item, added once for every day it is in stock. No
-% vegetable is in stock, so vegetables get no fact here and below:
+% Add each item's price once for each day it was stocked. No vegetable
+% has a stocked fact, so this rule produces no result for vegetables:
 dailyValue(?kind, #sum(?price per ?item, ?day)) :-
     price(?item, ?kind, ?price), stocked(?item, ?day, _) .
 
-% apple was stocked twice on monday, by alice and by bob. #count()
-% counts both matches. #count(per ?item, ?day) counts each pair of an
-% item and a day once, so apple on monday counts once:
+% Alice and Bob both stocked apples on Monday, so #count() counts two
+% matches for that item and day. #count(per ?item, ?day) counts each
+% item-day pair once. The totals for fruit are 5 matches and 4 pairs:
 matches(?kind, #count()) :- price(?item, ?kind, _), stocked(?item, ?day, ?by) .
 stockDays(?kind, #count(per ?item, ?day)) :- price(?item, ?kind, _), stocked(?item, ?day, ?by) .
 

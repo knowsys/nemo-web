@@ -1,14 +1,13 @@
 %! Writing results to a file.
 %!
-%! A program can also say how its results are written to files. An
-%! export names a predicate and a file format. In a CSV file, each fact
-%! of the predicate becomes a row. On this page, the results of an
-%! exported predicate have a button that downloads its file.
+%! An export writes the facts of a predicate to a file in a chosen
+%! format. In CSV, each fact becomes a row. Here in the web interface,
+%! each exported predicate has a button for downloading its file.
 %!
 %! The example shows:
 %! - how @export writes the facts of a predicate to a CSV file,
 %! - how "resource" names the file and "columns" writes a header,
-%! - how a format says how to write each column,
+%! - how column formats control how values are written,
 %! - how an export writes a JSON file.
 %!
 %! To try: replace csv by tsv in the first export and run the program
@@ -38,18 +37,20 @@ grandparent(?name, ?grandparentName) :-
 % predicate is shown among the results, as if @output named it.
 @export ancestor to csv .
 
-% "resource" gives the file another name. "columns" writes a header: a
-% first row with the names of the columns. The format says how to write
-% each column, as it says for an import how to read one:
-% - any writes a value as it would be written in a program,
-% - string writes a text as it is, without its quotes,
-% - int writes a whole number.
-% So the header is id,name,born, and the row of alice is
-% alice,Alice Lee,1992.
+% "resource" sets the filename. "columns" supplies a header row.
+% The column formats control how values are written:
+% - any uses Nemo notation, preserving the kind of value,
+% - string writes a string without Nemo's surrounding quotes,
+% - int writes an integer.
+% The header is id,name,born, and Alice's row is alice,Alice Lee,1992.
+% Typed formats such as string and int accept only the stated types;
+% they do not convert values. A mismatched value skips the whole fact
+% and causes a warning. The format text accepts any kind of value and
+% writes its plain text form, without preserving its type.
 @export person to csv { resource: "people.csv",
     columns: ("id", "name", "born"), format: (any, string, int) } .
 
-% An export can write other file formats too. In a JSON file, each
-% fact is a record, and "columns" names its values:
+% With "columns", each fact becomes a JSON object whose keys are the
+% column names. For example:
 % {"person": "Alice Lee", "grandparent": "Daniel Tanaka"}
 @export grandparent to json { columns: ("person", "grandparent") } .

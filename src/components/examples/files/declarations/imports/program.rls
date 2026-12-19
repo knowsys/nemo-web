@@ -1,32 +1,30 @@
-%! Imports that fit a declaration.
+%! Imports and declarations.
 %!
-%! A declaration checks imports too. Nemo accepts an import into a
-%! declared predicate only if the import cannot read a value of another
-%! type. The format of each column makes sure of this. The file read
-%! here, people.csv, is the input file of this example. You can open it
-%! in the Files list beside the editor.
+%! Declarations also constrain imports. The values an import can
+%! produce must have the declared types. Column formats determine
+%! which types an import reads, and conditions can restrict them
+%! further. Open the input file people.csv in the Files list beside
+%! the editor to see the data.
 %!
 %! The example shows:
-%! - how the formats of an import fit the types of a declaration,
-%! - that Nemo refuses an import that could read other values,
-%! - how a condition after "where" makes such an import fit.
-%!
-%! To try: remove the % before the second import.
+%! - how column formats match the types in a declaration,
+%! - why an import that could produce other types is rejected,
+%! - how a "where" condition restricts the imported values.
 
-% iri is the type of names such as alice:
+% iri is the type of constants such as alice:
 @declare person(id: iri, name: string, born: int) .
 
-% The formats iri, string and int read names, texts and whole numbers.
-% These are the declared types:
+% The formats iri, string and int read constants, strings and integers.
+% They match the declared argument types:
 @import person from csv { resource: "people.csv", format: (iri, string, int) } .
 
 % The format any reads a cell as it would be written in a program. A
-% cell of the first column could then be a number or a text, so Nemo
-% refuses this import:
+% cell in the first column could then be a number or a string, so Nemo
+% rejects this import even though the current file contains constants:
 % @import person from csv { resource: "people.csv", format: (any, string, int) } .
 
-% isIri is true only for names. With this condition, no other value
-% gets through, and the import with any fits its declaration:
+% isIri accepts only constants. This condition filters out other values,
+% so the import satisfies its declaration even with the format any:
 @declare member(id: iri, name: string, born: int) .
 @import member(?id, ?name, ?born) from csv { resource: "people.csv",
     format: (any, string, int) } where isIri(?id) .

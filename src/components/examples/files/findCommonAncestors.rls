@@ -1,35 +1,32 @@
 %! Find the common ancestors of Alice and Finley.
 %!
 %! This basic example starts from a few facts about a family and uses
-%! rules to find new facts. At the end, Nemo shows all facts: those
-%! written in the program and those that the rules add.
+%! rules to derive new facts about common ancestors.
 %!
 %! The example shows:
-%! - how to write facts and rules,
-%! - how to write comments: a % starts a comment, which runs to the end
-%!   of the line.
+%! - how to write facts and rules.
 
-% A fact states something: father(alice, bob) says that the father of
-% alice is bob. father is a predicate, which is like a table: each fact
-% is a row of it.
+% The fact father(alice, bob) says that Alice's father is Bob.
+% father is a predicate; alice and bob are constants that identify
+% people. Think of a predicate as a table and each fact as one row.
 father(alice, bob) .
 mother(alice, cho) .
 father(cho, daniel) .
 mother(cho, eiko) .
 mother(finley, eiko) .
 
-% A rule adds facts: when the conditions after ":-" are true, the fact
-% before ":-" is true too. Names that start with ? are variables, which
-% stand for any value. So fathers and mothers are also parents:
+% A rule uses the facts we already have to derive new ones.
+% This rule says that
+% ?child has the parent ?father, if ?child has the father ?father.
+% The rule below it says the same about mothers.
 parent(?child, ?father) :- father(?child, ?father) .
 parent(?child, ?mother) :- mother(?child, ?mother) .
 
-% Ancestors are parents, and the parents of ancestors. The second rule
-% uses the facts that the rules add, so it climbs the family tree step
-% by step:
+% The rules for ancestor define it in terms of itself.
+% The first rule says that parents are ancestors. 
+% The second one says that a parent of an ancestor is an ancestor too. 
 ancestor(?child, ?parent) :- parent(?child, ?parent) .
 ancestor(?child, ?parent) :- ancestor(?child, ?ancestor), parent(?ancestor, ?parent) .
 
-% A variable has the same value everywhere in a rule, so this rule finds
-% the people who are ancestors of both alice and finley:
+% Find the common ancestors of alice and finley.
 ancestorOfBoth(?ancestor) :- ancestor(alice, ?ancestor), ancestor(finley, ?ancestor) .

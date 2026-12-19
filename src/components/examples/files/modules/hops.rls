@@ -1,17 +1,19 @@
-%! Pairs that are within a number of steps of each other.
+%! Pairs connected by at most $limit edges.
 %!
-%! This file is a module. A program uses it with "@use hops", gives it
-%! one of its predicates as the input edge, can set the parameter
-%! $limit, and reads the output within.
+%! This file is a module. A program uses it with "@use hops", supplies
+%! the input predicate edge, and can override the parameter $limit.
+%! The output within contains pairs connected by 1 through $limit edges.
 
-% any is the type of all values:
+% The type any accepts values of any kind:
 @input edge(from: any, to: any) .
 @parameter $limit: int = 3 .
 
-% hops(from, to, steps): to is some steps along the edges from from.
-hops(?from, ?to, 1) :- edge(?from, ?to) .
+% hops(from, to, steps) records paths of the given number of edges.
+% A limit below 1 produces no paths:
+hops(?from, ?to, 1) :- edge(?from, ?to), $limit >= 1 .
 hops(?from, ?to, ?steps + 1) :- hops(?from, ?middle, ?steps), edge(?middle, ?to), ?steps < $limit .
 
+% Expose the endpoints, without the number of steps:
 within(?from, ?to) :- hops(?from, ?to, _) .
 
 @output within .

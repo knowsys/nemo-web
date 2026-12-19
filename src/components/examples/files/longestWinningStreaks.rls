@@ -6,15 +6,15 @@
 %!
 %! The example shows:
 %! - how to import data from Wikidata with SPARQL queries,
-%! - how to use parameters to define values that matter to a program,
-%! - how to use rules to answer a question that SPARQL cannot answer,
+%! - how to use parameters to configure a program,
+%! - how recursive rules identify consecutive wins,
 %! - how to use aggregates to count the events of a streak and to find
 %!   the longest streak,
-%! - how to choose the predicates that the output shows.
+%! - how to select output predicates with @output.
 %!
-%! The task is simple here because the events of a series follow one
-%! another in a single line. Finding the longest path in a network of
-%! arbitrary one-way connections is harder.
+%! The example assumes that events form a single sequence and each has
+%! one recorded winner. Missing or branching links, or shared winners,
+%! can change which streaks it finds.
 
 @prefix wdqs: <https://query-next.wikidata.org/> .
 @prefix wdt: <http://www.wikidata.org/prop/direct/> .
@@ -24,8 +24,8 @@
 @prefix ps: <http://www.wikidata.org/prop/statement/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-%%% The series of sports events to look at. To try another one, put a %
-%%% before the first line and remove the % before another:
+% The series of sports events to look at. To try another one, put a %
+% before the first line and remove the % before another:
 @parameter $eventType = wd:Q1778808 . % All-Ireland Senior Hurling Championship
 % @parameter $eventType = wd:Q190163 . % Ice Hockey World Championships
 % @parameter $eventType = wd:Q18756 . % UEFA Champions League
@@ -33,54 +33,53 @@
 % @parameter $eventType = wd:Q16642 . % Six Nations Championship
 % @parameter $eventType = wd:Q739479 . % Faroe Islands Premier League
 
-%%% wdTriple(subject, property, value) gives access to every triple of
-%%% Wikidata, through query-next.wikidata.org, the next version of
-%%% Wikidata's query service. Nemo asks only for the triples that the
-%%% rules look for:
+% With no query option, this import exposes Wikidata triples as facts
+% wdTriple(subject, predicate, object). Nemo fetches only the triples
+% needed by the rules:
 @import wdTriple from sparql{ endpoint: wdqs:sparql } .
 
-%%% Which events belong to the series?
+% Which events belong to the series?
 sportsEvent(?event) :- wdTriple(?event, wdt:P3450, $eventType) .
-%%% Who won these events?
+% Who won these events?
 winner(?event, ?winner) :- sportsEvent(?event), wdTriple(?event, wdt:P1346, ?winner) .
-%%% Which event came next in the series? Wikidata gives it as "followed
-%%% by" (P156), a note on the statement that the event is in the series:
+% The "followed by" qualifier (P156) on a series membership statement
+% identifies the next event:
 next(?event, ?next) :-
    sportsEvent(?event),
    wdTriple(?event, p:P3450, ?stmt),
    wdTriple(?stmt, ps:P3450, $eventType),
    wdTriple(?stmt, pq:P156, ?next) .
 
-%%% Find the events that had the same winner as the previous one:
+% Find the events that had the same winner as the previous one:
 sameWinnerAsPrevious(?event) :- next(?previous, ?event), winner(?event, ?winner), winner(?previous, ?winner) .
-%%% A streak starts at an event if it does not have the same winner as
-%%% the previous one:
+% A streak starts at an event if it does not have the same winner as
+% the previous one:
 streakStart(?event) :- sportsEvent(?event), not sameWinnerAsPrevious(?event) .
 
-%%% The start of a streak is on the streak:
+% The start of a streak is on the streak:
 onStreak(?start, ?start) :- streakStart(?start) .
-%%% If the previous event is on the streak, and this one has the same winner,
-%%% then it is also on the streak:
+% If the previous event is on the streak, and this one has the same winner,
+% then it is also on the streak:
 onStreak(?start, ?next) :-
   onStreak(?start, ?previous),
   next(?previous, ?next),
   sameWinnerAsPrevious(?next) .
 
-%%% Get the length of the streak by counting all events on the streak:
+% Get the length of the streak by counting all events on the streak:
 streakLength(?start, #count(?onStreak)) :- onStreak(?start, ?onStreak) .
 
-%%% The streaks of at least two wins, with the English names of the
-%%% winner and of the first event:
+% The streaks of at least two wins, with the English names of the
+% winner and of the first event:
 streaksByLength(?length, ?winner, ?winnerLabel, ?start, ?startLabel) :-
   streakLength(?start, ?length), ?length > 1,
   winner(?start, ?winner),
   wdTriple(?winner, rdfs:label, ?winnerLabel), LANG(?winnerLabel) = "en",
   wdTriple(?start, rdfs:label, ?startLabel), LANG(?startLabel) = "en" .  
 
-%%% The length of the longest streak:
+% The length of the longest streak:
 longestStreakLength(#max(?length)) :- streakLength(_, ?length) .
-%%% Find the winner(s) with the longest streak(s):
-recordStreak(f"{?winnerLabel} had a record-length winning streak of length {?length} that started by winning the event {?startLabel}") :-
+% Find the winner(s) with the longest streak(s):
+recordStreak(f"{STR(?winnerLabel)} won {?length} events in a row, starting with {STR(?startLabel)}.") :-
   longestStreakLength(?length), streaksByLength(?length, _, ?winnerLabel, _, ?startLabel).
 
 @output recordStreak .

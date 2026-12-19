@@ -1,14 +1,14 @@
 %! Collecting a group into one value.
 %!
-%! #count and #sum give one number for a group. #tuple and #map give
-%! the group itself as one value: #tuple collects the values of a group
-%! into a tuple, and #map collects pairs of a key and a value into a
-%! map. Rules and functions use the collected value like any other.
+%! Aggregates can collect values as well as count or sum them. #tuple
+%! collects a group's values into a tuple, and #map collects key-value
+%! pairs into a map. Rules and functions can use the result like any
+%! other tuple or map.
 %!
 %! The example shows:
 %! - how #tuple collects the values of a group into a tuple,
-%! - how #map collects pairs of a key and a value into a map,
-%! - how STRJOIN makes one text from a tuple of texts.
+%! - how #map collects key-value pairs into a map,
+%! - how STRJOIN joins a tuple of strings into one string.
 
 % price(item, kind, price):
 price(apple, fruit, 2) . price(date, fruit, 2) . price(cherry, fruit, 5) .
@@ -18,19 +18,19 @@ price(carrot, vegetable, 2) . price(leek, vegetable, 3) .
 stocked(apple, monday) . stocked(apple, tuesday) .
 stocked(date, monday) . stocked(cherry, monday) .
 
-% The group is the kind. The tuple has each item once, even apple,
-% which is stocked on two days. No vegetable is stocked, so there is no
-% fact for vegetable:
+% ?kind groups the matches. Each tuple contains each item once, even
+% apple, which is stocked on two days. No vegetable matches the body,
+% so there is no vegetable group:
 inStock(?kind, #tuple(?item)) :- price(?item, ?kind, _), stocked(?item, _) .
 
-% In #map, the key stands before the colon and the value after it:
+% In #map, the key comes before the colon and the value after it:
 priceList(?kind, #map(?item: ?price)) :- price(?item, ?kind, ?price) .
 
 % A rule reads the collected map like any other map:
 from3(?kind, ?item) :- priceList(?kind, ?prices), price(?item, ?kind, _), ?prices[?item] >= 3 .
 
-% STRJOIN puts the texts of a tuple together, with a text between
-% them. STR gives the name of an item as a text:
+% STR converts each item constant to a string. #tuple collects the
+% strings, and STRJOIN joins them with a comma and space:
 shelfSign(?kind, STRJOIN(#tuple(STR(?item)), ", ")) :- price(?item, ?kind, _) .
 
 @output inStock, priceList, from3, shelfSign .

@@ -1,10 +1,12 @@
-%! How many others each one reaches along the edges.
+%! Count the nodes reachable from each starting node.
 %!
-%! This file is a module. It uses closure.rls of the same folder, so
-%! it writes "@use closure" without the name of the folder.
+%! This module uses closure.rls from the same folder, so its @use
+%! needs only the filename, without the extension.
 
 @input edge(from: any, to: any) .
 
+% The left edge is the input of closure; the right edge is the
+% predicate supplied by this module:
 @use closure { edge: edge } as closed .
 
 reaches(?from, #count(?to)) :- closed::path(?from, ?to) .

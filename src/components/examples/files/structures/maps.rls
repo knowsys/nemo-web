@@ -1,30 +1,28 @@
 %! Maps.
 %!
-%! A map is a value whose parts have names. In
-%! {title: "Emma", year: 1815}, the keys title and year lead to the
-%! values "Emma" and 1815. Maps suit things that are described in
-%! several ways, where not every description has the same parts. Like a
-%! tuple, a map is one value, and it can have a label in front.
+%! A map is a collection of key-value pairs. In
+%! {title: "Emma", year: 1815}, the keys title and year identify the
+%! values "Emma" and 1815. 
 %!
 %! The example shows:
-%! - how a condition takes a map apart,
-%! - how ?map[key] reads one part, and HASKEY and KEYS tell what parts
-%!   there are,
+%! - how variables in a map match its values,
+%! - how ?map[key] reads a value, HASKEY tests for a key, and KEYS
+%!   returns the keys,
 %! - how a rule builds a map,
-%! - how a label tells maps of several kinds apart.
+%! - how labels distinguish different kinds of maps.
 
 % book(shelf mark, description):
 book(a1, {title: "Emma", author: "Jane Austen", year: 1815}) .
 book(a2, {title: "Persuasion", author: "Jane Austen", year: 1817}) .
 book(b7, {title: "Dracula", author: "Bram Stoker", year: 1897, pages: 418}) .
 
-% A condition with variables inside a map takes it apart. It matches
-% only the maps that have exactly its keys. Dracula has the key pages
-% too, so this rule does not find it:
-austen(?title, ?year) :- book(_, {title: ?title, author: "Jane Austen", year: ?year}) .
+% A map in a condition matches only maps with exactly the same keys.
+% This rule reads title, author and year. Dracula also has a pages key,
+% so its map does not match:
+bookInfo(?title, ?author, ?year) :- book(_, {title: ?title, author: ?author, year: ?year}) .
 
-% ?book[title] reads the value under one key, whatever other keys the
-% map has:
+% ?book[title] reads one key, regardless of the other keys. This rule
+% therefore finds Dracula as well:
 title(?mark, ?book[title]) :- book(?mark, ?book) .
 
 % HASKEY tests whether a map has a key, and KEYS gives all its keys as
@@ -32,14 +30,14 @@ title(?mark, ?book[title]) :- book(?mark, ?book) .
 withPages(?mark) :- book(?mark, ?book), HASKEY(?book, pages) .
 keys(?mark, KEYS(?book)) :- book(?mark, ?book) .
 
-% A rule builds a map in the same way:
+% A rule can build a map in its head:
 label(?mark, {shelf: ?mark, text: f"{?book[title]} ({?book[year]})"}) :- book(?mark, ?book) .
 
-% A map can have a label in front. A condition with a label matches
-% only the maps with this label:
+% The labels dvd and audioBook distinguish two kinds of media. The
+% rule matches only maps with the label dvd:
 item(dvd{title: "Emma", minutes: 121}) .
 item(audioBook{title: "Emma", minutes: 890}) .
 
 dvdMinutes(?title, ?minutes) :- item(dvd{title: ?title, minutes: ?minutes}) .
 
-@output austen, title, withPages, keys, label, dvdMinutes .
+@output bookInfo, title, withPages, keys, label, dvdMinutes .

@@ -1,18 +1,16 @@
 %! Type names for tuples and maps.
 %!
-%! A type name can stand for tuples or maps of one form.
-%! "@type point = point(int, int) ." says that a point is a tuple with
-%! the label point and two whole numbers. A definition can use other
-%! type names for its parts. Nemo checks every value that goes into a
-%! column of such a type, also the values that rules build.
+%! Named types can describe the structure of tuples and maps.
+%! "@type point = point(int, int) ." describes a tuple with the label
+%! point and two integers. A type can use other named types for its
+%! values. Nemo checks facts and the values derived by rules against
+%! these types.
 %!
 %! The example shows:
 %! - how to define type names for tuples and for maps,
-%! - how rules build and take apart values of these types,
-%! - how a type with one part keeps numbers of two meanings apart,
+%! - how rules construct and match values of these types,
+%! - how a labeled tuple distinguishes an angle from a plain number,
 %! - which facts and rules Nemo refuses.
-%!
-%! To try: remove the % before the refused fact or the refused rule.
 
 @type point = point(int, int) .
 @type segment = segment(point, point) .
@@ -25,18 +23,18 @@ road("A4", segment(point(1, 2), point(3, 4))) .
 road("B2", segment(point(0, 0), point(0, 5))) .
 runs(server{host: "localhost", port: 8080}) .
 
-% Rules build and take apart these values like any tuple or map:
+% Rules construct and match these values like any tuple or map:
 movedRight(?name, segment(point(?x1 + 1, ?y1), point(?x2 + 1, ?y2))) :-
     road(?name, segment(point(?x1, ?y1), point(?x2, ?y2))) .
 upright(?name) :- road(?name, segment(point(?x, _), point(?x, _))) .
 port(?host, ?port) :- runs(server{host: ?host, port: ?port}) .
 
-% The first point of this fact has a text in it, so Nemo refuses the
-% fact:
+% The first point contains a string where its type requires an integer,
+% so Nemo refuses this fact:
 % road("A9", segment(point("a", 2), point(3, 4))) .
 
-% A type with one part marks what a number means. angle(0.5) is another
-% value than the number 0.5:
+% A labeled tuple can give a number a specific meaning. angle(0.5) is
+% a tuple containing 0.5; it is a different value from the number 0.5:
 @type angle = angle(decimal) .
 @declare turn(by: angle) .
 
@@ -45,8 +43,7 @@ measured(0.5) .
 
 half(angle(?size / 2)) :- turn(angle(?size)) .
 
-% A number without angle(...) around it is no angle, so Nemo refuses
-% this rule:
+% A plain number does not match the angle type, so Nemo refuses this rule:
 % turn(?size) :- measured(?size) .
 
 % An angle is never a plain number. This rule can never add a fact,

@@ -1,24 +1,21 @@
 %! Testing a value against a type.
 %!
-%! Data from outside often has values of many kinds in one column.
-%! isType(value, type) is true if the value fits the type. The type is
-%! written as in a declaration: a type name, or a type written out.
-%! isType looks at every part of a tuple or a map, however deep inside.
-%! After the test, Nemo knows that the value fits, so the value can go
-%! into a declared column.
+%! Imported data can contain several types of values in one column.
+%! isType(value, type) tests whether a value matches a type, including
+%! all nested values in a tuple or map. The type can be named or written
+%! out, as in a declaration. After the test, Nemo knows that the value
+%! is suitable for an argument declared with that type.
 %!
 %! The example shows:
-%! - how isType keeps the values that fit a type,
-%! - that a declared column refuses values that were not tested,
+%! - how isType selects values of a type,
+%! - why mixed input needs a type test before a declaration accepts it,
 %! - how to write a type out in place of a type name,
-%! - that asType is no test.
-%!
-%! To try: remove the % before one of the two refused rules.
+%! - why asType does not replace a type test.
 
 @type formula = num(int) | plus(formula, formula) | times(formula, formula) .
 @declare formulas(formula) .
 
-% Values of many kinds, as a file may have them:
+% Mixed values, as they might occur in an input file:
 raw(num(1)) .
 raw(plus(num(1), times(num(2), num(3)))) .
 raw(plus(num(1), times(num(2), num("three")))) .
@@ -27,23 +24,23 @@ raw(42) .
 raw("text") .
 raw((3, "three")) .
 
-% Only the formulas pass the test. plus(num(1), 2) is no formula, since
-% a number in a formula is written num(2):
+% Only valid formulas pass the test. plus(num(1), 2) fails because its
+% second operand must be num(2), not the plain number 2:
 formulas(?value) :- raw(?value), isType(?value, formula) .
 others(?value) :- raw(?value), not isType(?value, formula) .
 
-% Without the test, a value of raw might be no formula, so Nemo refuses
-% this rule:
+% Without the test, raw could supply a value outside the formula type,
+% so Nemo refuses this rule:
 % formulas(?value) :- raw(?value) .
 
-% A type can be written out: (int, string) is a tuple of a whole number
-% and a text, and int | string is a whole number or a text:
+% Types can also be written out: (int, string) is a tuple containing an
+% integer and a string; int | string accepts an integer or a string:
 pairs(?value) :- raw(?value), isType(?value, (int, string)) .
 plain(?value) :- raw(?value), isType(?value, int | string) .
 
-% asType, from the example "Type names", tests nothing. It is only for
-% a value that Nemo knows to fit the type. A value of raw might not fit,
-% so Nemo refuses this rule:
+% asType changes the type name used for checking; it does not test the
+% value. Nemo must already know that the value matches the requested
+% structure, which is not true for every value of raw:
 % formulas(asType(?value, formula)) :- raw(?value) .
 
 @output formulas, others, pairs, plain .

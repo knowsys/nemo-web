@@ -1,44 +1,45 @@
 %! Datatypes and language tags.
 %!
-%! Data from the web has values of many kinds side by side. Functions
-%! such as isInteger and isString test what kind of value a rule has
-%! found. DATATYPE gives the kind as an IRI, the way RDF names it, and
-%! LANG gives the language tag of a text. Other functions turn a value
-%! into a text, and a text into a value of some kind.
+%! A predicate can contain values of different types. Functions such as
+%! isInteger and isString test those types. DATATYPE returns the IRI of
+%! a literal's RDF datatype, while LANG returns a string's language tag.
+%! Other functions convert values to strings or construct values from
+%! strings and datatype IRIs.
 %!
 %! The example shows:
-%! - how to test the kind of a value,
+%! - how to test a value's type,
 %! - how to get its datatype and its language tag,
 %! - how langMatches tests a language tag,
-%! - how to turn a value into a text and a text into a value.
+%! - how to convert values to strings and construct typed values.
 
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 value(42) . value(4.2) . value("text") . value("Text"@en) .
 value("2024-03-01"^^xsd:date) . value(alice) .
 
-% A whole number is a number too, so 42 gets two facts:
-kind(?value, "whole number") :- value(?value), isInteger(?value) .
+% An integer is also a number, so 42 produces two kind facts:
+kind(?value, "integer") :- value(?value), isInteger(?value) .
 kind(?value, "number") :- value(?value), isNumeric(?value) .
-kind(?value, "text") :- value(?value), isString(?value) .
-kind(?value, "text with a language tag") :- value(?value), isLangString(?value) .
+kind(?value, "string") :- value(?value), isString(?value) .
+kind(?value, "language-tagged string") :- value(?value), isLangString(?value) .
 kind(?value, "date") :- value(?value), isDate(?value) .
-kind(?value, "name") :- value(?value), isIri(?value) .
+kind(?value, "constant") :- value(?value), isIri(?value) .
 
-% DATATYPE gives the datatype of a value. A name has none, so the rule
-% leaves the names out:
+% Constants are IRIs, not RDF literals, so DATATYPE is undefined for
+% them. The condition excludes them before the function is evaluated:
 datatype(?value, DATATYPE(?value)) :- value(?value), not isIri(?value) .
 
-% A language tag can have a second part for a country. langMatches
-% tests whether a tag belongs to a language, with or without this part:
+% Language tags can include a region, such as GB or US. langMatches
+% tests whether a tag matches a language range: "en" accepts both:
 label("colour"@en-GB) . label("color"@en-US) . label("Farbe"@de) .
 english(?label, LANG(?label)) :- label(?label), langMatches(LANG(?label), "en") .
 
-% STR gives any value as a text:
-asText(?value, STR(?value)) :- value(?value) .
+% STR converts these values to strings, removing any language tag.
+% It is undefined for nulls, tuples and maps:
+asString(?value, STR(?value)) :- value(?value) .
 
-% STRDT makes a value from a text and a datatype, and STRLANG makes a
-% text with a language tag:
+% STRDT constructs a value from a string and a datatype IRI. STRLANG
+% adds a language tag to a string:
 made(STRDT("2024-03-01", xsd:date), STRLANG("chat", "fr")) .
 
-@output kind, datatype, english, asText, made .
+@output kind, datatype, english, asString, made .

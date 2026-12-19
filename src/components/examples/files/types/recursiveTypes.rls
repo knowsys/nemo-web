@@ -1,17 +1,14 @@
 %! Types that contain themselves.
 %!
-%! In the formula (2 + 3) * 4, both parts of the product are formulas
-%! as well, and formulas can be nested to any depth. A type can use its
-%! own name for such a part. The declaration of formula below says that
-%! a formula is a whole number in num(...), or the sum or the product of
-%! two formulas.
+%! In (2 + 3) * 4, both operands of the product are formulas themselves.
+%! A recursive type describes this nesting by referring to its own name.
+%! The type formula below accepts an integer in num(...), or a sum or
+%! product of two formulas, nested to any depth.
 %!
 %! The example shows:
-%! - how to define a type that contains itself,
-%! - that Nemo checks the formulas that rules build against it,
-%! - that Nemo works out such a type where none is declared.
-%!
-%! To try: remove the % before the refused fact or the refused rule.
+%! - how to define a recursive type,
+%! - how Nemo checks formulas built by rules,
+%! - how Nemo infers a recursive type without a declaration.
 
 @type formula = num(int) | plus(formula, formula) | times(formula, formula) .
 @declare computes(cell: iri, formula: formula) .
@@ -22,24 +19,26 @@
 number(a1, 2) . number(a2, 3) . number(a3, 4) .
 add(b1, a1, a2) . multiply(c1, b1, a3) . add(c2, c1, a1) .
 
-% computes(cell, formula): the whole formula behind each cell. Every
-% formula that these rules build is a formula of the declared type:
+% computes(cell, formula): the full formula for each cell. These rules
+% construct values of the declared formula type:
 computes(?cell, num(?number)) :- number(?cell, ?number) .
 computes(?cell, plus(?x, ?y)) :- add(?cell, ?a, ?b), computes(?a, ?x), computes(?b, ?y) .
 computes(?cell, times(?x, ?y)) :- multiply(?cell, ?a, ?b), computes(?a, ?x), computes(?b, ?y) .
 
-% This formula has a text deep inside, so Nemo refuses the fact:
+% This formula contains a string where num requires an integer, so
+% Nemo refuses the fact:
 % computes(d1, plus(num(1), times(num(2), num("three")))) .
 
-% fromCells(cell, formula): the same formulas, with the names of the
-% cells in place of their numbers. fromCells has no declaration. Nemo
-% works out the type of its formulas. Hover over fromCells to see it,
+% fromCells(cell, formula): the same formulas, with cell constants in
+% place of their numbers. fromCells has no declaration, so Nemo infers
+% its type. Hover over the predicate in the editor to see it,
 % written as "T where T = iri | plus(T, T) | times(T, T)":
 fromCells(?cell, ?cell) :- number(?cell, _) .
 fromCells(?cell, plus(?x, ?y)) :- add(?cell, ?a, ?b), fromCells(?a, ?x), fromCells(?b, ?y) .
 fromCells(?cell, times(?x, ?y)) :- multiply(?cell, ?a, ?b), fromCells(?a, ?x), fromCells(?b, ?y) .
 
-% The name of a cell is no formula, so Nemo refuses this rule:
+% A cell constant does not match the declared formula type, so Nemo
+% refuses this rule:
 % computes(?cell, ?formula) :- fromCells(?cell, ?formula) .
 
 @output computes, fromCells .

@@ -1,0 +1,72 @@
+div-by-zero	1	0	List		
+div-by-zero	2	1	CompilationUnit		
+div-by-zero	3	2	List		
+div-by-zero	4	2	List		
+div-by-zero	5	4	ClassDecl	Div	
+div-by-zero	6	5	Modifiers		
+div-by-zero	7	6	List		
+div-by-zero	8	5	Opt		
+div-by-zero	9	5	List		
+div-by-zero	10	5	List		
+div-by-zero	11	10	MethodDecl	byZero	
+div-by-zero	12	11	Modifiers		
+div-by-zero	13	12	List		
+div-by-zero	14	11	PrimitiveTypeAccess	void	
+div-by-zero	15	11	List		
+div-by-zero	16	11	List		
+div-by-zero	17	11	Opt		
+div-by-zero	18	17	Block		
+div-by-zero	19	18	List		
+div-by-zero	20	19	VarDeclStmt		
+div-by-zero	21	20	Modifiers		
+div-by-zero	22	21	List		
+div-by-zero	23	20	PrimitiveTypeAccess	int	
+div-by-zero	24	20	List		
+div-by-zero	25	24	VariableDeclarator	a	
+div-by-zero	26	25	List		
+div-by-zero	27	25	Opt		
+div-by-zero	28	27	IntegerLiteral		42
+div-by-zero	29	19	VarDeclStmt		
+div-by-zero	30	29	Modifiers		
+div-by-zero	31	30	List		
+div-by-zero	32	29	PrimitiveTypeAccess	int	
+div-by-zero	33	29	List		
+div-by-zero	34	33	VariableDeclarator	b	
+div-by-zero	35	34	List		
+div-by-zero	36	34	Opt		
+div-by-zero	37	36	IntegerLiteral		21
+div-by-zero	38	19	ExprStmt		
+div-by-zero	39	38	AssignSimpleExpr		
+div-by-zero	40	39	VarAccess	a	
+div-by-zero	41	39	SubExpr		
+div-by-zero	42	41	VarAccess	a	
+div-by-zero	43	41	MulExpr		
+div-by-zero	44	43	VarAccess	b	
+div-by-zero	45	43	IntegerLiteral		2
+div-by-zero	46	19	IfStmt		
+div-by-zero	47	46	VarAccess	a	
+div-by-zero	48	46	Block		
+div-by-zero	49	48	List		
+div-by-zero	50	49	VarDeclStmt		
+div-by-zero	51	50	Modifiers		
+div-by-zero	52	51	List		
+div-by-zero	53	50	PrimitiveTypeAccess	int	
+div-by-zero	54	50	List		
+div-by-zero	55	54	VariableDeclarator	a	
+div-by-zero	56	55	List		
+div-by-zero	57	55	Opt		
+div-by-zero	58	57	IntegerLiteral		0
+div-by-zero	59	49	ReturnStmt		
+div-by-zero	60	59	Opt		
+div-by-zero	61	46	Opt		
+div-by-zero	62	19	VarDeclStmt		
+div-by-zero	63	62	Modifiers		
+div-by-zero	64	63	List		
+div-by-zero	65	62	PrimitiveTypeAccess	int	
+div-by-zero	66	62	List		
+div-by-zero	67	66	VariableDeclarator	b	
+div-by-zero	68	67	List		
+div-by-zero	69	67	Opt		
+div-by-zero	70	69	DivExpr		
+div-by-zero	71	70	IntegerLiteral		10
+div-by-zero	72	70	VarAccess	a	

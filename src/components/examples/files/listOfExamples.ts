@@ -1,7 +1,7 @@
 /**
  * The URL of every example file, by its path relative to this directory
  */
-const fileURLs = import.meta.glob("./**/*.{rls,csv,ttl,json}", {
+const fileURLs = import.meta.glob("./**/*.{rls,csv,tsv,ttl,json}", {
   query: "?url",
   import: "default",
   eager: true,
@@ -70,25 +70,26 @@ export const exampleParts: ExamplePart[] = [
             program: "findCommonAncestors.rls",
           },
           {
-            name: "Names, text and numbers",
+            name: "Constants, strings and numbers",
             summary:
-              "The values a fact can hold, and conditions that compare them.",
+              "Write constants, strings and numbers, and compare them in rules.",
             program: "firstSteps/values.rls",
           },
           {
             name: "Computing values",
-            summary: "Arithmetic, functions and formatted text in rules.",
+            summary:
+              "Compute values with arithmetic, functions and formatted strings.",
             program: "firstSteps/computing.rls",
           },
           {
             name: "Negation",
-            summary: "Conditions that are true when a fact is missing.",
+            summary: "Use not to find where a matching fact is absent.",
             program: "firstSteps/negation.rls",
           },
           {
             name: "Parameters",
             summary:
-              "Name the values a program depends on, and change them in one place.",
+              "Configure a program with parameters you can change in one place.",
             program: "firstSteps/parameters.rls",
           },
         ],
@@ -103,14 +104,15 @@ export const exampleParts: ExamplePart[] = [
             program: "aggregates/counting.rls",
           },
           {
-            name: "Sums: each value once, or once per item",
-            summary: 'What #sum and #avg add up, and how "per" changes it.',
+            name: "Adding up repeated values",
+            summary:
+              'How to use "per" to add repeated values',
             program: "aggregates/scopes.rls",
           },
           {
             name: "Shortest paths in a graph",
             summary:
-              "Numbers, aggregates and a rule that knows when to stop, in one program.",
+              "Find minimum path costs with recursive rules and aggregates.",
             program: "shortestPathsInGraph.rls",
           },
         ],
@@ -121,21 +123,20 @@ export const exampleParts: ExamplePart[] = [
           {
             name: "Reading a CSV file",
             summary:
-              "Import the rows of a file as facts, with a format for each column.",
+              "Import the rows of a file as facts.",
             program: "data/csv/program.rls",
             inputs: ["data/csv/people.csv", "data/csv/parents.csv"],
           },
           {
-            name: "Headers, missing values, chosen rows",
+            name: "Headers, missing values and filters",
             summary:
-              "Find columns by their header, read empty cells, and keep only some rows.",
+              "Select columns by their headers, handle empty cells and filter rows.",
             program: "data/headers/program.rls",
             inputs: ["data/headers/staff.csv"],
           },
           {
             name: "Writing results to a file",
-            summary:
-              "Say with @export how the facts of a predicate are written, and download the file.",
+            summary: "Choose output files and formats with @export.",
             program: "data/export.rls",
           },
         ],
@@ -144,15 +145,14 @@ export const exampleParts: ExamplePart[] = [
         name: "Linked data: RDF and SPARQL",
         examples: [
           {
-            name: "Names and prefixes",
-            summary:
-              "IRIs are web addresses used as names; a prefix keeps them short.",
+            name: "Constants and prefixes",
+            summary: "Use IRIs as constants and abbreviate them with prefixes.",
             program: "linkedData/names.rls",
           },
           {
             name: "Reading an RDF file",
             summary:
-              "Statements with three parts become facts with three arguments.",
+              "Import RDF triples as facts with a subject, predicate and object.",
             program: "linkedData/rdf/program.rls",
             inputs: ["linkedData/rdf/family.ttl"],
           },
@@ -165,8 +165,7 @@ export const exampleParts: ExamplePart[] = [
           },
           {
             name: "Who influenced whom",
-            summary:
-              "Ask an online service only about the people a program has reached.",
+            summary: "Use facts derived by rules to restrict SPARQL imports.",
             program: "boundSparqlImports.rls",
             online: true,
           },
@@ -178,7 +177,7 @@ export const exampleParts: ExamplePart[] = [
           {
             name: "Numbers",
             summary:
-              "Exact decimals, doubles and floats, and whole numbers of any size.",
+              "Decimals, doubles and floats, and whole numbers of any size.",
             program: "values/numbers.rls",
           },
           {
@@ -187,9 +186,9 @@ export const exampleParts: ExamplePart[] = [
             program: "values/equalities.rls",
           },
           {
-            name: "Text",
+            name: "Strings",
             summary:
-              "Tidy texts, take them apart, put them together, and choose them by language.",
+              "Transform strings, combine them and select labels by language.",
             program: "values/text.rls",
           },
           {
@@ -199,24 +198,25 @@ export const exampleParts: ExamplePart[] = [
             program: "values/dates.rls",
           },
           {
-            name: "Values without a name",
-            summary: "Rules that add facts about a thing that no fact names.",
+            name: "Existential rules and nulls",
+            summary:
+              "Use nulls to represent values known to exist but not identified.",
             program: "values/nulls.rls",
           },
         ],
       },
       {
-        name: "Values with parts",
+        name: "Structured values",
         examples: [
           {
             name: "Tuples",
             summary:
-              "Values made of several parts in a row: take them apart, build them, read a part.",
+              "Build tuples, match their structure and access their elements.",
             program: "structures/tuples.rls",
           },
           {
             name: "Maps",
-            summary: "Values whose parts have names.",
+            summary: "Associate keys with values in a map.",
             program: "structures/maps.rls",
           },
           {
@@ -226,14 +226,13 @@ export const exampleParts: ExamplePart[] = [
           },
           {
             name: "Lists",
-            summary:
-              "Tuples as lists: grown with APPEND, read by position, cut with SUBTUPLE.",
+            summary: "Use APPEND and SUBTUPLE to build and read lists.",
             program: "structures/lists.rls",
           },
           {
             name: "Reading JSON",
             summary:
-              "The objects of a JSON document become facts, its arrays become tuples.",
+              "Import JSON records, with arrays as tuples and nested objects as maps.",
             program: "structures/json/program.rls",
             inputs: ["structures/json/projects.json"],
           },
@@ -244,18 +243,18 @@ export const exampleParts: ExamplePart[] = [
         examples: [
           {
             name: "Declarations and named arguments",
-            summary: "Give the columns of a predicate names and types.",
+            summary: "Give predicate arguments names and types.",
             program: "declarations/namedArguments.rls",
           },
           {
-            name: "Rules that can never add a fact",
+            name: "Rules that never apply",
             summary:
-              "Nemo warns about a rule that asks for values a column cannot hold.",
+              "Find impossible rule conditions with Nemo's type warnings.",
             program: "declarations/neverFire.rls",
           },
           {
-            name: "Imports that fit a declaration",
-            summary: "A declaration checks what an import reads.",
+            name: "Imports and declarations",
+            summary: "Check imported values against a predicate declaration.",
             program: "declarations/imports/program.rls",
             inputs: ["declarations/imports/people.csv"],
           },
@@ -266,22 +265,23 @@ export const exampleParts: ExamplePart[] = [
         examples: [
           {
             name: "Type names",
-            summary: "Tell persons from towns, though both are names.",
+            summary:
+              "Distinguish people from towns, even though both use constants.",
             program: "types/typeNames.rls",
           },
           {
             name: "Type names for tuples and maps",
-            summary: "Name the shape of a value with parts.",
+            summary: "Define types for structured values.",
             program: "types/structureTypes.rls",
           },
           {
             name: "One type or another",
-            summary: "A type name that covers several others.",
+            summary: "Accept several types with a union type.",
             program: "types/alternatives.rls",
           },
           {
             name: "Types that contain themselves",
-            summary: "The type of formulas nested to any depth.",
+            summary: "Describe formulas of any depth with a recursive type.",
             program: "types/recursiveTypes.rls",
           },
           {
@@ -308,7 +308,7 @@ export const exampleParts: ExamplePart[] = [
           },
           {
             name: "A folder of modules",
-            summary: "Module names follow the folders of their files.",
+            summary: "Find module files with paths such as graph::closure.",
             program: "modules/library/program.rls",
             inputs: [
               "modules/library/graph/closure.rls",
@@ -323,18 +323,19 @@ export const exampleParts: ExamplePart[] = [
           {
             name: "Number functions",
             summary:
-              "Rounding, division with a remainder, numbers from text, powers and roots.",
+              "Round values, compute remainders and parse numbers from strings.",
             program: "functions/numbers.rls",
           },
           {
             name: "Regular expressions",
-            summary: "Check and rewrite text with patterns.",
+            summary:
+              "Match and replace parts of strings with regular expressions.",
             program: "functions/regex.rls",
           },
           {
             name: "Datatypes and language tags",
             summary:
-              "Ask what kind of value something is, and build values of a kind.",
+              "Inspect datatypes and language tags, and construct typed values.",
             program: "functions/datatypes.rls",
           },
           {
@@ -357,49 +358,49 @@ export const exampleParts: ExamplePart[] = [
           {
             name: "Wikipedia titles and Wikidata labels",
             summary:
-              "Loads an RDF file from the web and builds text with formatted strings.",
+              "Import an RDF file and compare labels using string functions.",
             program: "wikipediaTitlesVsLabels.rls",
             online: true,
           },
           {
             name: "Old trees in Dresden",
             summary:
-              "Reads a CSV file of the city's trees and looks up their species in Wikidata.",
+              "Match the city's tree records with species from Wikidata.",
             program: "oldLimeTrees.rls",
             online: true,
           },
           {
             name: "Winning streaks in sports",
             summary:
-              "Counts wins in a row with aggregates, which a SPARQL query alone cannot do.",
+              "Find consecutive wins with recursive rules and aggregates.",
             program: "longestWinningStreaks.rls",
             online: true,
           },
           {
-            name: "CO2 emissions by country",
+            name: "Emissions by country",
             summary:
-              "Matches a CSV file of company emissions with Wikidata and adds them up.",
+              "Group Carbon Majors emissions by each producer's country in Wikidata.",
             program: "carbonMajorCountries.rls",
             online: true,
           },
           {
             name: "Empty classes in Wikidata",
             summary:
-              "Follows subclass statements to find classes that cannot have members.",
+              "Follow subclass statements to find classes that cannot have members.",
             program: "emptyWikidataClasses.rls",
             online: true,
           },
           {
-            name: "Persons with two Nobel Prizes",
+            name: "People with two Nobel Prizes",
             summary:
-              "Reads Wikidata statements with their dates; can be tried offline.",
+              "Compare dated Wikidata statements, or try a small offline dataset.",
             program: "personsWithTwoNobelPrizes.rls",
             online: true,
           },
           {
             name: "Conflicts of interest from DBLP",
             summary:
-              "Asks the publication database DBLP who has written papers together.",
+              "Use DBLP coauthorship data to flag potential reviewer conflicts.",
             program: "conflictsOfInterestFromDblp.rls",
             online: true,
           },
@@ -411,23 +412,26 @@ export const exampleParts: ExamplePart[] = [
           {
             name: "OWL EL reasoning from prepared CSV files",
             summary:
-              "The reasoning rules of a research paper, written as Nemo rules.",
+              "Derive subclass relations using a published reasoning calculus.",
             program: "elCalcCSV.rls",
             online: true,
           },
           {
             name: "OWL EL reasoning from OWL/RDF",
-            summary:
-              "Reads an ontology from its RDF form, then reasons over it.",
+            summary: "Read an ontology from RDF and derive subclass relations.",
             program: "elCalcOWLRDF.rls",
             online: true,
           },
           {
             name: "Division by zero in a Java program",
             summary:
-              "Follows values through the syntax tree of a program to find a mistake.",
-            program: "div-by-zero.rls",
-            online: true,
+              "Follow values through a Java program to detect division by zero.",
+            program: "divByZero/program.rls",
+            inputs: [
+              "divByZero/AST.tsv",
+              "divByZero/Def.tsv",
+              "divByZero/DefUse.tsv",
+            ],
           },
         ],
       },
