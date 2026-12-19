@@ -141,16 +141,23 @@ a.term-datatype:hover {
 .table-controls {
   position: sticky;
   bottom: calc(-1 * var(--bs-card-spacer-y));
+  left: 0;
   z-index: 1;
   display: flex;
   flex-flow: row wrap;
   align-items: center;
   gap: 0.5rem 1rem;
+  width: 100%;
   margin-top: -1px;
+  /* Lets the row stick to the left beyond its container, which a wide table overflows */
+  margin-right: -100000px;
   margin-bottom: calc(-1 * var(--bs-card-spacer-y));
   padding: 0.5rem 0;
   border-top: 1px solid var(--bs-border-color);
   background-color: var(--bs-card-bg);
+  box-shadow:
+    calc(-1 * var(--bs-card-spacer-x)) 0 var(--bs-card-bg),
+    var(--bs-card-spacer-x) 0 var(--bs-card-bg);
   font-size: 0.875rem;
 }
 
