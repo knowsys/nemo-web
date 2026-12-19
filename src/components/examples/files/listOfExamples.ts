@@ -67,7 +67,7 @@ export const exampleParts: ExamplePart[] = [
             name: "Facts and rules",
             summary:
               "State facts about a family, and let rules find the ancestors.",
-            program: "findCommonAncestors.rls",
+            program: "firstSteps/findCommonAncestors.rls",
           },
           {
             name: "Constants, strings and numbers",
@@ -113,7 +113,7 @@ export const exampleParts: ExamplePart[] = [
             name: "Shortest paths in a graph",
             summary:
               "Find minimum path costs with recursive rules and aggregates.",
-            program: "shortestPathsInGraph.rls",
+            program: "aggregates/shortestPathsInGraph.rls",
           },
         ],
       },
@@ -160,13 +160,13 @@ export const exampleParts: ExamplePart[] = [
             name: "Common ancestors from Wikidata",
             summary:
               "Ask Wikidata for the parents of Ada Lovelace and Moby, with SPARQL queries.",
-            program: "findCommonAncestorsWikidata.rls",
+            program: "linkedData/findCommonAncestorsWikidata.rls",
             online: true,
           },
           {
             name: "Who influenced whom",
             summary: "Use facts derived by rules to restrict SPARQL imports.",
-            program: "boundSparqlImports.rls",
+            program: "linkedData/boundSparqlImports.rls",
             online: true,
           },
         ],
@@ -359,49 +359,49 @@ export const exampleParts: ExamplePart[] = [
             name: "Wikipedia titles and Wikidata labels",
             summary:
               "Import an RDF file and compare labels using string functions.",
-            program: "wikipediaTitlesVsLabels.rls",
+            program: "online/wikipediaTitlesVsLabels.rls",
             online: true,
           },
           {
             name: "Old trees in Dresden",
             summary:
               "Match the city's tree records with species from Wikidata.",
-            program: "oldLimeTrees.rls",
+            program: "online/oldLimeTrees.rls",
             online: true,
           },
           {
             name: "Winning streaks in sports",
             summary:
               "Find consecutive wins with recursive rules and aggregates.",
-            program: "longestWinningStreaks.rls",
+            program: "online/longestWinningStreaks.rls",
             online: true,
           },
           {
             name: "Emissions by country",
             summary:
               "Group Carbon Majors emissions by each producer's country in Wikidata.",
-            program: "carbonMajorCountries.rls",
+            program: "online/carbonMajorCountries.rls",
             online: true,
           },
           {
             name: "Empty classes in Wikidata",
             summary:
               "Follow subclass statements to find classes that cannot have members.",
-            program: "emptyWikidataClasses.rls",
+            program: "online/emptyWikidataClasses.rls",
             online: true,
           },
           {
             name: "People with two Nobel Prizes",
             summary:
               "Compare dated Wikidata statements, or try a small offline dataset.",
-            program: "personsWithTwoNobelPrizes.rls",
+            program: "online/personsWithTwoNobelPrizes.rls",
             online: true,
           },
           {
             name: "Conflicts of interest from DBLP",
             summary:
               "Use DBLP coauthorship data to flag potential reviewer conflicts.",
-            program: "conflictsOfInterestFromDblp.rls",
+            program: "online/conflictsOfInterestFromDblp.rls",
             online: true,
           },
         ],
@@ -413,24 +413,24 @@ export const exampleParts: ExamplePart[] = [
             name: "OWL EL reasoning from prepared CSV files",
             summary:
               "Derive subclass relations using a published reasoning calculus.",
-            program: "elCalcCSV.rls",
+            program: "analysis/elCalcCSV.rls",
             online: true,
           },
           {
             name: "OWL EL reasoning from OWL/RDF",
             summary: "Read an ontology from RDF and derive subclass relations.",
-            program: "elCalcOWLRDF.rls",
+            program: "analysis/elCalcOWLRDF.rls",
             online: true,
           },
           {
             name: "Division by zero in a Java program",
             summary:
               "Follow values through a Java program to detect division by zero.",
-            program: "divByZero/program.rls",
+            program: "analysis/divByZero/program.rls",
             inputs: [
-              "divByZero/AST.tsv",
-              "divByZero/Def.tsv",
-              "divByZero/DefUse.tsv",
+              "analysis/divByZero/AST.tsv",
+              "analysis/divByZero/Def.tsv",
+              "analysis/divByZero/DefUse.tsv",
             ],
           },
         ],
