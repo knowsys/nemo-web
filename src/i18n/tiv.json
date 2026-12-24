@@ -1,0 +1,30 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tarkende Terzungwe Martins"
+		]
+	},
+	"common": {
+		"giveFeedback": "Duwe a zayol",
+		"closeModal": "Ci"
+	},
+	"editor": {
+		"examples": "Anza"
+	},
+	"navigationBar": {
+		"documentation": "Ngeren i tom",
+		"sourceCodeNemo": "Nemo sha GitHub",
+		"newNemoTab": "Tab u Nemo u he"
+	},
+	"darkModeSwitch": {
+		"switchToLight": "Gema za sha mlu u iwanger.",
+		"switchToDark": "Gema za sha mlu u ime."
+	},
+	"examples": {
+		"introduction": "Anza a a dondo ne tese er a fatyô u eren kwagh a Nemo:",
+		"title": "Anza a program"
+	},
+	"footer": {
+		"thirdPartyLicenses": "Ian i open source"
+	}
+}

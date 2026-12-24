@@ -1,0 +1,30 @@
+{
+	"@metadata": {
+		"authors": [
+			"IxI JOKER IxI"
+		]
+	},
+	"common": {
+		"giveFeedback": "Повідомити про проблему",
+		"closeModal": "Закрити"
+	},
+	"editor": {
+		"examples": "Приклади"
+	},
+	"navigationBar": {
+		"documentation": "Документація",
+		"sourceCodeNemo": "Nemo на GitHub",
+		"newNemoTab": "Нова вкладка Nemo"
+	},
+	"darkModeSwitch": {
+		"switchToLight": "Перемкнутися на світлу тему.",
+		"switchToDark": "Перемкнутися на темну тему."
+	},
+	"examples": {
+		"introduction": "Наведені нижче приклади показують, як можна використовувати Nemo:",
+		"title": "Приклади програм"
+	},
+	"footer": {
+		"thirdPartyLicenses": "Ліцензії з відкритим кодом"
+	}
+}
